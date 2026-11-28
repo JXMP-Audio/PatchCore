@@ -67,6 +67,10 @@ void loadTemplate(bool factory);
 void loadTemplateDialog(bool factory);
 void revertDialog();
 void saveDialog(const std::string& path);
+/** PatchCore: counts patch saves by the user (Ctrl+S, Save as, the dev bridge), for the lessons' "save" step: an
+ * undo back to the saved state also makes the patch "saved", but it writes nothing */
+void countSave();
+int saveCount();
 void saveAsDialog();
 void saveAsDialogUncompressed();
 void saveTemplateDialog();

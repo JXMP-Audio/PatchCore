@@ -189,19 +189,10 @@ static int sideOf(app::ModuleWidget* mw, bool output, int index) {
 	return pw != nullptr && portSide(pw) == SIDE_BACK ? tu::SIDE_BACK : tu::SIDE_FRONT;
 }
 
-/** Counts saves: the patch turns from unsaved to saved, or is saved under another name */
+/** Counts saves the user made (a file written): an undo back to the saved state makes the patch "saved" too, and
+ * passed the save step */
 static int saveCounter() {
-	static int count = 0;
-	static bool wasSaved = true;
-	static std::string lastPath;
-	const bool saved = APP->history->isSaved();
-	const std::string path = APP->patch->path;
-	if ((saved && !wasSaved) || (saved && path != lastPath && !lastPath.empty()))
-		++count;
-	wasSaved = saved;
-	if (saved)
-		lastPath = path;
-	return count;
+	return patchUtils::saveCount();
 }
 
 /** The Editor's song as the audio thread plays it, and the standalone transport */

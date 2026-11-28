@@ -740,6 +740,10 @@ struct StepContext {
 	std::map<const Condition*, int> start;
 	/** edited: the notes' fingerprint at the first look */
 	std::map<const Condition*, uint64_t> startHash;
+	/** Kept for the whole lesson: how many modules of a model were there before a "removed" step deleted one. A later
+	 * "module" check of that model (an undo brings it back) wants that many again, so a second one left in the
+	 * rack does not pass it early */
+	std::map<std::string, int> removedFrom;
 };
 
 /** The fingerprint of one track (1..8) or of all of them (0) */
@@ -777,8 +781,19 @@ inline bool holds(const Condition& c, const RackState& s, StepContext& ctx, doub
 			return ctx.nextPressed;
 		case Cond::Wait:
 			return t - ctx.stepStart >= c.value;
-		case Cond::Module:
-			return findModule(s, c.ref.module) != nullptr;
+		case Cond::Module: {
+			if (findModule(s, c.ref.module) == nullptr)
+				return false;
+			const std::string slug = modelOf(c.ref.module);
+			const auto it = ctx.removedFrom.find(slug);
+			if (it == ctx.removedFrom.end())
+				return true;
+			const std::string plugin = pluginFor(slug);
+			int n = 0;
+			for (const ModuleState& m : s.modules)
+				n += m.slug == slug && m.plugin == plugin ? 1 : 0;
+			return n >= it->second;
+		}
 		case Cond::Side:
 			return s.side == c.side;
 		case Cond::Signal: {
@@ -813,8 +828,10 @@ inline bool holds(const Condition& c, const RackState& s, StepContext& ctx, doub
 			for (const ModuleState& m : s.modules)
 				n += m.slug == slug && m.plugin == plugin ? 1 : 0;
 			// None left when the step began: it was deleted already (an earlier step had it)
-			if (!ctx.start.count(&c))
+			if (!ctx.start.count(&c)) {
 				ctx.start[&c] = std::max(n, 1);
+				ctx.removedFrom[slug] = ctx.start[&c];
+			}
 			return n < ctx.start[&c];
 		}
 		// Gone, also when it was unplugged before the step began (an earlier step had it plugged)
@@ -913,6 +930,7 @@ struct Runner {
 		seen.clear();
 		finishCount = 0;
 		furthest = 0;
+		ctx.removedFrom.clear();
 		enter(t);
 	}
 
@@ -996,7 +1014,9 @@ struct Runner {
 
 private:
 	void enter(double t) {
+		const std::map<std::string, int> removedFrom = ctx.removedFrom;
 		ctx = StepContext();
+		ctx.removedFrom = removedFrom;
 		ctx.stepStart = t;
 		holdSince = -1.0;
 		tryPassed = false;

@@ -1256,6 +1256,7 @@ protected:
                 {
                     context->patch->save(sfilename);
                 }
+                patchUtils::countSave();
             }
             catch (rack::Exception& e) {
                 std::string message = rack::string::f("Could not save patch: %s", e.what());

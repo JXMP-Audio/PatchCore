@@ -1180,6 +1180,18 @@ void revertDialog()
 #endif
 }
 
+static int numSaves = 0;
+
+void countSave()
+{
+    ++numSaves;
+}
+
+int saveCount()
+{
+    return numSaves;
+}
+
 void saveDialog(const std::string& path)
 {
 #ifndef HEADLESS_BEHAVIOUR
@@ -1199,6 +1211,7 @@ void saveDialog(const std::string& path)
     }
 
     APP->patch->pushRecentPath(path);
+    countSave();
 
    #ifdef DISTRHO_OS_WASM
     syncfs();
