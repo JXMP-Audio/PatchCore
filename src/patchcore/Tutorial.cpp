@@ -436,7 +436,9 @@ struct TutorialPanel : widget::OpaqueWidget {
 	float scroll = 0.f;
 	int scrollKey = -1;
 
-	static constexpr float kW = 420.f, kMinH = 190.f, kTop = 40.f, kBottom = 74.f;
+	/** Width and height in a roomy window; in a small one (or at a large UI scale) the panel narrows down to kMinW
+	 * and shortens down to its frame plus a few lines, and the text wraps and scrolls */
+	static constexpr float kW = 420.f, kMinW = 360.f, kMinH = 190.f, kTop = 40.f, kBottom = 74.f;
 
 	TutorialPanel(TutorialLayer* l) : layer(l) {
 		box.size = math::Vec(kW, kMinH);
@@ -447,15 +449,20 @@ struct TutorialPanel : widget::OpaqueWidget {
 		const float by = box.size.y - 40.f;
 		backRect = math::Rect(16.f, by, 70.f, 28.f);
 		showMeRect = math::Rect(96.f, by, 80.f, 28.f);
-		exitRect = math::Rect(kW - 166.f, by, 70.f, 28.f);
-		nextRect = math::Rect(kW - 86.f, by, 70.f, 28.f);
+		exitRect = math::Rect(box.size.x - 166.f, by, 70.f, 28.f);
+		nextRect = math::Rect(box.size.x - 86.f, by, 70.f, 28.f);
 	}
 
 	/** Grows with the text up to 60 % of the window, always inside it (the text scrolls beyond that) */
 	void step() override {
 		const math::Vec room = parent ? parent->box.size : math::Vec(1280.f, 720.f);
-		const float maxH = std::max(kMinH, room.y * 0.6f);
-		box.size.y = math::clamp(kTop + contentH + kBottom, kMinH, maxH);
+		box.size.x = math::clamp(room.x - 8.f, kMinW, kW);
+		const float minH = math::clamp(room.y - 8.f, kTop + kBottom + 40.f, kMinH);
+		const float maxH = std::max(minH, room.y * 0.6f);
+		// Grows and shrinks upward: the bottom edge stays where it was placed (above the transport bar)
+		const float oldH = box.size.y;
+		box.size.y = math::clamp(kTop + contentH + kBottom, minH, maxH);
+		box.pos.y -= box.size.y - oldH;
 		box.pos.x = math::clamp(box.pos.x, 0.f, std::max(0.f, room.x - box.size.x));
 		box.pos.y = math::clamp(box.pos.y, 0.f, std::max(0.f, room.y - box.size.y));
 		scroll = math::clamp(scroll, 0.f, std::max(0.f, contentH - (box.size.y - kTop - kBottom)));
@@ -797,7 +804,7 @@ void TutorialPanel::draw(const DrawArgs& args) {
 	draw::text(vg, labelFont(), 11.f, t.textDim, math::Vec(16.f, 22.f), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, patchcore_lang::upper(l.title), 1.4f);
 	const bool finished = r.phase == tu::Runner::FINISHED;
 	if (!finished)
-		draw::text(vg, uiFont(), 11.f, t.textFaint, math::Vec(kW - 16.f, 22.f), NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE,
+		draw::text(vg, uiFont(), 11.f, t.textFaint, math::Vec(box.size.x - 16.f, 22.f), NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE,
 		           patchcore_lang::trf("Step %s / %s", {std::to_string(r.step + 1), std::to_string(l.steps.size())}));
 
 	// The text: WHY, DO, then (when done) WHAT HAPPENED and TRY; or the "gone" notice; or the summary
@@ -834,9 +841,9 @@ void TutorialPanel::draw(const DrawArgs& args) {
 		scrollKey = key;
 		scroll = 0.f;
 	}
-	const float textW = kW - 32.f, viewH = box.size.y - kTop - kBottom;
+	const float textW = box.size.x - 32.f, viewH = box.size.y - kTop - kBottom;
 	nvgSave(vg);
-	nvgIntersectScissor(vg, 0.f, kTop - 4.f, kW, viewH + 4.f);
+	nvgIntersectScissor(vg, 0.f, kTop - 4.f, box.size.x, viewH + 4.f);
 	nvgFontFaceId(vg, uiFont()->handle);
 	nvgTextLineHeight(vg, 1.3f);
 	nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
@@ -853,7 +860,7 @@ void TutorialPanel::draw(const DrawArgs& args) {
 	nvgRestore(vg);
 	// More text below: a hint to scroll
 	if (contentH > viewH + 1.f && scroll < contentH - viewH - 1.f)
-		draw::text(vg, uiFont(), 10.f, t.textFaint, math::Vec(kW - 16.f, kTop + viewH - 6.f),
+		draw::text(vg, uiFont(), 10.f, t.textFaint, math::Vec(box.size.x - 16.f, kTop + viewH - 6.f),
 		           NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE, patchcore_lang::tr("\xE2\x96\xBE scroll"));
 
 	// Status line above the buttons
@@ -874,7 +881,7 @@ void TutorialPanel::draw(const DrawArgs& args) {
 		status = patchcore_lang::tr("Waiting for: ") + tu::waitingFor(r.current().done, layer->state, probe, layer->now());
 	}
 	nvgSave(vg);
-	nvgIntersectScissor(vg, 16.f, box.size.y - 64.f, kW - 32.f, 20.f);
+	nvgIntersectScissor(vg, 16.f, box.size.y - 64.f, box.size.x - 32.f, 20.f);
 	draw::text(vg, uiFont(), 11.f, statusColor, math::Vec(16.f, box.size.y - 54.f), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, status);
 	nvgRestore(vg);
 
