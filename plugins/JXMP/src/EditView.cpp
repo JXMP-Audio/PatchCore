@@ -506,6 +506,60 @@ struct EditPane : widget::OpaqueWidget {
 		return false;
 	}
 
+	/** Arrows with notes selected: left / right by one grid step, up / down by a semitone (Shift: an octave). A move
+	 * that would push a note before the song's start or off the keyboard does nothing */
+	void nudgeSelected(int64_t dt, int dp) {
+		syncSel();
+		if (!anySelected())
+			return;
+		const std::vector<sg::Note>& notes = track().notes;
+		for (size_t k = 0; k < notes.size(); ++k)
+			if (sel[k] && (notes[k].start + dt < 0 || notes[k].pitch + dp < 0 || notes[k].pitch + dp > 127))
+				return;
+		m->remember();
+		std::vector<sg::Note>& edit = track().notes;
+		for (size_t k = 0; k < edit.size(); ++k)
+			if (sel[k]) {
+				edit[k].start += dt;
+				edit[k].pitch += dp;
+			}
+		changed();
+		if (dp != 0)
+			for (size_t k = 0; k < edit.size(); ++k)
+				if (sel[k]) {
+					hear(edit[k].pitch);
+					break;
+				}
+	}
+
+	/** Ctrl+D: a copy of the selected notes right after them (on the grid); the copy is selected, so Ctrl+D again
+	 * goes on repeating */
+	void duplicateSelected() {
+		syncSel();
+		if (!anySelected())
+			return;
+		std::vector<sg::Note>& notes = track().notes;
+		int64_t first = INT64_MAX, last = 0;
+		for (size_t k = 0; k < notes.size(); ++k)
+			if (sel[k]) {
+				first = std::min(first, notes[k].start);
+				last = std::max(last, notes[k].end());
+			}
+		const int64_t g = std::max<int64_t>(1, m->grid);
+		const int64_t span = std::max<int64_t>(g, (last - first + g - 1) / g * g);
+		m->remember();
+		const size_t n = notes.size();
+		for (size_t k = 0; k < n; ++k)
+			if (sel[k]) {
+				sg::Note c = notes[k];
+				c.start += span;
+				notes.push_back(c);
+				sel[k] = 0;
+				sel.push_back(1);
+			}
+		changed();
+	}
+
 	void deleteSelected() {
 		syncSel();
 		std::vector<sg::Note>& notes = track().notes;
@@ -1008,6 +1062,24 @@ struct EditPane : widget::OpaqueWidget {
 		if (!m || e.isConsumed())
 			return;
 		const int arrow = e.key == GLFW_KEY_LEFT ? 0 : e.key == GLFW_KEY_RIGHT ? 1 : e.key == GLFW_KEY_UP ? 2 : e.key == GLFW_KEY_DOWN ? 3 : -1;
+		const int arrowMods = e.mods & RACK_MOD_MASK;
+		syncSel();
+		if (arrow >= 0 && (e.action == GLFW_PRESS || e.action == GLFW_REPEAT) && drag == DRAG_NONE && anySelected() &&
+		    (arrowMods == 0 || arrowMods == GLFW_MOD_SHIFT)) {
+			// Notes selected: the arrows move them, not the view
+			const int64_t g = std::max<int64_t>(1, m->grid);
+			const int semis = arrowMods == GLFW_MOD_SHIFT ? 12 : 1;
+			if (arrow == 0)
+				nudgeSelected(-g, 0);
+			else if (arrow == 1)
+				nudgeSelected(g, 0);
+			else if (arrow == 2)
+				nudgeSelected(0, semis);
+			else
+				nudgeSelected(0, -semis);
+			e.consume(this);
+			return;
+		}
 		if (arrow >= 0) {
 			if (e.action != GLFW_REPEAT)
 				held[arrow] = e.action == GLFW_PRESS;
@@ -1036,6 +1108,8 @@ struct EditPane : widget::OpaqueWidget {
 			selTrack = -1;
 			syncSel();
 		}
+		else if (mods == RACK_MOD_CTRL && e.keyName == "d")
+			duplicateSelected();
 		else if (mods == RACK_MOD_CTRL && e.keyName == "a")
 			std::fill(sel.begin(), sel.end(), 1);
 		else if (mods == 0 && (e.key == GLFW_KEY_DELETE || e.key == GLFW_KEY_BACKSPACE))

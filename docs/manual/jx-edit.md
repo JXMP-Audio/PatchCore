@@ -84,6 +84,8 @@ flowchart LR
 | Add to the selection | Shift+click |
 | Select with a box | Shift+drag |
 | Select all / copy / paste | Ctrl+A / C / V |
+| Move the selected notes | ← → one grid step, ↑ ↓ a semitone, Shift+↑ ↓ an octave (no selection: the arrows scroll the view) |
+| Duplicate the selection right after it | Ctrl+D (again: one more copy) |
 | Delete the selected notes | Delete |
 | Quantize | Q |
 | Undo | Ctrl+Z |
