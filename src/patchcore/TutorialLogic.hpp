@@ -608,7 +608,7 @@ struct PortState {
 	int index;
 	std::string name;
 	int side;
-	/** Peak |voltage| over the last 0.3 s, all channels */
+	/** Peak |voltage| over the last 0.6 s (twice Runner::kHold), all channels */
 	float peak;
 	/** Voices on the cable (0 = unpatched input / no channels) */
 	int channels;

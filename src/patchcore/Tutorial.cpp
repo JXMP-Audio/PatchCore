@@ -167,11 +167,15 @@ struct PeakHold {
 	double at = 0.0;
 };
 
+/** A peak is held twice as long as a condition must hold (Runner::kHold): held only that long, a short note (a
+ * sixteenth with a fast attack) is above the level for just under kHold and its "signal" check passed only by luck */
+static constexpr double kPeakHold = 2.0 * tu::Runner::kHold;
+
 static float portPeak(engine::Port& port, PeakHold& hold, double t) {
 	float v = 0.f;
 	for (int c = 0; c < port.getChannels(); ++c)
 		v = std::max(v, std::fabs(port.getVoltage(c)));
-	if (v >= hold.peak || t - hold.at > tu::Runner::kHold) {
+	if (v >= hold.peak || t - hold.at > kPeakHold) {
 		hold.peak = v;
 		hold.at = t;
 	}
