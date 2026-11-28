@@ -529,6 +529,12 @@ struct TutorialLayer : widget::Widget {
 		startModules = loaded;
 		nextId = findNextLessonId();
 		finishSeen = 0;
+		// A lesson starts in the rack: a Mixer or Editor view left open would hide its highlights and pass a first
+		// step that asks to open it
+		if (mixerShown())
+			showMixer(false);
+		if (editorShown())
+			showEditor(false);
 		setViewSide(lesson.startSide == tu::SIDE_BACK ? VIEW_BACK : VIEW_FRONT);
 		resetTransport(loaded, lesson.standaloneOnly);
 		runner.start(lesson, now());
@@ -537,25 +543,27 @@ struct TutorialLayer : widget::Widget {
 		panel->show();
 	}
 
-	/** Each lesson starts at 120 BPM with REC off, at the start of the song. The Editor lessons (standalone only)
-	 * start with the song stopped there (their steps assume it: a song left playing would run past a LOOP the
-	 * learner turns on and never come back). The others play: a stopped transport freezes the engine, and they need
-	 * the patch to sound (and their signal checks to see it) from the first step. LOOP and CLICK start off, so a
-	 * step that asks for them is not done before the learner does it, except with an Editor in the start patch
-	 * (it keeps its own) */
+	/** Each lesson starts at 120 BPM with REC off and plays from the start of the song: a stopped transport freezes
+	 * the engine, and the lessons need the patch to sound (and their signal checks to see it) from the first step.
+	 * The one exception is an Editor lesson whose start patch has no Editor yet (the learner adds JX-EDIT and draws
+	 * the first notes): it starts stopped, so each drawn note is heard on its own. LOOP and CLICK start off, so a step
+	 * that asks for them is not done before the learner does it, except with an Editor in the start patch (it keeps
+	 * its own) */
 	static void resetTransport(const std::vector<tu::ModuleState>& loaded, bool editorLesson) {
 		CardinalPluginContext* const c = static_cast<CardinalPluginContext*>(APP);
 		if (c == nullptr || !c->internalTransportActive)
 			return;
 		c->internalTransportBeatsPerMinute = 120.0;
 		c->internalTransportRecord = false;
-		if (editorLesson)
+		bool hasEditor = false;
+		for (const tu::ModuleState& m : loaded)
+			hasEditor = hasEditor || (m.slug == "Editor" && m.plugin == "JXMP");
+		if (editorLesson && !hasEditor)
 			transportStop();
 		else
 			transportPlayFromStart();
-		for (const tu::ModuleState& m : loaded)
-			if (m.slug == "Editor" && m.plugin == "JXMP")
-				return;
+		if (hasEditor)
+			return;
 		c->internalTransportLoop = false;
 		c->internalTransportLoopStart = 0.0;
 		c->internalTransportLoopEnd = 16.0;
