@@ -1,0 +1,179 @@
+{
+ "title": "The sampler: record and play",
+ "startSide": "back",
+ "learned": [
+  "A sampler plays recorded sound; JX-SMPL has 16 slots, each with its own GATE, V/OCT and OUT",
+  "Menu > SAMPLE > RECORD records any cable (REC IN L) into the selected slot; it is saved in the patch",
+  "V/OCT plays the sample at other pitches; ROOT is the note it sounds at without V/OCT",
+  "ONE-SHOT plays the sample to the end on every gate; GATE plays it only while the gate is high"
+ ],
+ "steps": [
+  {
+   "why": "A sampler plays back recorded sound: a drum hit, a voice, a note of a guitar, or a sound you made in the rack. JX-SMPL has 16 slots, each holds one sound. You can load files, but here you will record your own.",
+   "do": "In the rack: a drone (oscillator with unison → filter → amplifier) that goes nowhere yet, so you do not hear it. JX-SMPL, and a melody (clock → sequencer → quantizer) not yet patched to it. MIX L of JX-SMPL goes to IN 2 of the console. Press Next.",
+   "highlight": [
+    {
+     "module": "Sampler"
+    }
+   ],
+   "done": {
+    "next": true
+   }
+  },
+  {
+   "why": "JX-SMPL records whatever comes into REC IN L (and R) on its back.",
+   "do": "Drag OUT 1 of the amplifier to REC IN L of JX-SMPL.",
+   "side": "back",
+   "highlight": [
+    {
+     "module": "VCA",
+     "output": "Out 1"
+    },
+    {
+     "module": "Sampler",
+     "input": "Record left"
+    }
+   ],
+   "after": "The drone now reaches the sampler, but you still do not hear it: REC IN only listens while JX-SMPL records.",
+   "done": {
+    "cable": {
+     "from": {
+      "module": "VCA",
+      "output": "Out 1"
+     },
+     "to": {
+      "module": "Sampler",
+      "input": "Record left"
+     }
+    }
+   }
+  },
+  {
+   "why": "Recording goes through the menu on the front, in the display of JX-SMPL.",
+   "do": "Press F1. On JX-SMPL press ≡ (the menu), choose SAMPLE with ▼ and press ✓, then RECORD and ✓. The display says ARMED and shows the level. Press ✓ to start, wait two or three seconds, press ✓ again to stop. When the display shows your wave, press Next.",
+   "side": "front",
+   "highlight": [
+    {
+     "module": "Sampler",
+     "param": "Menu (open, back, close)"
+    },
+    {
+     "module": "Sampler",
+     "param": "Menu down"
+    },
+    {
+     "module": "Sampler",
+     "param": "Menu OK"
+    }
+   ],
+   "after": "Slot 1 holds your recording (REC 01). It is saved inside the patch, so it is there when you open the patch again, also on another computer.",
+   "done": {
+    "next": true
+   }
+  },
+  {
+   "why": "PLAY plays the selected slot while you hold it.",
+   "do": "Hold PLAY on JX-SMPL.",
+   "side": "front",
+   "highlight": [
+    {
+     "module": "Sampler",
+     "param": "Play the selected slot (while held)"
+    }
+   ],
+   "after": "Your drone, played back from the sampler through MIX L and the console. Did you hear nothing? Then the recording did not start: do the previous step again (≡, SAMPLE, RECORD).",
+   "done": {
+    "signal": {
+     "module": "Sampler",
+     "output": "Mix left"
+    },
+    "above": 0.05
+   }
+  },
+  {
+   "why": "A slot plays when its GATE goes high, at the pitch on its V/OCT.",
+   "do": "Press Tab. Drag GATE of the sequencer to GATE 1 of JX-SMPL, and V/OCT of the quantizer to V/OCT 1 of JX-SMPL.",
+   "side": "back",
+   "highlight": [
+    {
+     "module": "SEQ",
+     "output": "Gate"
+    },
+    {
+     "module": "Sampler",
+     "input": "Gate 1"
+    },
+    {
+     "module": "Quantizer",
+     "output": "V/Oct"
+    },
+    {
+     "module": "Sampler",
+     "input": "V/OCT 1"
+    }
+   ],
+   "after": "The recorded drone plays the melody. Every note plays the sample faster or slower: higher notes are shorter and brighter, like a tape played fast. ROOT (C-4) is the note the sample sounds at with 0 V on V/OCT: your drone was a C, so the melody is in tune.",
+   "done": {
+    "all": [
+     {
+      "cable": {
+       "from": {
+        "module": "SEQ",
+        "output": "Gate"
+       },
+       "to": {
+        "module": "Sampler",
+        "input": "Gate 1"
+       }
+      }
+     },
+     {
+      "cable": {
+       "from": {
+        "module": "Quantizer",
+        "output": "V/Oct"
+       },
+       "to": {
+        "module": "Sampler",
+        "input": "V/OCT 1"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "why": "In ONE-SHOT mode every gate plays the sample to its end (or until the next note): right for drums. A melody wants notes that stop when the gate ends.",
+   "do": "Press F1 and switch MODE of JX-SMPL to GATE.",
+   "side": "front",
+   "highlight": [
+    {
+     "module": "Sampler",
+     "param": "Mode"
+    }
+   ],
+   "after": "Now each note lasts as long as the sequencer's gate. A sample shorter than a long note would stop early: LOOP (FWD or PING) repeats a part of it for as long as the gate is high.",
+   "try": "Turn START to the right: the notes begin later in the recording.",
+   "tryDone": {
+    "param": {
+     "module": "Sampler",
+     "param": "Start"
+    },
+    "moved": 0.1
+   },
+   "done": {
+    "param": {
+     "module": "Sampler",
+     "param": "Mode"
+    },
+    "max": 0.5
+   }
+  },
+  {
+   "do": "Record, then play at any pitch: the sampler turns any sound into an instrument. Press Next to finish.",
+   "done": {
+    "next": true
+   }
+  }
+ ]
+}

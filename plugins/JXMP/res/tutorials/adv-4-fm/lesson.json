@@ -1,0 +1,210 @@
+{
+ "title": "FM: bells and metal",
+ "startSide": "back",
+ "learned": [
+  "FM: a modulator oscillator moves the frequency of a carrier oscillator at audio speed",
+  "The FM knob is the depth (the index): more depth, more overtones, a brighter sound",
+  "LIN FM keeps the pitch in tune at any depth; EXP FM pulls the pitch",
+  "The ratio of the two frequencies decides the colour: whole numbers sound musical, others like bells or metal",
+  "An envelope on the depth makes the sound start bright and mellow out, like a struck bell"
+ ],
+ "steps": [
+  {
+   "why": "An LFO moving the pitch slowly gives vibrato. Move it hundreds of times a second and you no longer hear wobble: you hear new overtones. That is FM (frequency modulation), the sound of bells, electric pianos and 80s basses.",
+   "do": "A melody plays a pure sine from VCO 1 (the carrier). VCO 2 (the modulator) gets the same pitch, but you do not hear it: nothing comes out of it yet. Press Next.",
+   "highlight": [
+    {
+     "module": "VCO"
+    },
+    {
+     "module": "VCO#2"
+    }
+   ],
+   "done": {
+    "next": true
+   }
+  },
+  {
+   "why": "The modulator goes into the FM input of the carrier.",
+   "do": "Drag SIN of VCO 2 to FM of VCO 1.",
+   "side": "back",
+   "highlight": [
+    {
+     "module": "VCO#2",
+     "output": "Sin"
+    },
+    {
+     "module": "VCO",
+     "input": "FM"
+    }
+   ],
+   "after": "Nothing changed yet: the FM knob of VCO 1 is at zero.",
+   "done": {
+    "cable": {
+     "from": {
+      "module": "VCO#2",
+      "output": "Sin"
+     },
+     "to": {
+      "module": "VCO",
+      "input": "FM"
+     }
+    }
+   }
+  },
+  {
+   "why": "JX-OSC has two kinds of FM. EXP bends the pitch in octaves, like vibrato: deep EXP FM puts the note out of tune. LIN moves the frequency in Hz, even through zero, and the note stays in tune at any depth: that is the FM of FM synths.",
+   "do": "Press F1 and switch FM MODE of VCO 1 to LIN.",
+   "side": "front",
+   "highlight": [
+    {
+     "module": "VCO",
+     "param": "FM mode"
+    }
+   ],
+   "after": "Still a pure sine: the depth (the FM knob) is still at zero.",
+   "done": {
+    "param": {
+     "module": "VCO",
+     "param": "FM mode"
+    },
+    "min": 0.5
+   }
+  },
+  {
+   "why": "The FM knob sets how far the modulator pushes the frequency: the depth, called the index.",
+   "do": "Turn FM of VCO 1 slowly up to about 30 %.",
+   "side": "front",
+   "highlight": [
+    {
+     "module": "VCO",
+     "param": "Frequency modulation"
+    }
+   ],
+   "after": "The sine grew overtones and got brighter, like a filter opening, but there is no filter. Both oscillators are on the same note (ratio 1:1), so the overtones are the harmonics of the note: a brassy, saw-like tone.",
+   "done": {
+    "param": {
+     "module": "VCO",
+     "param": "Frequency modulation"
+    },
+    "min": 25
+   }
+  },
+  {
+   "why": "The ratio between modulator and carrier decides which overtones appear.",
+   "do": "Turn OCTAVE of VCO 2 up by one.",
+   "side": "front",
+   "highlight": [
+    {
+     "module": "VCO#2",
+     "param": "Octave"
+    }
+   ],
+   "after": "Ratio 2:1: only every second harmonic is left, the sound turns hollow, like a clarinet. Whole number ratios (1:1, 2:1, 3:1) stay musical.",
+   "done": {
+    "param": {
+     "module": "VCO#2",
+     "param": "Octave"
+    },
+    "min": 1
+   }
+  },
+  {
+   "why": "Between the whole numbers the overtones no longer fit the note: they clash, like the partials of a bell or a metal plate.",
+   "do": "Turn FREQ of VCO 2 a little away from the middle.",
+   "side": "front",
+   "highlight": [
+    {
+     "module": "VCO#2",
+     "param": "Frequency"
+    }
+   ],
+   "after": "Clangy, metallic, bell-like: an inharmonic sound. Small turns make a slow beating, bigger ones real bells. Double-click FREQ to bring it back to a clean ratio.",
+   "done": {
+    "param": {
+     "module": "VCO#2",
+     "param": "Frequency"
+    },
+    "moved": 0.01
+   }
+  },
+  {
+   "why": "A struck bell is bright at first and mellow as it fades. In FM that means: much depth at the start of a note, less later. The envelope can do it through the second channel of the amplifier.",
+   "do": "Press Tab. Hold Ctrl and drag SIN of VCO 2 to IN 2 of the amplifier, then drag OUT 2 of the amplifier to FM of VCO 1 (it replaces the cable there), and Ctrl+drag ENV of the envelope to CV 2 of the amplifier.",
+   "side": "back",
+   "highlight": [
+    {
+     "module": "VCO#2",
+     "output": "Sin"
+    },
+    {
+     "module": "VCA",
+     "input": "In 2 (normalled to In 1)"
+    },
+    {
+     "module": "VCA",
+     "output": "Out 2"
+    },
+    {
+     "module": "VCO",
+     "input": "FM"
+    },
+    {
+     "module": "ADSR",
+     "output": "Env"
+    },
+    {
+     "module": "VCA",
+     "input": "CV 2"
+    }
+   ],
+   "after": "Now the envelope opens the modulator for every note: each note starts bright and loses its overtones as the envelope falls. That is the FM bell and electric piano. Turn FM of VCO 1 higher for a harder strike.",
+   "done": {
+    "all": [
+     {
+      "cable": {
+       "from": {
+        "module": "VCO#2",
+        "output": "Sin"
+       },
+       "to": {
+        "module": "VCA",
+        "input": "In 2 (normalled to In 1)"
+       }
+      }
+     },
+     {
+      "cable": {
+       "from": {
+        "module": "VCA",
+        "output": "Out 2"
+       },
+       "to": {
+        "module": "VCO",
+        "input": "FM"
+       }
+      }
+     },
+     {
+      "cable": {
+       "from": {
+        "module": "ADSR",
+        "output": "Env"
+       },
+       "to": {
+        "module": "VCA",
+        "input": "CV 2"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "do": "A modulator, a carrier, a ratio and a depth: FM makes rich sounds from two sines. Press Next to finish.",
+   "done": {
+    "next": true
+   }
+  }
+ ]
+}

@@ -39,7 +39,9 @@ struct Ref {
 enum class Cond {
 	Next, Module, Cable, Param, Side, Signal, Wait, All, Any, Removed, Uncabled, Saved, View,
 	// The Editor (JX-EDIT) and the transport
-	Notes, Edited, Transport, Tempo, Muted, Solo
+	Notes, Edited, Transport, Tempo, Muted, Solo,
+	// Polyphony: how many voices (channels) a port carries
+	Channels
 };
 
 struct Condition {
@@ -59,7 +61,7 @@ struct Condition {
 	std::string name;
 	/** notes / edited: the Editor track 1..8, 0 = any track; muted / solo: the track */
 	int track = 0;
-	/** notes: at least this many */
+	/** notes: at least this many; channels: at least this many voices */
 	int count = 0;
 	/** signal: volts; wait: seconds */
 	double value = 0.0;
@@ -319,6 +321,16 @@ inline bool parseCondition(json_t* j, Condition* c, std::string* error) {
 			return false;
 		if (!parseNumber(json_object_get(j, "above"), &c->value) || c->value < 0.0)
 			return fail(error, "\"signal\" needs \"above\" (volts, 0 or more)");
+		return true;
+	}
+	if ((v = json_object_get(j, "channels"))) {
+		c->type = Cond::Channels;
+		if (!parseRef(v, NEED_PORT, &c->ref, error))
+			return false;
+		json_t* const mn = json_object_get(j, "min");
+		if (!json_is_integer(mn) || json_integer_value(mn) < 1 || json_integer_value(mn) > 16)
+			return fail(error, "\"channels\" needs \"min\" (voices, 1..16)");
+		c->count = (int) json_integer_value(mn);
 		return true;
 	}
 	if ((v = json_object_get(j, "wait"))) {
@@ -598,6 +610,8 @@ struct PortState {
 	int side;
 	/** Peak |voltage| over the last 0.3 s, all channels */
 	float peak;
+	/** Voices on the cable (0 = unpatched input / no channels) */
+	int channels;
 };
 
 struct ParamState {
@@ -654,14 +668,35 @@ inline std::string pluginFor(const std::string& slug) {
 	return slug == "HostAudio2" || slug == "HostMIDI" ? "Cardinal" : "JXMP";
 }
 
-/** The first module of that model (lowest id) */
-inline const ModuleState* findModule(const RackState& s, const std::string& slug) {
+/** A lesson names a module by its model ("VCO" = the first one); "VCO#2" is the second of that model */
+inline std::string modelOf(const std::string& name) {
+	const size_t h = name.find('#');
+	return h == std::string::npos ? name : name.substr(0, h);
+}
+
+/** 1 for "VCO", 2 for "VCO#2" */
+inline int nthOf(const std::string& name) {
+	const size_t h = name.find('#');
+	return h == std::string::npos ? 1 : std::max(1, std::atoi(name.c_str() + h + 1));
+}
+
+/** "VCO 2" for "VCO#2", as the lesson panel shows it */
+inline std::string moduleText(const std::string& name) {
+	const int n = nthOf(name);
+	return n > 1 ? modelOf(name) + " " + std::to_string(n) : modelOf(name);
+}
+
+/** The n-th module of that model, counted by id (lowest first); "VCO" is the first */
+inline const ModuleState* findModule(const RackState& s, const std::string& name) {
+	const std::string slug = modelOf(name);
 	const std::string plugin = pluginFor(slug);
-	const ModuleState* best = nullptr;
+	std::vector<const ModuleState*> found;
 	for (const ModuleState& m : s.modules)
-		if (m.slug == slug && m.plugin == plugin && (best == nullptr || m.id < best->id))
-			best = &m;
-	return best;
+		if (m.slug == slug && m.plugin == plugin)
+			found.push_back(&m);
+	std::sort(found.begin(), found.end(), [](const ModuleState* a, const ModuleState* b) { return a->id < b->id; });
+	const size_t n = (size_t) nthOf(name);
+	return found.size() >= n ? found[n - 1] : nullptr;
 }
 
 /** "#n" matches the n-th (1-based) port or param; anything else matches the configured name */
@@ -750,6 +785,10 @@ inline bool holds(const Condition& c, const RackState& s, StepContext& ctx, doub
 			const PortState* const p = findPort(s, c.ref);
 			return p != nullptr && p->peak > c.value;
 		}
+		case Cond::Channels: {
+			const PortState* const p = findPort(s, c.ref);
+			return p != nullptr && p->channels >= c.count;
+		}
 		case Cond::Param: {
 			const ParamState* const p = findParam(s, c.ref);
 			if (p == nullptr)
@@ -768,10 +807,11 @@ inline bool holds(const Condition& c, const RackState& s, StepContext& ctx, doub
 		case Cond::Cable:
 			return cableThere(c, s);
 		case Cond::Removed: {
-			const std::string plugin = pluginFor(c.ref.module);
+			const std::string slug = modelOf(c.ref.module);
+			const std::string plugin = pluginFor(slug);
 			int n = 0;
 			for (const ModuleState& m : s.modules)
-				n += m.slug == c.ref.module && m.plugin == plugin ? 1 : 0;
+				n += m.slug == slug && m.plugin == plugin ? 1 : 0;
 			// None left when the step began: it was deleted already (an earlier step had it)
 			if (!ctx.start.count(&c))
 				ctx.start[&c] = std::max(n, 1);
@@ -1030,7 +1070,7 @@ private:
 
 
 inline void collectModules(const Condition& c, std::vector<std::string>* out) {
-	if (c.type == Cond::Module || c.type == Cond::Param || c.type == Cond::Signal || (c.type == Cond::Cable && c.hasFrom))
+	if (c.type == Cond::Module || c.type == Cond::Param || c.type == Cond::Signal || c.type == Cond::Channels || (c.type == Cond::Cable && c.hasFrom))
 		out->push_back(c.ref.module);
 	if (c.type == Cond::Cable && c.hasTo)
 		out->push_back(c.to.module);
@@ -1119,11 +1159,11 @@ inline void addModuleAction(const std::string& slug, const RackState& s, std::ve
 	if (findModule(s, slug) != nullptr)
 		return;
 	for (const Action& a : *out)
-		if (a.type == Action::ADD_MODULE && a.module == slug)
+		if (a.type == Action::ADD_MODULE && a.module == modelOf(slug))
 			return;
 	Action a;
 	a.type = Action::ADD_MODULE;
-	a.module = slug;
+	a.module = modelOf(slug);
 	out->push_back(a);
 }
 
@@ -1203,7 +1243,7 @@ inline std::string numberText(double v) {
 }
 
 inline std::string refText(const Ref& r) {
-	std::string t = r.module;
+	std::string t = moduleText(r.module);
 	if (r.kind != Ref::MODULE)
 		t += " " + r.name;
 	if (r.side == SIDE_BACK)
@@ -1228,13 +1268,15 @@ inline std::string describe(const Condition& c) {
 		case Cond::Wait:
 			return tr("a few seconds");
 		case Cond::Module:
-			return trf(article(c.ref.module) + " %s in the rack", {c.ref.module});
+			return trf(article(c.ref.module) + " %s in the rack", {moduleText(c.ref.module)});
 		case Cond::Side:
 			return c.side == SIDE_BACK ? tr("the back of the rack") : tr("the front of the rack");
 		case Cond::Signal:
 			return c.ref.module == "HostAudio2" ? tr("sound from the speakers") : trf("a signal at %s", {refText(c.ref)});
+		case Cond::Channels:
+			return trf("%s or more voices at %s", {std::to_string(c.count), refText(c.ref)});
 		case Cond::Param: {
-			const std::string p = c.ref.module + " " + c.ref.name;
+			const std::string p = moduleText(c.ref.module) + " " + c.ref.name;
 			if (c.moved > 0.0)
 				return trf("a turn of %s", {p});
 			if (c.hasMin && c.hasMax)
@@ -1246,7 +1288,7 @@ inline std::string describe(const Condition& c) {
 				return trf("a cable %s \xE2\x86\x92 %s", {refText(c.ref), refText(c.to)});
 			return c.hasFrom ? trf("a cable from %s", {refText(c.ref)}) : trf("a cable into %s", {refText(c.to)});
 		case Cond::Removed:
-			return trf(article(c.ref.module) + " %s removed", {c.ref.module});
+			return trf(article(c.ref.module) + " %s removed", {moduleText(c.ref.module)});
 		case Cond::Uncabled:
 			if (c.hasFrom && c.hasTo)
 				return trf("the cable %s \xE2\x86\x92 %s unplugged", {refText(c.ref), refText(c.to)});

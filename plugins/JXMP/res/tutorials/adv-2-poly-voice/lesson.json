@@ -1,0 +1,120 @@
+{
+ "title": "A polyphonic keyboard voice",
+ "startSide": "front",
+ "learned": [
+  "Host MIDI is monophonic until you give it more channels: Shift+right-click it, Polyphony channels",
+  "Each key you hold gets its own channel of V/OCT and GATE, so every module after it plays it on its own",
+  "One envelope per channel: every note of a chord starts and fades by itself",
+  "Polyphony mode decides which channel a new note takes when all of them are busy"
+ ],
+ "steps": [
+  {
+   "why": "The voice from BASICS 6 plays one note at a time: hold two keys and you hear only the last one. To play chords from a keyboard, Host MIDI has to send each held key on its own channel.",
+   "do": "The rack holds that voice (with a filter): Host MIDI sends V/OCT and GATE through the patchbay to the oscillator and the envelope. Notes come from your MIDI keyboard or a MIDI track in your DAW (see BASICS 6). Press Next.",
+   "highlight": [
+    {
+     "module": "HostMIDI"
+    }
+   ],
+   "done": {
+    "next": true
+   }
+  },
+  {
+   "why": "Host MIDI decides how many voices it sends: one (monophonic) or up to 16.",
+   "do": "Hold Shift and right-click Host MIDI. In its menu, open Polyphony channels and choose 4.",
+   "side": "front",
+   "highlight": [
+    {
+     "module": "HostMIDI"
+    }
+   ],
+   "after": "Its V/OCT and GATE now carry 4 channels: the cables got thicker, all the way through the patchbay. Each key you press takes a free channel and keeps it until you let go.",
+   "done": {
+    "channels": {
+     "module": "HostMIDI",
+     "output": "1V/octave pitch"
+    },
+    "min": 4
+   }
+  },
+  {
+   "why": "Every module on the way is polyphonic, so nothing else needs to change.",
+   "do": "Press Tab and look at the cables: from the patchbay to the oscillator and the envelope, and on to the filter and the amplifier, they are all thick now. Press Next.",
+   "side": "back",
+   "after": "4 channels everywhere: JX-OSC runs 4 oscillators, JX-ENV 4 envelopes, JX-FLT 4 filters, JX-AMP 4 amplifiers. The console adds them up.",
+   "done": {
+    "next": true
+   }
+  },
+  {
+   "why": "Time to play chords.",
+   "do": "Hold three keys at once on your keyboard (or play a chord from your DAW's MIDI track). No keyboard? Press F1 and hold PUSH on the envelope: it opens all four voices at once.",
+   "after": "Each note of the chord has its own envelope: release one key and only that note fades, the others ring on.",
+   "try": "Turn RELEASE of the envelope up and play chord after chord: the old notes ring out under the new ones.",
+   "tryDone": {
+    "param": {
+     "module": "ADSR",
+     "param": "Release"
+    },
+    "moved": 0.15
+   },
+   "done": {
+    "signal": {
+     "module": "ADSR",
+     "output": "Env"
+    },
+    "above": 1
+   }
+  },
+  {
+   "why": "JX-PLY shows the voices: SPLIT IN takes a polyphonic cable apart and its display counts the channels.",
+   "do": "On the back, hold Ctrl and drag jack 3 of the patchbay (the V/OCT, already going to the oscillator) to SPLIT IN of JX-PLY.",
+   "side": "back",
+   "highlight": [
+    {
+     "module": "Patchbay8",
+     "output": "Ch 3",
+     "side": "back"
+    },
+    {
+     "module": "Poly",
+     "input": "Split in"
+    }
+   ],
+   "after": "Press F1: the display of JX-PLY says 4. VOICE 1 to 8 on its back give each channel on its own cable, so one voice could go somewhere else (only the top note to a delay, for example).",
+   "done": {
+    "cable": {
+     "from": {
+      "module": "Patchbay8",
+      "output": "Ch 3",
+      "side": "back"
+     },
+     "to": {
+      "module": "Poly",
+      "input": "Split in"
+     }
+    }
+   }
+  },
+  {
+   "why": "With 4 channels, a fifth key has no free channel. Host MIDI's Polyphony mode decides what happens: Rotate takes the next channel in turn (good for long releases), Reuse gives a key the channel it had before, Reset always starts at channel 1, MPE is for MPE controllers.",
+   "do": "Shift+right-click Host MIDI and look at Polyphony mode (no need to change it). Press Next.",
+   "side": "front",
+   "highlight": [
+    {
+     "module": "HostMIDI"
+    }
+   ],
+   "done": {
+    "next": true
+   }
+  },
+  {
+   "do": "More channels in Host MIDI, and every polyphonic module plays each note by itself: a polyphonic synth. Press Next to finish.",
+   "done": {
+    "next": true
+   }
+  }
+ ]
+}

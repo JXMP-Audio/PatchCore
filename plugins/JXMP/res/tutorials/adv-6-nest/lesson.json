@@ -1,0 +1,154 @@
+{
+ "title": "Plugins in the rack: JX-NEST",
+ "startSide": "front",
+ "learned": [
+  "JX-NEST hosts one plugin (VST3, CLAP or LV2) inside the patch: an effect or an instrument",
+  "Menu > PLUGIN > LOAD picks a plugin from the standard plugin folders",
+  "A sound goes in at IN 1 / IN 2 on its back and comes out of OUT 1 / OUT 2",
+  "OPEN UI opens the plugin's own window; the patch keeps the plugin and all its settings",
+  "BYPASS skips the plugin without a click: compare with and without"
+ ],
+ "steps": [
+  {
+   "why": "You probably have plugins already: a compressor, an EQ, a reverb you like. JX-NEST brings one of them into the patch, between cables, like any other module.",
+   "do": "A melody plays into the console. JX-NEST is in the rack, empty. You need one effect plugin installed (VST3, CLAP or LV2, in the usual plugin folders; on Linux for example the free LSP, Calf or Dragonfly Reverb plugins). Press Next.",
+   "highlight": [
+    {
+     "module": "Nest"
+    }
+   ],
+   "done": {
+    "next": true
+   }
+  },
+  {
+   "why": "JX-NEST finds the plugins in the standard folders and lists them in its display.",
+   "do": "On JX-NEST press ≡ (the menu), choose PLUGIN and press ✓, then LOAD and ✓. Pick an effect with ▲ ▼ (▲ on the first row switches between ALL, INSTRUMENTS and EFFECTS) and press ✓. When the display shows the plugin's name, press Next.",
+   "side": "front",
+   "highlight": [
+    {
+     "module": "Nest",
+     "param": "Menu"
+    },
+    {
+     "module": "Nest",
+     "param": "Down"
+    },
+    {
+     "module": "Nest",
+     "param": "OK"
+    }
+   ],
+   "after": "Not on the list? Menu > PLUGIN > RESCAN after installing it, or ADD FOLDER for a folder of your own.",
+   "done": {
+    "next": true
+   }
+  },
+  {
+   "why": "Like an insert effect: out of the voice, into the plugin, from the plugin to the console.",
+   "do": "Press Tab. Hold Ctrl and drag OUT 1 of the amplifier to IN 1 of JX-NEST, then drag OUT 1 of JX-NEST to IN 1 of the console (it replaces the amplifier's cable there).",
+   "side": "back",
+   "highlight": [
+    {
+     "module": "VCA",
+     "output": "Out 1"
+    },
+    {
+     "module": "Nest",
+     "input": "In 1"
+    },
+    {
+     "module": "Nest",
+     "output": "Out 1"
+    },
+    {
+     "module": "Console4",
+     "input": "In 1"
+    }
+   ],
+   "after": "The melody now goes through the plugin. A stereo plugin also gives OUT 2 (right): patch it to IN 2 of the console and pan the two channels apart in the Mixer (F3).",
+   "done": {
+    "all": [
+     {
+      "cable": {
+       "from": {
+        "module": "VCA",
+        "output": "Out 1"
+       },
+       "to": {
+        "module": "Nest",
+        "input": "In 1"
+       }
+      }
+     },
+     {
+      "cable": {
+       "from": {
+        "module": "Nest",
+        "output": "Out 1"
+       },
+       "to": {
+        "module": "Console4",
+        "input": "In 1"
+       }
+      }
+     },
+     {
+      "signal": {
+       "module": "Nest",
+       "output": "Out 1"
+      },
+      "above": 0.05
+     }
+    ]
+   }
+  },
+  {
+   "why": "Every plugin has its own window with its own knobs.",
+   "do": "Press F1 and press OPEN UI on JX-NEST. Change something in the plugin's window and listen, then close it (OPEN UI again, or its own close button). Press Next.",
+   "side": "front",
+   "highlight": [
+    {
+     "module": "Nest",
+     "param": "Open the plugin's window"
+    }
+   ],
+   "after": "Whatever you set in the plugin is saved with the patch, in the patch file, and comes back when you open it.",
+   "done": {
+    "next": true
+   }
+  },
+  {
+   "why": "To judge an effect, compare: with it and without it.",
+   "do": "Switch BYPASS of JX-NEST on.",
+   "side": "front",
+   "highlight": [
+    {
+     "module": "Nest",
+     "param": "Bypass"
+    }
+   ],
+   "after": "The plugin is skipped: you hear the dry melody, and switching back and forth does not click. Switch BYPASS off again to hear the effect.",
+   "done": {
+    "param": {
+     "module": "Nest",
+     "param": "Bypass"
+    },
+    "min": 0.5
+   }
+  },
+  {
+   "why": "JX-NEST can do more: an instrument plugin plays notes from GATE and V/OCT cables, and up to 8 plugin knobs follow CV (CV slots, CV DEPTH). The manual (F1 with JX-NEST selected) shows how.",
+   "do": "Press Next.",
+   "done": {
+    "next": true
+   }
+  },
+  {
+   "do": "A plugin in a module: everything you own works inside your patches. Press Next to finish.",
+   "done": {
+    "next": true
+   }
+  }
+ ]
+}

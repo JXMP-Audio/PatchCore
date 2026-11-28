@@ -259,6 +259,7 @@ static tu::RackState snapshot(std::map<std::string, PeakHold>& peaks, double t) 
 				p.name = info ? info->name : "";
 				p.side = sideOf(mw, p.output, i);
 				p.peak = portPeak(port, peaks[std::to_string(id) + (out ? "/o" : "/i") + std::to_string(i)], t);
+				p.channels = port.getChannels();
 				s.ports.push_back(p);
 			}
 		}
@@ -525,24 +526,29 @@ struct TutorialLayer : widget::Widget {
 		nextId = findNextLessonId();
 		finishSeen = 0;
 		setViewSide(lesson.startSide == tu::SIDE_BACK ? VIEW_BACK : VIEW_FRONT);
-		resetTransport(loaded);
+		resetTransport(loaded, lesson.standaloneOnly);
 		runner.start(lesson, now());
 		scrolledStep = -1;
 		panel->placed = false;
 		panel->show();
 	}
 
-	/** Each lesson starts at 120 BPM with REC off and the song stopped at its start (the steps assume it: a song left
-	 * playing would run past a LOOP the learner turns on and never come back); without an Editor in the start patch
-	 * (it keeps its own) LOOP and CLICK start off too, so a step that asks for them is not done before the learner
-	 * does it */
-	static void resetTransport(const std::vector<tu::ModuleState>& loaded) {
+	/** Each lesson starts at 120 BPM with REC off, at the start of the song. The Editor lessons (standalone only)
+	 * start with the song stopped there (their steps assume it: a song left playing would run past a LOOP the
+	 * learner turns on and never come back). The others play: a stopped transport freezes the engine, and they need
+	 * the patch to sound (and their signal checks to see it) from the first step. LOOP and CLICK start off, so a
+	 * step that asks for them is not done before the learner does it, except with an Editor in the start patch
+	 * (it keeps its own) */
+	static void resetTransport(const std::vector<tu::ModuleState>& loaded, bool editorLesson) {
 		CardinalPluginContext* const c = static_cast<CardinalPluginContext*>(APP);
 		if (c == nullptr || !c->internalTransportActive)
 			return;
 		c->internalTransportBeatsPerMinute = 120.0;
 		c->internalTransportRecord = false;
-		transportStop();
+		if (editorLesson)
+			transportStop();
+		else
+			transportPlayFromStart();
 		for (const tu::ModuleState& m : loaded)
 			if (m.slug == "Editor" && m.plugin == "JXMP")
 				return;
@@ -634,7 +640,7 @@ struct TutorialLayer : widget::Widget {
 	}
 
 	static void collectRefs(const tu::Condition& c, std::vector<tu::Ref>* out) {
-		if (c.type == tu::Cond::Param || c.type == tu::Cond::Signal || (c.type == tu::Cond::Cable && c.hasFrom))
+		if (c.type == tu::Cond::Param || c.type == tu::Cond::Signal || c.type == tu::Cond::Channels || (c.type == tu::Cond::Cable && c.hasFrom))
 			out->push_back(c.ref);
 		if (c.type == tu::Cond::Cable && c.hasTo)
 			out->push_back(c.to);

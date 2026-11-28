@@ -1,0 +1,179 @@
+{
+ "title": "Modulating the modulation",
+ "startSide": "back",
+ "learned": [
+  "Modulation can be modulated: a voltage changes the rate or the depth of another modulation",
+  "The RATE CV of an LFO with a random voltage gives a sweep that speeds up and slows down by itself",
+  "A VCA sets the depth of a modulation: the modulation goes through it, a second voltage opens it",
+  "A VCA wants 0 to 10 V on its CV: a unipolar LFO opens and closes it fully"
+ ],
+ "steps": [
+  {
+   "why": "An LFO on the filter gives movement, but always the same: after a few seconds the ear stops listening. Real sounds change all the time. The trick: let other modulators change the LFO.",
+   "do": "A drone plays, and an LFO (JX-LFO) sweeps the filter's cutoff once a second. JX-RND, a second LFO and a second amplifier are ready but not patched. Press Next.",
+   "highlight": [
+    {
+     "module": "LFO"
+    }
+   ],
+   "done": {
+    "next": true
+   }
+  },
+  {
+   "why": "The rate of an LFO has its own CV input. Feed it a slowly wandering random voltage and the sweep speeds up and slows down by chance.",
+   "do": "Drag SMOOTH of JX-RND to RATE CV of the first LFO. Then press F1 and turn RATE CV of that LFO up.",
+   "highlight": [
+    {
+     "module": "Random",
+     "output": "Smooth"
+    },
+    {
+     "module": "LFO",
+     "input": "Rate CV"
+    },
+    {
+     "module": "LFO",
+     "param": "Rate modulation"
+    }
+   ],
+   "after": "The sweep never keeps the same speed: JX-RND glides to a new random voltage twice a second, and the LFO follows it, faster and slower.",
+   "done": {
+    "all": [
+     {
+      "cable": {
+       "from": {
+        "module": "Random",
+        "output": "Smooth"
+       },
+       "to": {
+        "module": "LFO",
+        "input": "Rate CV"
+       }
+      }
+     },
+     {
+      "param": {
+       "module": "LFO",
+       "param": "Rate modulation"
+      },
+      "min": 30
+     }
+    ]
+   }
+  },
+  {
+   "why": "The depth can move too. An amplifier does not care whether it amplifies audio or a modulation: send the LFO through a VCA and the VCA's CV sets how deep the sweep is.",
+   "do": "Press Tab. Drag OUT 1 of the second amplifier to FREQ CV of the filter (it replaces the LFO's cable there), then drag SIN of the first LFO to IN 1 of the second amplifier.",
+   "side": "back",
+   "highlight": [
+    {
+     "module": "VCA#2",
+     "output": "Out 1"
+    },
+    {
+     "module": "VCF",
+     "input": "Freq CV"
+    },
+    {
+     "module": "LFO",
+     "output": "Sin"
+    },
+    {
+     "module": "VCA#2",
+     "input": "In 1"
+    }
+   ],
+   "after": "The sweep sounds the same as before: the second amplifier is fully open, nothing controls its CV yet.",
+   "done": {
+    "all": [
+     {
+      "cable": {
+       "from": {
+        "module": "VCA#2",
+        "output": "Out 1"
+       },
+       "to": {
+        "module": "VCF",
+        "input": "Freq CV"
+       }
+      }
+     },
+     {
+      "cable": {
+       "from": {
+        "module": "LFO",
+        "output": "Sin"
+       },
+       "to": {
+        "module": "VCA#2",
+        "input": "In 1"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "why": "The second LFO is very slow (one cycle in eight seconds). On the CV of the second amplifier it opens and closes the sweep.",
+   "do": "Drag SIN of the second LFO to CV 1 of the second amplifier.",
+   "side": "back",
+   "highlight": [
+    {
+     "module": "LFO#2",
+     "output": "Sin"
+    },
+    {
+     "module": "VCA#2",
+     "input": "CV 1"
+    }
+   ],
+   "after": "The sweep comes and goes: deep for a few seconds, then almost still. But for half of every cycle it stands still: the sine goes from −5 V to +5 V, and a VCA stays closed below 0 V.",
+   "done": {
+    "cable": {
+     "from": {
+      "module": "LFO#2",
+      "output": "Sin"
+     },
+     "to": {
+      "module": "VCA#2",
+      "input": "CV 1"
+     }
+    }
+   }
+  },
+  {
+   "why": "A VCA's CV works from 0 V (closed) to 10 V (open). UNI makes an LFO swing between 0 and 10 V instead of −5 to +5 V.",
+   "do": "Press F1 and switch OFFSET of the second LFO to UNI.",
+   "side": "front",
+   "highlight": [
+    {
+     "module": "LFO#2",
+     "param": "Offset"
+    }
+   ],
+   "after": "Now the depth breathes in and out evenly, at a speed that wanders by chance. Three modulators, and the drone never sounds the same twice.",
+   "try": "Turn RATE of the second LFO up: the breathing gets faster, until it turns into a tremolo of the sweep.",
+   "tryDone": {
+    "param": {
+     "module": "LFO#2",
+     "param": "Rate"
+    },
+    "moved": 0.1
+   },
+   "done": {
+    "param": {
+     "module": "LFO#2",
+     "param": "Offset"
+    },
+    "min": 0.5
+   }
+  },
+  {
+   "do": "Modulation of the rate, modulation of the depth: patches that keep moving. Press Next to finish.",
+   "done": {
+    "next": true
+   }
+  }
+ ]
+}

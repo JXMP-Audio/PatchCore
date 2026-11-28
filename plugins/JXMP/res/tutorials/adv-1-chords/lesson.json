@@ -1,0 +1,221 @@
+{
+ "title": "Chords: one cable, many voices",
+ "startSide": "back",
+ "learned": [
+  "A polyphonic cable carries up to 16 voltages at once, one per channel (voice); it is drawn thicker",
+  "JX-PLY MERGE puts single cables together into one polyphonic cable, SPLIT takes them apart again",
+  "A polyphonic module runs one copy of itself per channel: three pitches into JX-OSC make three oscillators",
+  "1 V per octave: a semitone is 1/12 V, so a chord is a few small voltage steps above the root"
+ ],
+ "steps": [
+  {
+   "why": "So far one cable carried one voltage: one pitch, one note at a time. A chord needs several notes together. In PatchCore one cable can carry up to 16 voltages at once, each in its own channel: a polyphonic cable.",
+   "do": "A drone plays: oscillator → filter → amplifier → console, one note (C). JX-ATT (the attenuverter) is set to give fixed voltages from its rows: row 1 0 V, row 2 0.33 V, row 3 0.58 V, row 4 0.83 V. Next to it is JX-PLY. Press Next.",
+   "highlight": [
+    {
+     "module": "Attenuverter"
+    },
+    {
+     "module": "Poly"
+    }
+   ],
+   "done": {
+    "next": true
+   }
+  },
+  {
+   "why": "Pitch is 1 V per octave, so one semitone is 1/12 V. 4 semitones (0.33 V) above C is E, 7 semitones (0.58 V) is G: C, E and G make a C major chord. JX-PLY MERGE takes single cables and puts them into one cable, one channel each.",
+   "do": "Drag OUT 1 of JX-ATT to MERGE 1 of JX-PLY, OUT 2 to MERGE 2 and OUT 3 to MERGE 3.",
+   "side": "back",
+   "highlight": [
+    {
+     "module": "Attenuverter",
+     "output": "Out 1"
+    },
+    {
+     "module": "Poly",
+     "input": "Merge 1"
+    },
+    {
+     "module": "Attenuverter",
+     "output": "Out 2"
+    },
+    {
+     "module": "Poly",
+     "input": "Merge 2"
+    },
+    {
+     "module": "Attenuverter",
+     "output": "Out 3"
+    },
+    {
+     "module": "Poly",
+     "input": "Merge 3"
+    }
+   ],
+   "after": "MERGE OUT now carries three voltages in one cable: channel 1 is 0 V, channel 2 0.33 V, channel 3 0.58 V. You hear nothing new yet: the cable goes nowhere.",
+   "done": {
+    "all": [
+     {
+      "cable": {
+       "from": {
+        "module": "Attenuverter",
+        "output": "Out 1"
+       },
+       "to": {
+        "module": "Poly",
+        "input": "Merge 1"
+       }
+      }
+     },
+     {
+      "cable": {
+       "from": {
+        "module": "Attenuverter",
+        "output": "Out 2"
+       },
+       "to": {
+        "module": "Poly",
+        "input": "Merge 2"
+       }
+      }
+     },
+     {
+      "cable": {
+       "from": {
+        "module": "Attenuverter",
+        "output": "Out 3"
+       },
+       "to": {
+        "module": "Poly",
+        "input": "Merge 3"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "why": "A polyphonic module runs one copy of itself for every channel that comes in.",
+   "do": "Drag MERGE OUT of JX-PLY to V/OCT of the oscillator.",
+   "side": "back",
+   "highlight": [
+    {
+     "module": "Poly",
+     "output": "Merge out"
+    },
+    {
+     "module": "VCO",
+     "input": "V/Oct"
+    }
+   ],
+   "after": "A chord. The new cable is thicker: that is how a polyphonic cable looks. JX-OSC now runs three oscillators, one per channel, and its SAW output is polyphonic too, so the filter and the amplifier also work on three voices. The console adds the channels up into one sound.",
+   "done": {
+    "all": [
+     {
+      "cable": {
+       "from": {
+        "module": "Poly",
+        "output": "Merge out"
+       },
+       "to": {
+        "module": "VCO",
+        "input": "V/Oct"
+       }
+      }
+     },
+     {
+      "channels": {
+       "module": "VCO",
+       "input": "V/Oct"
+      },
+      "min": 3
+     }
+    ]
+   }
+  },
+  {
+   "why": "Row 4 holds 0.83 V: 10 semitones above C, a B flat. Added to C major it makes a seventh chord, C7: tense, it wants to move on.",
+   "do": "Drag OUT 4 of JX-ATT to MERGE 4 of JX-PLY.",
+   "side": "back",
+   "highlight": [
+    {
+     "module": "Attenuverter",
+     "output": "Out 4"
+    },
+    {
+     "module": "Poly",
+     "input": "Merge 4"
+    }
+   ],
+   "after": "Four voices now. MERGE OUT always has as many channels as the highest MERGE input you patched.",
+   "done": {
+    "all": [
+     {
+      "cable": {
+       "from": {
+        "module": "Attenuverter",
+        "output": "Out 4"
+       },
+       "to": {
+        "module": "Poly",
+        "input": "Merge 4"
+       }
+      }
+     },
+     {
+      "channels": {
+       "module": "VCO",
+       "input": "V/Oct"
+      },
+      "min": 4
+     }
+    ]
+   }
+  },
+  {
+   "why": "The notes of the chord are just knob settings, so you can change the chord with the knobs.",
+   "do": "Press F1 and turn OFFSET of row 2 of JX-ATT down a little, from 0.33 V to about 0.25 V. The knob covers −10 to +10 V, so hold Ctrl while you drag for fine steps, or right-click the knob and type 0.25.",
+   "side": "front",
+   "highlight": [
+    {
+     "module": "Attenuverter",
+     "param": "Row 2 offset"
+    }
+   ],
+   "after": "0.25 V is 3 semitones: the E became an E flat, and the chord turned minor (C minor seven). One semitone in one voice changes the whole mood.",
+   "try": "Turn OCTAVE of the oscillator: the whole chord moves together, because every voice of JX-OSC follows the same knobs.",
+   "done": {
+    "param": {
+     "module": "Attenuverter",
+     "param": "Row 2 offset"
+    },
+    "min": 0.2,
+    "max": 0.29
+   }
+  },
+  {
+   "why": "JX-PLY also works the other way: SPLIT IN takes a polyphonic cable apart into single voices, and COUNT says how many there are. You will use it in the next lesson.",
+   "do": "Press Tab, then press Next.",
+   "highlight": [
+    {
+     "module": "Poly",
+     "input": "Split in"
+    },
+    {
+     "module": "Poly",
+     "output": "Count"
+    }
+   ],
+   "done": {
+    "next": true
+   }
+  },
+  {
+   "do": "One cable, many voices: that is polyphony. Press Next to finish.",
+   "done": {
+    "next": true
+   }
+  }
+ ]
+}
