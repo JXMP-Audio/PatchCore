@@ -41,6 +41,9 @@ struct Edit : engine::Module {
 	int topPitch = 84;
 	int overviewBars = 32;  // how much the overview shows at least (Ctrl+wheel over it)
 	int64_t grid = sg::kPpq / 4;
+	/** FOLLOW: while the song plays, the roll turns the page when the playhead leaves it (off: the view stays where
+	 * the user put it) */
+	bool follow = false;
 	/** A new note is as long as the last one drawn, stretched or clicked (0 = one grid step) */
 	int64_t drawLength = 0;
 

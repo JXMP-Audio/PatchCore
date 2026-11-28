@@ -197,6 +197,7 @@ struct Button {
 	std::string label;
 	std::function<void()> action;
 	bool enabled;  // dimmed and inactive when it would do nothing
+	bool lit;      // a switch that is on
 };
 
 } // namespace
@@ -691,14 +692,15 @@ struct EditPane : widget::OpaqueWidget {
 		buttons.clear();
 		float x = rightX() + 8.f;
 		// As wide as the label: they all fit next to each other in a narrow window too
-		auto add = [&](const std::string& label, std::function<void()> action, bool enabled = true) {
+		auto add = [&](const std::string& label, std::function<void()> action, bool enabled = true, bool lit = false) {
 			const float w = std::max(36.f, labelWidth(label) + 14.f);
-			buttons.push_back(Button{math::Rect(x, 5.f, w, kToolH - 10.f), label, action, enabled});
+			buttons.push_back(Button{math::Rect(x, 5.f, w, kToolH - 10.f), label, action, enabled, lit});
 			x += w + 5.f;
 		};
 		const bool any = anySelected();
 		add(string::f("GRID %s", gridName(m->grid)), [this]() { gridMenu(); });
 		add("FIT SONG", [this]() { fitSong(); });
+		add("FOLLOW", [this]() { m->follow = !m->follow; }, true, m->follow);
 		add("QUANTIZE", [this]() { quantize(); }, !track().notes.empty());
 		add("COPY", [this]() { copy(); }, any);
 		add("PASTE", [this]() { paste(); }, !clip.empty());
@@ -744,7 +746,16 @@ struct EditPane : widget::OpaqueWidget {
 		}
 		else
 			rows = 0.0;
-		// The view does not follow the playhead: it stays where the user put it (arrows, overview, wheel)
+		// FOLLOW: the playhead leaving the roll turns the page (to the bar it is in); off, or while the user moves the
+		// view or drags, the view stays where it was put
+		if (m->follow && ctx && ctx->internalTransportPlaying && drag == DRAG_NONE && !(held[0] || held[1])) {
+			const double play = m->playTick();
+			const double span = (box.size.x - noteX0()) / m->zoom;
+			if (span > 0.0 && (play < m->scroll || play >= m->scroll + span)) {
+				const double bar = (double) (sg::kPpq * barBeats());
+				m->scroll = std::max(0.0, std::floor(play / bar) * bar);
+			}
+		}
 	}
 
 	void onButton(const ButtonEvent& e) override {
@@ -1330,9 +1341,10 @@ struct EditPane : widget::OpaqueWidget {
 			nvgFillColor(vg, hot ? nvgRGB(0x3c, 0x3f, 0x47) : nvgRGB(0x2b, 0x2d, 0x33));
 			nvgFill(vg);
 			nvgStrokeWidth(vg, 1.f);
-			nvgStrokeColor(vg, hot ? color::alpha(kEditColour, 0.8f) : nvgRGB(0x45, 0x48, 0x4f));
+			nvgStrokeColor(vg, hot || b.lit ? color::alpha(kEditColour, b.lit ? 1.f : 0.8f) : nvgRGB(0x45, 0x48, 0x4f));
 			nvgStroke(vg);
-			text(vg, b.rect.getCenter().x, b.rect.getCenter().y, b.label, 8.5f, b.enabled ? st::legend() : color::alpha(st::legendDim(), 0.45f),
+			text(vg, b.rect.getCenter().x, b.rect.getCenter().y, b.label, 8.5f,
+			     b.lit ? kEditColour : b.enabled ? st::legend() : color::alpha(st::legendDim(), 0.45f),
 			     NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
 		}
 		const float hx = buttons.empty() ? kListW : buttons.back().rect.getRight() + 16.f;
@@ -1497,6 +1509,18 @@ struct EditPane : widget::OpaqueWidget {
 		for (int64_t t = std::max<int64_t>(0, (int64_t) (tickAt(noteX0()) / g)) * g; xOf((double) t) < W; t += g) {
 			const NVGcolor c = t % bar == 0 ? nvgRGB(0x4a, 0x4d, 0x55) : t % sg::kPpq == 0 ? nvgRGB(0x30, 0x33, 0x3a) : nvgRGB(0x25, 0x27, 0x2c);
 			rect(vg, xOf((double) t), y0, 1.f, h, c);
+		}
+		// The other tracks' notes, faint in their colours behind: a bass can be written against the melody
+		for (int k = 0; k < sg::kTracks; ++k) {
+			if (k == m->selected)
+				continue;
+			const NVGcolor ghost = color::alpha(kTrackColours[k], 0.22f);
+			for (const sg::Note& n : m->song.tracks[k].notes) {
+				const float x = xOf((double) n.start), w = std::max(3.f, (float) (n.length * m->zoom)), y = yOf(n.pitch);
+				if (x > W || x + w < noteX0() || y > y0 + h || y + kRowH < y0)
+					continue;
+				rect(vg, x, y + 2.f, w - 1.f, kRowH - 4.f, ghost);
+			}
 		}
 		// Notes
 		const sg::Track& t = track();

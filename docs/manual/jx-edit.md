@@ -67,7 +67,9 @@ flowchart LR
 | Status lines | Whether a Host MIDI plays the track and what to do if not. |
 | GRID | 1/4, 1/8, 1/16, 1/32, 1/8 T, 1/16 T or OFF. |
 | FIT SONG | Zooms the roll to the whole song. |
+| FOLLOW | On (lit): while the song plays, the roll turns the page when the playhead leaves it. Off: the view stays where you put it. |
 | QUANTIZE | Moves the selected notes (or all) to the grid. |
+| Roll | The selected track's notes; the other tracks' notes show faintly behind them in their colours. |
 | COPY, PASTE, DELETE, UNDO | On the selection; paste lands at the playhead (or the view start), repeated pastes follow each other. |
 | SONG overview | All tracks over the song; click a row to pick the track, Ctrl+wheel changes how much it shows. |
 | Ruler | Click: move the playhead. The lower half holds the START and STOP loop flags (at least 1/16 apart). |

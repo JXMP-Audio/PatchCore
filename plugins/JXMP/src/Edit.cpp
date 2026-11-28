@@ -349,6 +349,7 @@ json_t* Edit::dataToJson() {
 	json_object_set_new(rootJ, "overviewBars", json_integer(overviewBars));
 	json_object_set_new(rootJ, "drawLength", json_integer(drawLength));
 	json_object_set_new(rootJ, "grid", json_integer(grid));
+	json_object_set_new(rootJ, "follow", json_boolean(follow));
 	if (CardinalPluginContext* const c = context()) {
 		json_object_set_new(rootJ, "loop", json_boolean(c->internalTransportLoop));
 		json_object_set_new(rootJ, "loopStart", json_real(c->internalTransportLoopStart));
@@ -414,6 +415,8 @@ void Edit::dataFromJson(json_t* const rootJ) {
 		topPitch = math::clamp((int) json_integer_value(j), 12, 127);
 	if (json_t* const j = json_object_get(rootJ, "grid"))
 		grid = std::min<int64_t>(4 * sg::kPpq, std::max<int64_t>(1, json_integer_value(j)));
+	if (json_t* const j = json_object_get(rootJ, "follow"))
+		follow = json_is_true(j);
 	CardinalPluginContext* const c = context();
 	if (c && owner().load() == this) {
 		if (json_t* const j = json_object_get(rootJ, "loopStart"))
