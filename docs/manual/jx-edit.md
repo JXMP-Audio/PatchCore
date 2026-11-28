@@ -35,8 +35,8 @@ flowchart LR
 - Polyphony and the voice mode (ROTATE, REUSE, RESET) are kept in step with that Host MIDI in both directions; an MPE
   Host MIDI is left as it is.
 - Notes on one channel that touch get a 1 ms gap, so a mono voice starts its envelope again on every note.
-- The song plays with PatchCore's transport (Space). LOOP repeats the part between the START and STOP flags; CLICK is a
-  metronome; REC records the MIDI keyboard into the selected track while playing (one undo step per take).
+- The song plays with PatchCore's transport (Space). LOOP repeats the part between the START and STOP flags (a playhead
+  already past STOP jumps back to START); CLICK is a metronome; REC records the MIDI keyboard into the selected track while playing (one undo step per take).
 - While the Editor is open (or REC is on) the keyboard plays the selected track's channel.
 - Only one JX-EDIT works per project (a second one says SECOND EDITOR - INACTIVE). In a DAW (VST3) the DAW writes the
   notes, so the module says STANDALONE ONLY.
