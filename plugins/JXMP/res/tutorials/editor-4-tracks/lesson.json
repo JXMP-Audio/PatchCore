@@ -30,7 +30,7 @@
   },
   {
    "why": "A bass plays few notes, mostly on the beat, low under the melody.",
-   "do": "In track 2, draw at least four notes in the lower part of the roll (around C3), one at the start of each bar. Longer notes suit a bass: drag their ends.",
+   "do": "In track 2, draw at least four notes in the lower part of the roll (around C3: turn the mouse wheel over the roll to scroll down), one at the start of each bar. Longer notes suit a bass: drag their ends.",
    "after": "The bass plays under the melody. Its oscillator is set an octave down, so C3 in the roll sounds as C2. In the SONG overview each track has its own colour.",
    "try": "Turn the mouse wheel over the roll to see higher or lower notes.",
    "done": {
