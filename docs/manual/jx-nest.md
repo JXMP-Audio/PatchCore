@@ -68,7 +68,7 @@ A new module: IN 1–2 → the plugin's inputs 1–2, OUT 1–2 ← its outputs 
 
 | Folder | Item | What it does |
 |---|---|---|
-| PLUGIN | LOAD | The list of found plugins: ALL / INSTRUMENTS / EFFECTS (▲ on the first row changes the tab), ✓ loads. |
+| PLUGIN | LOAD | The list of found plugins: ALL / INSTRUMENTS / EFFECTS (▲ on the first row changes the tab, UP = TAB says so; ▼ past the last plugin goes back to the first), ✓ loads. |
 | | RESCAN | Searches the plugin folders again (after you installed something). |
 | | ADD FOLDER | Type the path of a folder with plugins; it is searched from now on, by every JX-NEST. |
 | | REMOVE PLUGIN | Takes the plugin out. |

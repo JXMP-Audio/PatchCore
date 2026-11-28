@@ -4,7 +4,9 @@
  *
  * JX-SMPL menu, no Rack dependency: the folders and how the four buttons move through them. MENU opens it, goes one
  * folder back, and closes it at the top; ▲ ▼ move the highlight (wrapping); OK opens a folder or runs an item, which
- * closes the menu. An item that asks (CLEAR SAMPLE) wants a second OK; MENU then says no.
+ * closes the menu (it covers the wave, the result must be seen). It opens again where it was, so MENU, OK repeats the
+ * last item. An item that asks (CLEAR SAMPLE) wants a second OK; MENU then says no. On an empty slot the items that
+ * need a sample are greyed out and OK does nothing on them.
  */
 
 #pragma once
@@ -31,6 +33,11 @@ struct MenuItem {
 	int subCount;
 	bool ask;             // asks before it runs
 };
+
+/** Works on the slot's sample: nothing to do on an empty slot */
+inline bool needsSample(MenuAction a) {
+	return a != A_NONE && a != A_LOAD && a != A_RECORD && a != A_BROWSE;
+}
 
 struct MenuResult {
 	MenuAction action = A_NONE;
@@ -119,6 +126,20 @@ struct Menu {
 	const char* names[kDepth] = {};
 	float lastXfade = 20.f;
 	float fadeNow = 0.f;  // the selected slot's FADEOUT (set by the module), where FADEOUT opens
+	bool empty = false;   // the selected slot has no sample (set by the module)
+
+	/** False for an item that needs a sample on an empty slot, and for a folder with only such items */
+	bool enabled(const MenuItem& it) const {
+		if (!empty)
+			return true;
+		if (it.sub) {
+			for (int k = 0; k < it.subCount; ++k)
+				if (enabled(it.sub[k]))
+					return true;
+			return false;
+		}
+		return !needsSample(it.action);
+	}
 
 	const MenuItem* current() const { return items[depth]; }
 	int count() const { return counts[depth]; }
@@ -137,9 +158,9 @@ struct Menu {
 
 	void pressMenu() {
 		if (!open) {
+			// Where it was last: in the same folder, on the same item
 			open = true;
-			depth = 0;
-			sel[0] = 0;
+			confirming = false;
 		}
 		else if (confirming)
 			confirming = false;
@@ -161,6 +182,8 @@ struct Menu {
 		if (!open)
 			return r;
 		const MenuItem& it = items[depth][sel[depth]];
+		if (!enabled(it))
+			return r;
 		if (it.sub && depth + 1 < kDepth) {
 			++depth;
 			items[depth] = it.sub;

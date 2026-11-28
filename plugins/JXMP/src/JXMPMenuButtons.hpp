@@ -107,7 +107,8 @@ struct MenuFrame : widget::TransparentWidget {
 			st::text(vg, t, "MENU", size, nvgRGBAf(0.36f, 0.94f, 0.42f, 0.8f), st::FONT_LABEL, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, 0.8f);
 			nvgFontBlur(vg, 0.f);
 		}
-		st::text(vg, t, "MENU", size, on ? nvgRGB(0x5d, 0xf0, 0x6a) : nvgRGB(0x1f, 0x4a, 0x27), st::FONT_LABEL,
+		// Closed: grey like the other small legends (the dark green was hard to read); open: lit green
+		st::text(vg, t, "MENU", size, on ? nvgRGB(0x5d, 0xf0, 0x6a) : st::legendDim(), st::FONT_LABEL,
 		         NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, 0.8f);
 	}
 };

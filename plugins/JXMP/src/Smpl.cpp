@@ -1517,16 +1517,18 @@ struct SmplDisplay : widget::OpaqueWidget {
 				const bool envOn = it.value > 0.5f ? ss.panEnv.on : ss.volEnv.on;
 				name = envOn ? "ON  (OK = OFF)" : "OFF  (OK = ON)";
 			}
-			const NVGcolor textC = on ? nvgRGB(0x14, 0x08, 0x0c) : lit;
+			// Greyed out: needs a sample and the slot is empty
+			const bool usable = m.enabled(it);
+			const NVGcolor textC = on ? nvgRGB(0x14, 0x08, 0x0c) : usable ? lit : dim(0.3f);
 			if (on) {
 				nvgBeginPath(vg);
 				nvgRect(vg, left, y - rowH / 2 + 0.8f, barR - left, rowH - 1.6f);
-				nvgFillColor(vg, dim(0.95f));
+				nvgFillColor(vg, dim(usable ? 0.95f : 0.4f));
 				nvgFill(vg);
 				st::text(vg, math::Vec(left + mm2px(2.f), y), name, 8.5f, textC, st::FONT_LABEL, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, 0.8f);
 			}
 			else
-				st::vfdText(vg, math::Vec(left + mm2px(2.f), y), name, 8.5f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, lit);
+				st::vfdText(vg, math::Vec(left + mm2px(2.f), y), name, 8.5f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, textC);
 			const float ax = barR - mm2px(2.f);
 			if (it.sub) {
 				// A folder: a small arrow on the right
@@ -2412,6 +2414,7 @@ struct SmplWidget : JXMPModuleWidget {
 		m->syncEdit();
 		slotUndo(m);
 		m->menu.fadeNow = m->currentSettings(m->selected()).fadeout;
+		m->menu.empty = !m->ui[m->selected()].data;
 		if (m->rec.state == sm::Recorder::DONE)
 			finishRecording(m);
 		const bool held = m->params[Smpl::LOAD_PARAM].getValue() > 0.5f;

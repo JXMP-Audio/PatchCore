@@ -82,7 +82,9 @@ The knobs below CH always belong to the selected slot: turn CH and they jump to 
 ## The menu
 
 Press ≡, choose with ▲ ▼, confirm with ✓. After an edit the display says what it did for a few seconds, and Ctrl+Z
-undoes it (the sample, its points and the copy in the patch come back).
+undoes it (the sample, its points and the copy in the patch come back). The menu then closes so you see the result, and
+opens again where it was: ≡ ✓ runs the same item once more. On an empty slot the items that need a sample are greyed
+out.
 
 | Folder | Item | What it does |
 |---|---|---|

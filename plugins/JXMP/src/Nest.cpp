@@ -1445,8 +1445,8 @@ struct NestDisplay : widget::OpaqueWidget {
 						--brSel;
 				}
 				else if (which == Nest::DOWN_PARAM) {
-					if (brSel + 1 < (int) l.size())
-						++brSel;
+					// Past the last plugin: back to the first (▲ there switches the tab)
+					brSel = brSel + 1 < (int) l.size() ? brSel + 1 : 0;
 				}
 				else if (which == Nest::OK_PARAM && brSel < (int) l.size()) {
 					const nest::PluginEntry e = Library::get().entries[l[brSel]];
@@ -1920,6 +1920,9 @@ struct NestDisplay : widget::OpaqueWidget {
 			st::vfdLegend(vg, math::Vec(x, ty), tabs[k], 6.f, k == tab, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, k == tab ? lit() : dim(0.35f));
 			x += mm2px(4.f) + std::strlen(tabs[k]) * mm2px(1.55f);
 		}
+		// On the first row ▲ goes to the previous tab instead of up: say so
+		if (brSel == 0)
+			st::vfdLegend(vg, math::Vec(right() - mm2px(2.f), ty), "UP = TAB", 6.f, true, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE, dim(0.6f));
 		if (!lib.error.empty()) {
 			st::vfdText(vg, math::Vec(box.size.x / 2, mm2px(17.f)), lib.error, 9.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, lit());
 			return;
