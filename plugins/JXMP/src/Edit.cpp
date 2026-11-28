@@ -7,6 +7,7 @@
 
 #include "ProjectOwner.hpp"
 #include "Edit.hpp"
+#include "dsp/Quant.hpp"
 
 // Local UI tests (src/patchcore/tests, not in git): built in only where that file exists
 #if __has_include("../../../src/patchcore/tests/edit_uitest.inc")
@@ -350,6 +351,8 @@ json_t* Edit::dataToJson() {
 	json_object_set_new(rootJ, "drawLength", json_integer(drawLength));
 	json_object_set_new(rootJ, "grid", json_integer(grid));
 	json_object_set_new(rootJ, "follow", json_boolean(follow));
+	json_object_set_new(rootJ, "scale", json_integer(scale));
+	json_object_set_new(rootJ, "scaleRoot", json_integer(scaleRoot));
 	if (CardinalPluginContext* const c = context()) {
 		json_object_set_new(rootJ, "loop", json_boolean(c->internalTransportLoop));
 		json_object_set_new(rootJ, "loopStart", json_real(c->internalTransportLoopStart));
@@ -417,6 +420,10 @@ void Edit::dataFromJson(json_t* const rootJ) {
 		grid = std::min<int64_t>(4 * sg::kPpq, std::max<int64_t>(1, json_integer_value(j)));
 	if (json_t* const j = json_object_get(rootJ, "follow"))
 		follow = json_is_true(j);
+	if (json_t* const j = json_object_get(rootJ, "scale"))
+		scale = math::clamp((int) json_integer_value(j), 0, jxmp::NUM_SCALES - 1);
+	if (json_t* const j = json_object_get(rootJ, "scaleRoot"))
+		scaleRoot = math::clamp((int) json_integer_value(j), 0, 11);
 	CardinalPluginContext* const c = context();
 	if (c && owner().load() == this) {
 		if (json_t* const j = json_object_get(rootJ, "loopStart"))

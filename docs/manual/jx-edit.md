@@ -68,6 +68,7 @@ flowchart LR
 | GRID | 1/4, 1/8, 1/16, 1/32, 1/8 T, 1/16 T or OFF. |
 | FIT SONG | Zooms the roll to the whole song. |
 | FOLLOW | On (lit): while the song plays, the roll turns the page when the playhead leaves it. Off: the view stays where you put it. |
+| SCALE | Shows a scale in the roll (the same ones as JX-QNT, on any root): its rows light, the others dark, the root's rows tinted. Only a guide: notes can still go anywhere. |
 | QUANTIZE | Moves the selected notes (or all) to the grid. |
 | Roll | The selected track's notes; the other tracks' notes show faintly behind them in their colours. |
 | COPY, PASTE, DELETE, UNDO | On the selection; paste lands at the playhead (or the view start), repeated pastes follow each other. |

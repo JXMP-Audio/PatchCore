@@ -44,6 +44,9 @@ struct Edit : engine::Module {
 	/** FOLLOW: while the song plays, the roll turns the page when the playhead leaves it (off: the view stays where
 	 * the user put it) */
 	bool follow = false;
+	/** SCALE: the roll shows which rows belong to it (jxmp::Scale; chromatic = off) and its root (0 = C .. 11 = B) */
+	int scale = 0;
+	int scaleRoot = 0;
 	/** A new note is as long as the last one drawn, stretched or clicked (0 = one grid step) */
 	int64_t drawLength = 0;
 

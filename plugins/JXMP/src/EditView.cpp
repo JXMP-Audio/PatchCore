@@ -7,6 +7,7 @@
  */
 
 #include "Edit.hpp"
+#include "dsp/Quant.hpp"
 #include <patchcore/Editor.hpp>
 #include <ui/MenuOverlay.hpp>
 #include <ui/TextField.hpp>
@@ -674,6 +675,37 @@ struct EditPane : widget::OpaqueWidget {
 		}
 	}
 
+	static const char* rootName(int r) {
+		static const char* const names[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+		return names[(r % 12 + 12) % 12];
+	}
+
+	std::string scaleLabel() const {
+		if (m->scale == jxmp::SCALE_CHROMATIC)
+			return "SCALE";
+		return string::uppercase(string::f("%s %s", rootName(m->scaleRoot), jxmp::scaleName((jxmp::Scale) m->scale)));
+	}
+
+	/** SCALE: off, or a root and a scale (the same ones as JX-QNT) */
+	void scaleMenu() {
+		ui::Menu* const menu = createMenu();
+		Edit* const mm = m;
+		menu->addChild(createMenuLabel("Scale shown in the roll"));
+		menu->addChild(createCheckMenuItem("Off", "", [=]() { return mm->scale == jxmp::SCALE_CHROMATIC; },
+		                                   [=]() { mm->scale = jxmp::SCALE_CHROMATIC; }));
+		for (int s = 1; s < jxmp::NUM_SCALES; ++s)
+			menu->addChild(createCheckMenuItem(jxmp::scaleName((jxmp::Scale) s), "", [=]() { return mm->scale == s; },
+			                                   [=]() { mm->scale = s; }));
+		menu->addChild(new ui::MenuSeparator);
+		menu->addChild(createMenuLabel("Root"));
+		for (int r = 0; r < 12; ++r)
+			menu->addChild(createCheckMenuItem(rootName(r), "", [=]() { return mm->scaleRoot == r; }, [=]() {
+				mm->scaleRoot = r;
+				if (mm->scale == jxmp::SCALE_CHROMATIC)
+					mm->scale = jxmp::SCALE_MAJOR;
+			}));
+	}
+
 	float labelWidth(const std::string& s) {
 		std::shared_ptr<window::Font> f = st::font(st::FONT_LABEL);
 		if (!f || f->handle < 0)
@@ -701,6 +733,7 @@ struct EditPane : widget::OpaqueWidget {
 		add(string::f("GRID %s", gridName(m->grid)), [this]() { gridMenu(); });
 		add("FIT SONG", [this]() { fitSong(); });
 		add("FOLLOW", [this]() { m->follow = !m->follow; }, true, m->follow);
+		add(scaleLabel(), [this]() { scaleMenu(); }, true, m->scale != jxmp::SCALE_CHROMATIC);
 		add("QUANTIZE", [this]() { quantize(); }, !track().notes.empty());
 		add("COPY", [this]() { copy(); }, any);
 		add("PASTE", [this]() { paste(); }, !clip.empty());
@@ -1485,8 +1518,16 @@ struct EditPane : widget::OpaqueWidget {
 		for (int p = m->topPitch; yOf(p) < y0 + h && p >= 0; --p) {
 			const float y = yOf(p);
 			const bool blk = blackKey(p);
-			// The grid row (black-key rows darker), a thin line under each row, a brighter one under each C
-			rect(vg, noteX0(), y, W - noteX0(), kRowH, blk ? nvgRGB(0x19, 0x1a, 0x1d) : nvgRGB(0x21, 0x22, 0x26));
+			// The grid row (black-key rows darker), a thin line under each row, a brighter one under each C. With a
+			// SCALE: its rows light, the others dark, the root's rows tinted in the track's colour
+			NVGcolor rowC = blk ? nvgRGB(0x19, 0x1a, 0x1d) : nvgRGB(0x21, 0x22, 0x26);
+			if (m->scale != jxmp::SCALE_CHROMATIC) {
+				const bool in = jxmp::inScale(p, (jxmp::Scale) m->scale, m->scaleRoot);
+				rowC = in ? nvgRGB(0x25, 0x27, 0x2c) : nvgRGB(0x15, 0x16, 0x18);
+				if (in && (p - m->scaleRoot) % 12 == 0)
+					rowC = nvgLerpRGBA(rowC, kTrackColours[m->selected], 0.16f);
+			}
+			rect(vg, noteX0(), y, W - noteX0(), kRowH, rowC);
 			rect(vg, noteX0(), y + kRowH - 1.f, W - noteX0(), 1.f, p % 12 == 0 ? nvgRGB(0x3a, 0x3d, 0x44) : nvgRGB(0x1c, 0x1d, 0x20));
 			// The key: a white row the whole width, a black key over the left part of its row, as on a piano roll
 			const float kx = rightX(), kw = kKeysW - 1.f;
