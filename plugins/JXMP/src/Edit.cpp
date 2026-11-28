@@ -8,6 +8,7 @@
 #include "ProjectOwner.hpp"
 #include "Edit.hpp"
 #include "dsp/Quant.hpp"
+#include <patchcore/MidiFile.hpp>
 
 // Local UI tests (src/patchcore/tests, not in git): built in only where that file exists
 #if __has_include("../../../src/patchcore/tests/edit_uitest.inc")
@@ -68,6 +69,49 @@ double Edit::playTick() const {
 		return 0.0;
 	const double framesPerTick = sampleRate() * 60.0 / std::max(1.0, (double) c->internalTransportBeatsPerMinute) / sg::kPpq;
 	return c->internalTransportFrame / framesPerTick;
+}
+
+bool Edit::exportMidiFile(std::string path, std::string* message) {
+	message->clear();
+	if (string::lowercase(system::getExtension(path)) != ".mid")
+		path += ".mid";
+	CardinalPluginContext* const c = context();
+	const double bpm = c ? (double) c->internalTransportBeatsPerMinute : 120.0;
+	const int bar = c ? (int) c->internalTransportBeatsPerBar : 4;
+	if (!pcsong::midifile::writeFile(path, pcsong::midifile::write(song, bpm, bar))) {
+		*message = "Could not write " + path;
+		return false;
+	}
+	return true;
+}
+
+bool Edit::importMidiFile(const std::string& path, std::string* message) {
+	message->clear();
+	std::vector<uint8_t> bytes;
+	if (!pcsong::midifile::readFile(path, &bytes)) {
+		*message = "Could not open " + path;
+		return false;
+	}
+	const pcsong::midifile::Imported r = pcsong::midifile::read(bytes);
+	if (!r.ok) {
+		*message = "Not imported: " + r.error + ".";
+		return false;
+	}
+	// The tracks (names, channels, notes) come from the file, mute and solo off; polyphony stays per channel
+	remember();
+	for (int k = 0; k < sg::kTracks; ++k)
+		song.tracks[k] = r.song.tracks[k];
+	selected = 0;
+	songReplaced = true;
+	publish();
+	commit(true);
+	CardinalPluginContext* const c = context();
+	if (c && r.bpm > 0.0)
+		c->internalTransportBeatsPerMinute = std::max(20.0, std::min(999.0, r.bpm));
+	if (r.dropped > 0)
+		*message = string::f("The Editor has 8 tracks: %d more part%s of the file left out.", r.dropped,
+		                     r.dropped == 1 ? " was" : "s were");
+	return true;
 }
 
 void Edit::publish() {
@@ -620,6 +664,14 @@ struct EditWidget : JXMPModuleWidget, patchcore::EditorProvider {
 
 	bool editorActive() override {
 		return edit && edit->active();
+	}
+
+	bool exportMidiFile(const std::string& path, std::string* message) override {
+		return edit && edit->exportMidiFile(path, message);
+	}
+
+	bool importMidiFile(const std::string& path, std::string* message) override {
+		return edit && edit->importMidiFile(path, message);
 	}
 
 	void step() override {

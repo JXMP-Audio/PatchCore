@@ -47,6 +47,8 @@ struct Edit : engine::Module {
 	/** SCALE: the roll shows which rows belong to it (jxmp::Scale; chromatic = off) and its root (0 = C .. 11 = B) */
 	int scale = 0;
 	int scaleRoot = 0;
+	/** The whole song was replaced (a .mid import): the Editor drops its selection */
+	bool songReplaced = false;
 	/** A new note is as long as the last one drawn, stretched or clicked (0 = one grid step) */
 	int64_t drawLength = 0;
 
@@ -78,6 +80,10 @@ struct Edit : engine::Module {
 	bool redoStep();
 	/** The song changed: the patch counts as unsaved (title *, the question before New / Open / Quit) */
 	void markUnsaved();
+	/** MIDI button: the song to a .mid file / a .mid file into the song (one undo step, the file's tempo to the
+	 * transport). True when done; `message` says why not, or what was left out. */
+	bool exportMidiFile(std::string path, std::string* message);
+	bool importMidiFile(const std::string& path, std::string* message);
 	std::unique_ptr<sg::Song> pending;
 	/** The transport position in ticks */
 	double playTick() const;

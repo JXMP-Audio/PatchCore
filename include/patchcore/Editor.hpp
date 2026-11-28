@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include <string>
+
 namespace rack {
 namespace widget {
 struct Widget;
@@ -31,6 +33,16 @@ struct EditorProvider {
 	/** False for a second editor that stays inactive, and in a plugin (the DAW is the editor there). */
 	virtual bool editorActive() {
 		return true;
+	}
+	/** The song to a MIDI file / a MIDI file into the song (one undo step). True when done; `message` says why not,
+	or what to know about it. */
+	virtual bool exportMidiFile(const std::string& path, std::string* message) {
+		*message = "not supported";
+		return false;
+	}
+	virtual bool importMidiFile(const std::string& path, std::string* message) {
+		*message = "not supported";
+		return false;
 	}
 };
 

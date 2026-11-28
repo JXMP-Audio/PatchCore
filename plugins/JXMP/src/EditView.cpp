@@ -706,6 +706,48 @@ struct EditPane : widget::OpaqueWidget {
 			}));
 	}
 
+	/** MIDI: the song to a .mid file (for a DAW) or a .mid file into the song (one undo step) */
+	void midiMenu() {
+		ui::Menu* const menu = createMenu();
+		menu->addChild(createMenuLabel("MIDI file"));
+		const int64_t moduleId = m->id;
+		menu->addChild(createMenuItem("Export the song (.mid)...", "", [=]() { exportMidi(moduleId); }));
+		menu->addChild(createMenuItem("Import a .mid (replaces the song)...", "", [=]() { importMidi(moduleId); }));
+	}
+
+	static Edit* editById(int64_t id) {
+		return dynamic_cast<Edit*>(APP->engine->getModule(id));
+	}
+
+	static void exportMidi(int64_t moduleId) {
+		async_dialog_filebrowser(true, "song.mid", nullptr, "Export the song as a MIDI file", [moduleId](char* path) {
+			if (!path)
+				return;
+			const std::string p = path;
+			std::free(path);
+			std::string msg;
+			Edit* const mm = editById(moduleId);
+			if (mm && !mm->exportMidiFile(p, &msg))
+				async_dialog_message(msg.c_str());
+		});
+	}
+
+	static void importMidi(int64_t moduleId) {
+		async_dialog_filebrowser(false, nullptr, nullptr, "Import a MIDI file (.mid)", [moduleId](char* path) {
+			if (!path)
+				return;
+			const std::string p = path;
+			std::free(path);
+			std::string msg;
+			Edit* const mm = editById(moduleId);
+			if (mm) {
+				mm->importMidiFile(p, &msg);
+				if (!msg.empty())
+					async_dialog_message(msg.c_str());
+			}
+		});
+	}
+
 	float labelWidth(const std::string& s) {
 		std::shared_ptr<window::Font> f = st::font(st::FONT_LABEL);
 		if (!f || f->handle < 0)
@@ -735,6 +777,7 @@ struct EditPane : widget::OpaqueWidget {
 		add("FOLLOW", [this]() { m->follow = !m->follow; }, true, m->follow);
 		add(scaleLabel(), [this]() { scaleMenu(); }, true, m->scale != jxmp::SCALE_CHROMATIC);
 		add("QUANTIZE", [this]() { quantize(); }, !track().notes.empty());
+		add("MIDI", [this]() { midiMenu(); });
 		add("COPY", [this]() { copy(); }, any);
 		add("PASTE", [this]() { paste(); }, !clip.empty());
 		add("DELETE", [this]() { deleteSelected(); }, any);
@@ -750,6 +793,11 @@ struct EditPane : widget::OpaqueWidget {
 		OpaqueWidget::step();
 		if (!m)
 			return;
+		if (m->songReplaced) {
+			m->songReplaced = false;
+			selTrack = -1;
+			lastPaste = -1;
+		}
 		syncSel();
 		layoutButtons();
 		// A note heard on a click stops a moment later, one being dragged when the mouse is let go
