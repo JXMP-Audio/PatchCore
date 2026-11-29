@@ -868,6 +868,8 @@ struct ShortcutsButton : MenuButton {
 			{"Select with a box", "Shift+drag"},
 			{"Select all / copy / paste", "Ctrl+A / C / V"},
 			{"Duplicate the selection right after it", "Ctrl+D"},
+			{"Copy notes while dragging", "Alt+drag"},
+			{"Loop around the selection (whole bars)", "L"},
 			{"Move the selected notes: a grid step / a semitone", "Arrows"},
 			{"Move the selected notes an octave", "Shift+Up / Down"},
 			{"Delete the selected notes", "Delete"},
@@ -909,6 +911,7 @@ struct ShortcutsButton : MenuButton {
 		section(menu, "Everywhere", {
 			{"Play / pause", "Space"},
 			{"Stop, back to the start", "Space twice"},
+			{"Back to the start, keep playing", "Double-click POSITION / TIME"},
 			{"Rack front / back", "F1 / F2 (Tab flips)"},
 			{"Mixer / Editor", "F3 / F4"},
 			{"New / open / save / save as", "Ctrl+N / O / S / Shift+S"},

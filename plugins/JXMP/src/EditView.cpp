@@ -395,6 +395,8 @@ struct EditPane : widget::OpaqueWidget {
 		return best;
 	}
 
+	size_t copies = 0;  // Alt+drag: copies appended at the end of the notes, left where the notes were
+
 	void startOrig() {
 		orig.clear();
 		const std::vector<sg::Note>& notes = track().notes;
@@ -467,6 +469,29 @@ struct EditPane : widget::OpaqueWidget {
 			              string::uppercase(gridName(m->grid)).c_str()));
 		else
 			say(string::f("QUANTIZE: %d OF %d NOTES MOVED TO THE %s GRID", moved, count, string::uppercase(gridName(m->grid)).c_str()));
+	}
+
+	/** L: the loop goes around the selected notes (or all of the track's), whole bars, and turns on */
+	void loopSelection() {
+		syncSel();
+		CardinalPluginContext* const c = m->context();
+		const std::vector<sg::Note>& notes = track().notes;
+		if (!c || notes.empty())
+			return;
+		const bool any = anySelected();
+		int64_t from = INT64_MAX, to = 0;
+		for (size_t k = 0; k < notes.size(); ++k)
+			if (!any || sel[k]) {
+				from = std::min(from, notes[k].start);
+				to = std::max(to, notes[k].end());
+			}
+		const int64_t bar = sg::kPpq * barBeats();
+		from = from / bar * bar;
+		to = std::max(from + bar, (to + bar - 1) / bar * bar);
+		c->internalTransportLoopStart = (double) from / sg::kPpq;
+		c->internalTransportLoopEnd = (double) to / sg::kPpq;
+		c->internalTransportLoop = true;
+		say(string::f("LOOP: BARS %d - %d", (int) (from / bar) + 1, (int) (to / bar)));
 	}
 
 	/** A short message in place of the toolbar hints */
@@ -732,7 +757,10 @@ struct EditPane : widget::OpaqueWidget {
 		ui::Menu* const menu = createMenu();
 		menu->addChild(createMenuLabel("MIDI file"));
 		const int64_t moduleId = m->id;
-		menu->addChild(createMenuItem("Export the song (.mid)...", "", [=]() { exportMidi(moduleId); }));
+		menu->addChild(createMenuItem("Export the song (.mid)...", "", [=]() { exportMidi(moduleId, -1); }));
+		const int k = m->selected;
+		menu->addChild(createMenuItem(string::f("Export only %s (.mid)...", m->song.tracks[k].name.c_str()), "",
+		                              [=]() { exportMidi(moduleId, k); }, m->song.tracks[k].notes.empty()));
 		menu->addChild(createMenuItem("Import a .mid (replaces the song)...", "", [=]() { importMidi(moduleId); }));
 	}
 
@@ -740,15 +768,17 @@ struct EditPane : widget::OpaqueWidget {
 		return dynamic_cast<Edit*>(APP->engine->getModule(id));
 	}
 
-	static void exportMidi(int64_t moduleId) {
-		async_dialog_filebrowser(true, "song.mid", nullptr, "Export the song as a MIDI file", [moduleId](char* path) {
+	static void exportMidi(int64_t moduleId, int onlyTrack) {
+		async_dialog_filebrowser(true, onlyTrack < 0 ? "song.mid" : "track.mid", nullptr,
+		                         onlyTrack < 0 ? "Export the song as a MIDI file" : "Export the track as a MIDI file",
+		                         [moduleId, onlyTrack](char* path) {
 			if (!path)
 				return;
 			const std::string p = path;
 			std::free(path);
 			std::string msg;
 			Edit* const mm = editById(moduleId);
-			if (mm && !mm->exportMidiFile(p, &msg))
+			if (mm && !mm->exportMidiFile(p, &msg, onlyTrack))
 				async_dialog_message(msg.c_str());
 		});
 	}
@@ -998,6 +1028,19 @@ struct EditPane : widget::OpaqueWidget {
 				clearSel();
 				sel[k] = 1;
 			}
+			// Alt+drag: a copy stays where the notes were, the selected ones move
+			const bool copying = (mods & GLFW_MOD_ALT) && !edge && sel[k];
+			copies = 0;
+			if (copying) {
+				std::vector<sg::Note>& notes = track().notes;
+				const size_t count = notes.size();
+				for (size_t i = 0; i < count; ++i)
+					if (sel[i]) {
+						notes.push_back(notes[i]);
+						sel.push_back(0);
+						++copies;
+					}
+			}
 			startOrig();
 			drag = edge ? DRAG_LENGTH : DRAG_MOVE;
 			// The next drawn note gets this one's length; it sounds
@@ -1117,6 +1160,17 @@ struct EditPane : widget::OpaqueWidget {
 		// A note drawn or stretched: the next one is as long
 		if (m && drag == DRAG_LENGTH && !orig.empty() && orig[0].index < track().notes.size())
 			m->drawLength = track().notes[orig[0].index].length;
+		// Alt+drag that went nowhere: no copy on top of the notes
+		if (m && drag == DRAG_MOVE && copies > 0) {
+			bool moved = false;
+			for (const Orig& o : orig)
+				moved = moved || track().notes[o.index].start != o.start || track().notes[o.index].pitch != o.pitch;
+			if (!moved) {
+				track().notes.resize(track().notes.size() - copies);
+				sel.resize(track().notes.size());
+			}
+		}
+		copies = 0;
 		if (m && (drag == DRAG_MOVE || drag == DRAG_LENGTH))
 			changed();
 		// The gesture is over: its undo step now (none if it changed nothing)
@@ -1229,6 +1283,8 @@ struct EditPane : widget::OpaqueWidget {
 			deleteSelected();
 		else if (mods == 0 && e.key == GLFW_KEY_Q)
 			quantize();
+		else if (mods == 0 && e.key == GLFW_KEY_L)
+			loopSelection();
 		else if (mods == 0 && e.key == GLFW_KEY_PAGE_UP)
 			selectTrack(std::max(0, m->selected - 1));
 		else if (mods == 0 && e.key == GLFW_KEY_PAGE_DOWN)

@@ -71,14 +71,20 @@ double Edit::playTick() const {
 	return c->internalTransportFrame / framesPerTick;
 }
 
-bool Edit::exportMidiFile(std::string path, std::string* message) {
+bool Edit::exportMidiFile(std::string path, std::string* message, int onlyTrack) {
 	message->clear();
 	if (string::lowercase(system::getExtension(path)) != ".mid")
 		path += ".mid";
 	CardinalPluginContext* const c = context();
 	const double bpm = c ? (double) c->internalTransportBeatsPerMinute : 120.0;
 	const int bar = c ? (int) c->internalTransportBeatsPerBar : 4;
-	if (!pcsong::midifile::writeFile(path, pcsong::midifile::write(song, bpm, bar))) {
+	// One track only: the others are left empty, so they are not written
+	sg::Song out = song;
+	if (onlyTrack >= 0)
+		for (int k = 0; k < sg::kTracks; ++k)
+			if (k != onlyTrack)
+				out.tracks[k].notes.clear();
+	if (!pcsong::midifile::writeFile(path, pcsong::midifile::write(out, bpm, bar))) {
 		*message = "Could not write " + path;
 		return false;
 	}

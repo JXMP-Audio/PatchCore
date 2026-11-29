@@ -70,13 +70,13 @@ flowchart LR
 | FOLLOW | On (lit): while the song plays, the roll turns the page when the playhead leaves it. Off: the view stays where you put it. |
 | SCALE | Shows a scale in the roll (the same ones as JX-QNT, on any root): its rows light, the others dark, the root marked on its key in the track's colour. Only a guide: notes can still go anywhere. |
 | QUANTIZE | Moves the selected notes (or all) to the grid and says how many moved (notes already on the grid stay). |
-| MIDI | **Export the song (.mid)**: a Standard MIDI File with the tempo, the time signature and one MIDI track per track with notes (name and channel kept), for Cubase or any DAW. **Import a .mid**: replaces the song (Ctrl+Z brings it back); each MIDI track and channel with notes becomes a track, up to eight, and the file's tempo goes to the transport. |
+| MIDI | **Export the song (.mid)**: a Standard MIDI File with the tempo, the time signature and one MIDI track per track with notes (name and channel kept), for Cubase or any DAW. **Export only (track)**: the selected track alone, e.g. just the bass. **Import a .mid**: replaces the song (Ctrl+Z brings it back); each MIDI track and channel with notes becomes a track, up to eight, and the file's tempo goes to the transport. |
 | Roll | The selected track's notes; the other tracks' notes show faintly behind them in their colours. |
 | COPY, PASTE, DELETE, UNDO | On the selection; paste lands at the playhead (or the view start), repeated pastes follow each other. |
 | SONG overview | All tracks over the song; click a row to pick the track, Ctrl+wheel changes how much it shows. |
 | Ruler | Click: move the playhead. The lower half holds the START and STOP loop flags (at least 1/16 apart). |
 | Piano roll | The notes of the selected track. |
-| VEL | Velocity of each note: drag a bar up or down. |
+| VEL | Velocity of each note: drag a bar up or down. With several notes selected, drag one of their bars: they all change by the same amount. |
 
 ## Keys and mouse
 
@@ -90,6 +90,9 @@ flowchart LR
 | Select all / copy / paste | Ctrl+A / C / V |
 | Move the selected notes | ← → one grid step, ↑ ↓ a semitone, Shift+↑ ↓ an octave (no selection: the arrows scroll the view) |
 | Duplicate the selection right after it | Ctrl+D (again: one more copy) |
+| Copy notes to another place | Alt+drag them (the originals stay) |
+| Loop around the selected notes (whole bars) | L (nothing selected: the whole track) |
+| Back to the start, keep playing | Double-click POSITION or TIME in the bottom bar |
 | Delete the selected notes | Delete |
 | Quantize | Q |
 | Undo | Ctrl+Z |
