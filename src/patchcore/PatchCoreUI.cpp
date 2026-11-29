@@ -103,6 +103,7 @@ struct TransportBar : widget::OpaqueWidget {
 	int buttonCount = 1;
 	bool editor = false;  // an editor module is in the rack: REC, LOOP, CLICK, position and time
 	bool pressedPlay = false;
+	bool pressedPosition = false;
 	bool draggingTempo = false;
 	bool showDsp = true, showMaster = true;
 
@@ -216,6 +217,7 @@ struct TransportBar : widget::OpaqueWidget {
 		}
 
 		pressedPlay = buttonRects[ICON_PLAY].contains(e.pos);
+		pressedPosition = posRect.contains(e.pos) || timeRect.contains(e.pos);
 		if (pressedPlay)
 			transportTogglePlay();
 		else if (editor && buttonRects[ICON_REC].contains(e.pos))
@@ -251,6 +253,9 @@ struct TransportBar : widget::OpaqueWidget {
 		// A double click on PLAY stops and goes back to the start (the two clicks before it played and paused)
 		if (pressedPlay && layout.buttons)
 			transportStop();
+		// A double click on the position or the time: back to the start, playing on if it played
+		if (pressedPosition && layout.buttons && context->internalTransportActive)
+			context->internalTransportSeekFrame = 0;
 	}
 
 	void drawLabel(NVGcontext* const vg, const math::Rect& r, const std::string& label) {
