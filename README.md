@@ -17,6 +17,8 @@ It comes as a **standalone app** and as two **VST3 plugins**, **PatchCore** (ins
 - 25+ JXMP modules: oscillator, filter, envelopes, LFO, sequencers, quantizer, clock, Euclidean rhythms, drums, a 16-slot sampler,
   scope, delay, chorus, reverb, wavefolder, ring modulator, logic, switch, poly tools and a mixing console with a
   Mixer view
+- **Editor** (JX-EDIT, `F4`, standalone): a piano roll for whole songs, eight tracks on MIDI channels, loop,
+  metronome, recording from a MIDI keyboard, a scale guide, page follow, MIDI file (.mid) import and export
 - **Learn**: 34 interactive lessons in six categories, from the basics (the rack, cables and voltages, a first sound,
   playing notes) to synthesis, rhythm, effects, the Editor and advanced topics (polyphony, the sampler, FM, deeper
   modulation, plugins in JX-NEST); every step explains why and what just happened
