@@ -91,6 +91,14 @@ struct Console : engine::Module {
 	/** Set in the Mixer view (UI thread): a name on the channel's tape (empty = "CH n") and its colour
 	 * (index into kChannelColours, 0 = the console's) */
 	std::string names[kMaxChannels];
+	/** CLIP: set by the audio thread when a channel (post-fader) or the master side reaches 0 dBFS (10 V), cleared
+	 * by a click on its LED */
+	std::atomic<bool> clip[kMaxChannels];
+	std::atomic<bool> clipL{false}, clipR{false};
+	static void flagClip(std::atomic<bool>& f, float v) {
+		if (std::fabs(v) >= 10.f && !f.load(std::memory_order_relaxed))
+			f.store(true, std::memory_order_relaxed);
+	}
 	int colours[kMaxChannels] = {};
 
 	std::string channelName(int i) const {
@@ -125,6 +133,8 @@ struct Console : engine::Module {
 	int masterMuteLight() const { return 2 * n; }
 
 	explicit Console(int channels) : n(channels) {
+		for (std::atomic<bool>& c : clip)
+			c.store(false);
 		config(n * CH_PARAMS + G_PARAMS + n, n + 4, NUM_OUTPUTS, 2 * n + 1);
 		for (int i = 0; i < n; ++i) {
 			const int c = i + 1;
@@ -272,6 +282,7 @@ struct Console : engine::Module {
 				right += post * pr;
 			}
 			channelPeak[i].process(post, dt);
+			flagClip(clip[i], post);
 			// VU source = this channel: its own post-fader signal (after EQ, mute and fader, before the pan and
 			// the master) on both needles
 			if (meter == i + 1) {
@@ -295,6 +306,8 @@ struct Console : engine::Module {
 		const bool masterMute = param(global(G_MASTER_MUTE)) > 0.5f;
 		lights[masterMuteLight()].setBrightness(masterMute);
 		const float mg = masterMute ? 0.f : cs::faderGain(param(global(G_MASTER)));
+		flagClip(clipL, left * mg);
+		flagClip(clipR, right * mg);
 		const float outL = math::clamp(left * mg, -12.f, 12.f), outR = math::clamp(right * mg, -12.f, 12.f);
 		outputs[OUT_MAIN_L].setVoltage(outL);
 		outputs[OUT_MAIN_R].setVoltage(outR);
@@ -503,6 +516,46 @@ struct Fader : app::SliderKnob {
 /** Vertical LED bar of a channel's peak level in dBFS (10 V = 0 dBFS), 3 dB per LED from −45 up: green, yellow from
 −6, and only the top LED red: 0 dBFS, clipping at the interface. The held peak stays lit for 1.5 s. Its own dBFS
 scale on the right, so it is not read against the fader's dB numbers. */
+/** CLIP LED: lit once the signal reached 0 dBFS and stays lit until clicked */
+struct ClipLed : widget::OpaqueWidget {
+	std::atomic<bool>* flag = nullptr;
+
+	void draw(const DrawArgs& args) override {
+		NVGcontext* const vg = args.vg;
+		const bool on = flag && flag->load(std::memory_order_relaxed);
+		const float r = std::min(box.size.x, box.size.y) / 2;
+		const math::Vec c = box.size.div(2);
+		if (on) {
+			nvgBeginPath(vg);
+			nvgCircle(vg, c.x, c.y, r * 2.f);
+			nvgFillPaint(vg, nvgRadialGradient(vg, c.x, c.y, r * 0.5f, r * 2.f, nvgRGBA(0xff, 0x30, 0x20, 0x90), nvgRGBA(0xff, 0x30, 0x20, 0)));
+			nvgFill(vg);
+		}
+		nvgBeginPath(vg);
+		nvgCircle(vg, c.x, c.y, r);
+		nvgFillColor(vg, on ? nvgRGB(0xff, 0x3a, 0x2a) : nvgRGB(0x3a, 0x14, 0x12));
+		nvgFill(vg);
+		nvgStrokeWidth(vg, 0.6f);
+		nvgStrokeColor(vg, nvgRGBA(0, 0, 0, 0xa0));
+		nvgStroke(vg);
+	}
+
+	void onButton(const ButtonEvent& e) override {
+		if (e.action == GLFW_PRESS && e.button == GLFW_MOUSE_BUTTON_LEFT) {
+			if (flag)
+				flag->store(false);
+			e.consume(this);
+		}
+	}
+};
+
+ClipLed* makeClipLed(std::atomic<bool>* flag, math::Vec centre, float size) {
+	ClipLed* const l = new ClipLed;
+	l->flag = flag;
+	l->box = math::Rect(centre.minus(math::Vec(size, size).div(2)), math::Vec(size, size));
+	return l;
+}
+
 struct LedMeter : widget::TransparentWidget {
 	Console* module = nullptr;
 	int channel = 0;
@@ -883,7 +936,7 @@ struct MasterSection : widget::Widget {
 		const struct { float x, y; const char* text; } labels[] = {
 		    {55.f, 150.f, "METER"}, {55.f, 228.f, "RET A"}, {125.f, 228.f, "RET B"}, {55.f, 300.f, "SEND A"},
 		    {125.f, 300.f, "SEND B"}, {55.f, 318.f, "PRE"}, {125.f, 318.f, "PRE"}, {55.f, 362.f, "POST"}, {125.f, 362.f, "POST"},
-		    {236.f, 212.f, "MASTER"},
+		    {236.f, 212.f, "MASTER"}, {90.f, 444.f, "CLIP"}, {78.f, 470.f, "L"}, {102.f, 470.f, "R"},
 		};
 		for (const auto& l : labels)
 			st::text(vg, math::Vec(l.x, l.y), l.text, 8.f, st::legend(), st::FONT_LABEL, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, 0.6f);
@@ -949,6 +1002,7 @@ struct ConsoleView : widget::Widget {
 		led->channel = i;
 		led->box = math::Rect(53.f, 418.f, 6.f, 202.f);  // the dBFS scale fits right of it
 		s->addChild(led);
+		s->addChild(makeClipLed(&module->clip[i], math::Vec(56.f, 411.f), 7.f));
 		return s;
 	}
 
@@ -981,6 +1035,8 @@ struct ConsoleView : widget::Widget {
 		}
 		s->addChild(makeButton(module, module->global(G_MASTER_MUTE), module->masterMuteLight(), math::Vec(90.f, 420.f), math::Vec(44.f, 22.f),
 		                       kMuteRed, "MUTE"));
+		s->addChild(makeClipLed(&module->clipL, math::Vec(78.f, 456.f), 9.f));
+		s->addChild(makeClipLed(&module->clipR, math::Vec(102.f, 456.f), 9.f));
 		Fader* const f = createParam<Fader>(math::Vec(196.f, 226.f), module, module->global(G_MASTER));
 		f->box.size = math::Vec(64.f, 390.f);
 		f->capHeight = 22.f;
@@ -1053,6 +1109,14 @@ struct ConsoleWidget : JXMPModuleWidget, patchcore::MixerProvider {
 		section(4.f, 82.f, w - 8.f, 36.f, "MASTER");
 		addParam(makeButton(module, module ? module->global(G_MASTER_MUTE) : 0, module ? module->masterMuteLight() : 0,
 		                    mm2px(math::Vec(16.f, 96.f)), mm2px(math::Vec(11.f, 7.f)), kMuteRed, "MUTE"));
+		// CLIP L / R: the master reached 0 dBFS (a click clears it)
+		label(math::Vec(16.f, 104.f), "CLIP", 6.f);
+		label(math::Vec(11.5f, 113.5f), "L", 6.f);
+		label(math::Vec(20.5f, 113.5f), "R", 6.f);
+		if (module) {
+			addChild(makeClipLed(&module->clipL, mm2px(math::Vec(11.5f, 108.5f)), mm2px(2.6f)));
+			addChild(makeClipLed(&module->clipR, mm2px(math::Vec(20.5f, 108.5f)), mm2px(2.6f)));
+		}
 		Fader* const f = createParam<Fader>(mm2px(math::Vec(48.f, 84.5f)), module, module ? module->global(G_MASTER) : 0);
 		f->box.size = mm2px(math::Vec(30.f, 33.5f));
 		f->capHeight = mm2px(5.f);

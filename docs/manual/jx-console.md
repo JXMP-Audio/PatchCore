@@ -50,6 +50,7 @@ flowchart LR
 | VU meters | display | Two VU meters with real VU ballistics; the 0 VU point is set in the right-click menu. |
 | METER SOURCE | master, channel 1–n | What the meters show (a channel post-fader). |
 | MASTER mute | on / muted | Mutes MAIN L / R. |
+| CLIP L, R | LEDs | Light when the master left / right reaches 0 dBFS (10 V) and stay lit until clicked. Also in the Mixer view under MUTE. |
 | MASTER fader | −∞ … +6 dB (0 dB) | Master level. |
 
 ## Mixer view (F3)
@@ -64,6 +65,7 @@ flowchart LR
 | PAN | left … right | Position in the stereo bus. |
 | M, S | buttons | Mute, solo (muted-by-solo channels blink). |
 | Fader | −∞ … +6 dB (0 dB) | Channel level, with a peak meter in dBFS. |
+| CLIP | LED | Above the meter: lights when the channel reaches 0 dBFS and stays lit until you click it. |
 
 | Master side | What it does |
 |---|---|
