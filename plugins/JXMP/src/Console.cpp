@@ -12,6 +12,9 @@
 #include "JXMPWidget.hpp"
 #include "dsp/Console.hpp"
 #include <patchcore/Mixer.hpp>
+#include <history.hpp>
+#include <ui/MenuOverlay.hpp>
+#include <ui/TextField.hpp>
 
 #include <atomic>
 
@@ -21,6 +24,31 @@ namespace cs = jxmp::console;
 namespace st = jxmp::style;
 
 const NVGcolor kConsoleColor = nvgRGB(0x5b, 0x6e, 0xe1);  // indigo
+
+/** Colours a channel can be given in the Mixer view (0 = the console's own, as before) */
+struct ChannelColour {
+	const char* name;
+	NVGcolor colour;
+};
+const ChannelColour kChannelColours[] = {
+    {"Default", kConsoleColor},           {"Red", nvgRGB(0xe8, 0x48, 0x3c)},    {"Orange", nvgRGB(0xff, 0x8a, 0x1c)},
+    {"Yellow", nvgRGB(0xe8, 0xc5, 0x3a)}, {"Green", nvgRGB(0x5d, 0xd1, 0x6a)},  {"Teal", nvgRGB(0x3f, 0xc1, 0xb0)},
+    {"Blue", nvgRGB(0x4a, 0x90, 0xe8)},   {"Purple", nvgRGB(0x9a, 0x6c, 0xe8)}, {"Pink", nvgRGB(0xd6, 0x4f, 0x8f)},
+    {"Grey", nvgRGB(0x8a, 0x8d, 0x94)},
+};
+constexpr int kNumChannelColours = sizeof(kChannelColours) / sizeof(kChannelColours[0]);
+constexpr size_t kMaxNameLen = 12;
+
+/** At most n UTF-8 characters, never cut inside one */
+std::string cutName(const std::string& s, size_t n) {
+	size_t i = 0, chars = 0;
+	while (i < s.size() && chars < n) {
+		const unsigned char c = (unsigned char) s[i];
+		i += c < 0x80 ? 1 : c < 0xe0 ? 2 : c < 0xf0 ? 3 : 4;
+		++chars;
+	}
+	return s.substr(0, std::min(i, s.size()));
+}
 const int kMaxChannels = 32;
 
 /** Solo LEDs are orange, as on hardware consoles */
@@ -60,6 +88,21 @@ struct Console : engine::Module {
 	/** Blinks the MUTE LEDs of the channels silenced by another channel's solo */
 	float blinkPhase = 0.f;
 	cs::Biquad eq[kMaxChannels][3];
+	/** Set in the Mixer view (UI thread): a name on the channel's tape (empty = "CH n") and its colour
+	 * (index into kChannelColours, 0 = the console's) */
+	std::string names[kMaxChannels];
+	int colours[kMaxChannels] = {};
+
+	std::string channelName(int i) const {
+		return names[i].empty() ? string::f("CH %d", i + 1) : names[i];
+	}
+
+	/** The jack's tooltip on the back says the name too */
+	void nameChanged(int i) {
+		if (i < (int) inputInfos.size() && inputInfos[i])
+			inputInfos[i]->description = (names[i].empty() ? std::string() : names[i] + ". ") +
+			                             string::f("Channel %d input, mono (a polyphonic cable is summed). Controlled in the Mixer view.", i + 1);
+	}
 	dsp::ClockDivider eqDivider;
 
 	/** The project's console: the first one to run. Others stay silent. One per Rack context (plugin instance). */
@@ -129,12 +172,28 @@ struct Console : engine::Module {
 	json_t* dataToJson() override {
 		json_t* const rootJ = json_object();
 		json_object_set_new(rootJ, "vuRef", json_real(vuRef()));
+		json_t* const namesJ = json_array();
+		json_t* const coloursJ = json_array();
+		for (int i = 0; i < n; ++i) {
+			json_array_append_new(namesJ, json_string(names[i].c_str()));
+			json_array_append_new(coloursJ, json_integer(colours[i]));
+		}
+		json_object_set_new(rootJ, "names", namesJ);
+		json_object_set_new(rootJ, "colours", coloursJ);
 		return rootJ;
 	}
 
 	void dataFromJson(json_t* rootJ) override {
 		if (json_t* const j = json_object_get(rootJ, "vuRef"))
 			setVuRef(math::clamp((float) json_number_value(j), -24.f, 0.f));
+		json_t* const namesJ = json_object_get(rootJ, "names");
+		json_t* const coloursJ = json_object_get(rootJ, "colours");
+		for (int i = 0; i < n; ++i) {
+			const char* const s = json_string_value(json_array_get(namesJ, i));  // null-safe for a missing array
+			names[i] = s ? cutName(s, kMaxNameLen) : "";
+			colours[i] = math::clamp((int) json_integer_value(json_array_get(coloursJ, i)), 0, kNumChannelColours - 1);
+			nameChanged(i);
+		}
 	}
 
 	~Console() {
@@ -150,6 +209,16 @@ struct Console : engine::Module {
 	}
 
 	float param(int id) { return params[id].getValue(); }
+
+	/** Initialize (Ctrl+I): names and colours go back to CH n and the console's colour, like the knobs */
+	void onReset(const ResetEvent& e) override {
+		Module::onReset(e);
+		for (int i = 0; i < n; ++i) {
+			names[i].clear();
+			colours[i] = 0;
+			nameChanged(i);
+		}
+	}
 
 	void process(const ProcessArgs& args) override {
 		active = claim();
@@ -611,6 +680,7 @@ const float kStripW = 72.f, kMasterW = 300.f, kDesignH = 640.f;
 
 /** Background and legends of one channel strip, its controls are children. */
 struct Strip : widget::Widget {
+	Console* module = nullptr;
 	int channel = 0;
 	uint32_t seed = 1;
 	/** Knob centres and radii, for their scales */
@@ -638,16 +708,35 @@ struct Strip : widget::Widget {
 		const math::Rect tape(-w / 2 + 6.f, -9.f, w - 12.f, 18.f);
 		nvgBeginPath(vg);
 		nvgRect(vg, RECT_ARGS(tape));
-		nvgFillPaint(vg, nvgLinearGradient(vg, 0, tape.pos.y, 0, tape.pos.y + tape.size.y, nvgRGB(0xf1, 0xe8, 0xcf), nvgRGB(0xdc, 0xd0, 0xb0)));
+		// A coloured channel: the tape takes a tint of its colour
+		const int ci = module ? module->colours[channel] : 0;
+		const NVGcolor colour = kChannelColours[ci].colour;
+		NVGcolor tapeTop = nvgRGB(0xf1, 0xe8, 0xcf), tapeBottom = nvgRGB(0xdc, 0xd0, 0xb0);
+		if (ci != 0) {
+			tapeTop = nvgLerpRGBA(tapeTop, colour, 0.35f);
+			tapeBottom = nvgLerpRGBA(tapeBottom, colour, 0.35f);
+		}
+		nvgFillPaint(vg, nvgLinearGradient(vg, 0, tape.pos.y, 0, tape.pos.y + tape.size.y, tapeTop, tapeBottom));
 		nvgFill(vg);
 		nvgStrokeWidth(vg, 0.5f);
 		nvgStrokeColor(vg, nvgRGBAf(0, 0, 0, 0.35f));
 		nvgStroke(vg);
-		st::text(vg, math::Vec(0, 0.5f), string::f("CH %d", channel + 1), 10.f, nvgRGB(0x2a, 0x26, 0x20), st::FONT_TITLE, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, 0.6f);
+		// The name, smaller when it is long, so it stays on the tape
+		const std::string name = module ? module->channelName(channel) : string::f("CH %d", channel + 1);
+		float size = 10.f;
+		if (std::shared_ptr<window::Font> f = st::font(st::FONT_TITLE)) {
+			nvgFontFaceId(vg, f->handle);
+			nvgFontSize(vg, size);
+			nvgTextLetterSpacing(vg, 0.6f);
+			const float tw = nvgTextBounds(vg, 0, 0, name.c_str(), nullptr, nullptr);
+			if (tw > tape.size.x - 6.f)
+				size = std::max(6.f, size * (tape.size.x - 6.f) / tw);
+		}
+		st::text(vg, math::Vec(0, 0.5f), name, size, nvgRGB(0x2a, 0x26, 0x20), st::FONT_TITLE, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, 0.6f);
 		nvgRestore(vg);
 		nvgBeginPath(vg);
 		nvgRect(vg, 6.f, 28.f, w - 12.f, 2.5f);
-		nvgFillColor(vg, kConsoleColor);
+		nvgFillColor(vg, colour);
 		nvgFill(vg);
 
 		const struct { float y; const char* text; } labels[] = {
@@ -662,6 +751,97 @@ struct Strip : widget::Widget {
 		for (const std::pair<math::Vec, float>& k : knobs)
 			knobScale(vg, k.first, k.second);
 		Widget::draw(args);
+	}
+
+	bool onTape(math::Vec p) const {
+		return p.y < 31.f;
+	}
+
+	// The tape: double-click or right-click opens the channel's menu (name, colour)
+	void onButton(const ButtonEvent& e) override {
+		Widget::onButton(e);
+		if (e.isConsumed() || e.action != GLFW_PRESS || !onTape(e.pos))
+			return;
+		if (e.button == GLFW_MOUSE_BUTTON_RIGHT)
+			channelMenu();
+		// A left press is taken too: the double click then comes here
+		if (e.button == GLFW_MOUSE_BUTTON_RIGHT || e.button == GLFW_MOUSE_BUTTON_LEFT)
+			e.consume(this);
+	}
+
+	void onDoubleClick(const DoubleClickEvent& e) override {
+		channelMenu();
+		e.consume(this);
+	}
+
+	/** One step for Ctrl+Z around a change of the name or colour */
+	static void change(Console* m, const std::function<void()>& f, const char* what) {
+		history::ModuleChange* const h = new history::ModuleChange;
+		h->name = what;
+		h->moduleId = m->id;
+		h->oldModuleJ = m->toJson();
+		f();
+		h->newModuleJ = m->toJson();
+		APP->history->push(h);
+	}
+
+	struct NameEntry : ui::TextField {
+		Console* module = nullptr;
+		int channel = 0;
+		void apply() {
+			const std::string name = cutName(string::trim(text), kMaxNameLen);
+			if (module && name != module->names[channel]) {
+				Console* const m = module;
+				const int c = channel;
+				change(m, [=]() {
+					m->names[c] = name;
+					m->nameChanged(c);
+				}, "rename mixer channel");
+			}
+		}
+		void onSelectKey(const SelectKeyEvent& e) override {
+			if (e.action == GLFW_PRESS && (e.key == GLFW_KEY_ENTER || e.key == GLFW_KEY_KP_ENTER)) {
+				apply();
+				if (ui::MenuOverlay* const o = getAncestorOfType<ui::MenuOverlay>())
+					o->requestDelete();
+				e.consume(this);
+				return;
+			}
+			ui::TextField::onSelectKey(e);
+		}
+	};
+
+	void channelMenu() {
+		if (!module)
+			return;
+		Console* const m = module;
+		const int c = channel;
+		ui::Menu* const menu = createMenu();
+		menu->addChild(createMenuLabel(string::f("Channel %d: name (Enter)", c + 1)));
+		NameEntry* const field = new NameEntry;
+		field->module = m;
+		field->channel = c;
+		field->box.size.x = 150.f;
+		field->placeholder = string::f("CH %d", c + 1);
+		field->setText(m->names[c]);
+		field->selectAll();
+		menu->addChild(field);
+		APP->event->setSelectedWidget(field);
+		menu->addChild(new ui::MenuSeparator);
+		menu->addChild(createMenuLabel("Colour"));
+		for (int k = 0; k < kNumChannelColours; ++k)
+			menu->addChild(createCheckMenuItem(kChannelColours[k].name, "", [=]() { return m->colours[c] == k; }, [=]() {
+				if (m->colours[c] != k)
+					change(m, [=]() { m->colours[c] = k; }, "colour mixer channel");
+			}));
+		menu->addChild(new ui::MenuSeparator);
+		menu->addChild(createMenuItem("Reset name and colour", "", [=]() {
+			change(m, [=]() {
+				m->names[c].clear();
+				m->colours[c] = 0;
+				m->nameChanged(c);
+			}, "reset mixer channel");
+		}, m->names[c].empty() && m->colours[c] == 0));
 	}
 };
 
@@ -727,6 +907,7 @@ struct ConsoleView : widget::Widget {
 
 	Strip* createStrip(int i) {
 		Strip* const s = new Strip;
+		s->module = module;
 		s->channel = i;
 		s->seed = (uint32_t) module->id * 2654435761u + (uint32_t) i * 40503u + 7u;
 		s->box = math::Rect(i * kStripW, 0, kStripW, kDesignH);

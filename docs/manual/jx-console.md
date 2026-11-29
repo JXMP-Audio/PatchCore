@@ -56,6 +56,7 @@ flowchart LR
 
 | Per channel | Range | What it does |
 |---|---|---|
+| Name tape | CH 1 … CH n | Double-click or right-click it: type a name (up to 12 letters, Enter) and pick a colour for the tape and the stripe under it; **Reset name and colour** brings back CH n. Ctrl+Z undoes it; saved with the patch, and the name shows in the tooltip of the channel's jack on the back. |
 | HIGH | ±15 dB | Shelf at 8 kHz. |
 | MID, FREQ | ±15 dB, 200 Hz – 5 kHz | Bell at FREQ. |
 | LOW | ±15 dB | Shelf at 100 Hz. |
@@ -90,6 +91,7 @@ flowchart LR
 ## Everything it can do
 
 - 4 to 32 channels with 3-band EQ, two sends, pan, mute, solo and fader each.
+- Your own names and colours for the channels.
 - Two stereo returns for shared effects.
 - VU meters with selectable reference, peak meters per channel.
 - A full-screen Mixer view that works while the song plays.
