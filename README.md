@@ -16,9 +16,14 @@ It comes as a **standalone app** and as two **VST3 plugins**, **PatchCore** (ins
 - A rack with a back side for the cables of the JXMP modules (`Tab`), Patchbay 4 / 8 / 16 between front and back
 - 25+ JXMP modules: oscillator, filter, envelopes, LFO, sequencers, quantizer, clock, Euclidean rhythms, drums, a 16-slot sampler,
   scope, delay, chorus, reverb, wavefolder, ring modulator, logic, switch, poly tools and a mixing console with a
-  Mixer view
+  Mixer view (channel names and colours, 3-band EQ with a MID Q, sends, CLIP LEDs per channel and for the master)
+- **JX-NEST**: a VST3 / CLAP / LV2 plugin inside the patch, with its own window and the DAW position passed on
+- **JX-SMPL**: 16 sample slots with an editor in the display, loops (also ping-pong with SNAP), envelopes, recording
+  and a browser for WAV / FLAC / MP3 / OGG
 - **Editor** (JX-EDIT, `F4`, standalone): a piano roll for whole songs, eight tracks on MIDI channels, loop,
-  metronome, recording from a MIDI keyboard, a scale guide, page follow, MIDI file (.mid) import and export
+  metronome, recording from a MIDI keyboard, quantize, a scale guide, page follow, the other tracks' notes shown faint,
+  arrows / Alt+drag / Ctrl+D to move and copy notes, `L` loops the selection, MIDI file (.mid) import and export
+  (the whole song or one track)
 - **Learn**: 34 interactive lessons in six categories, from the basics (the rack, cables and voltages, a first sound,
   playing notes) to synthesis, rhythm, effects, the Editor and advanced topics (polyphony, the sampler, FM, deeper
   modulation, plugins in JX-NEST); every step explains why and what just happened
@@ -34,8 +39,11 @@ It comes as a **standalone app** and as two **VST3 plugins**, **PatchCore** (ins
 | `Tab` | turn the rack around (front / back) |
 | `F1` | the rack (front) |
 | `F2` / `F3` | the back / the Mixer view |
+| `F4` | the Editor (piano roll); `Esc` goes back to the rack |
 | `Enter`, right-click | find and add a module |
 | `Space` | play / pause (standalone): a pause freezes everything where it is; Space twice quickly (or ■) stops and goes back to the start |
+| double-click POSITION or TIME | back to the start, playing goes on |
+| `Ctrl+Z` / `Ctrl+Shift+Z` | undo / redo |
 | Shift+click, Shift+drag | add a module to the selection (again: take it out) / move it; Shift+right-click opens its menu |
 | Ctrl+drag | select an area |
 | mouse wheel | turn knobs: Ctrl+wheel finely (1/10), Ctrl+Shift+wheel very finely, Shift+wheel coarsely; Ctrl+wheel elsewhere zooms the rack |
