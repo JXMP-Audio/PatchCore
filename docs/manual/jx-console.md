@@ -21,7 +21,7 @@ the audio output.
 
 ```mermaid
 flowchart LR
-  IN[IN n, mono] --> EQ[EQ: LOW 100 Hz, MID 200 Hz–5 kHz, HIGH 8 kHz]
+  IN[IN n, mono] --> EQ[EQ: LOW 100 Hz, MID 200 Hz–5 kHz with Q, HIGH 8 kHz]
   EQ --> F[fader, MUTE / SOLO] --> P[PAN] --> BUS((stereo bus))
   EQ -->|pre| SA[SEND A / B]
   F -->|post| SA
@@ -58,7 +58,7 @@ flowchart LR
 |---|---|---|
 | Name tape | CH 1 … CH n | Double-click or right-click it: type a name (up to 12 letters, Enter) and pick a colour for the tape and the stripe under it; **Reset name and colour** brings back CH n. Ctrl+Z undoes it; saved with the patch, and the name shows in the tooltip of the channel's jack on the back. |
 | HIGH | ±15 dB | Shelf at 8 kHz. |
-| MID, FREQ | ±15 dB, 200 Hz – 5 kHz | Bell at FREQ. |
+| MID, FREQ, Q | ±15 dB, 200 Hz – 5 kHz, Q 0.3 – 8 (0.7) | Bell at FREQ. Q is its width: low = wide (gently shape a whole range, e.g. +3 dB around 1–2 kHz to bring a lead forward), high = narrow (cut one harsh or whistling resonance and leave the rest). |
 | LOW | ±15 dB | Shelf at 100 Hz. |
 | SEND A, SEND B | 0 … 100 % | Level into the sends. |
 | PAN | left … right | Position in the stereo bus. |

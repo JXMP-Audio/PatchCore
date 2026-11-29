@@ -113,18 +113,25 @@ struct Console : engine::Module {
 
 	int ch(int channel, int p) const { return channel * CH_PARAMS + p; }
 	int global(int p) const { return n * CH_PARAMS + p; }
+	/** The MID band's Q, added later: after all other params, so the ids of the older ones stay */
+	int qParam(int channel) const { return n * CH_PARAMS + G_PARAMS + channel; }
+	/** Q = kQMin * (kQMax / kQMin)^knob; the default knob gives the 0.7 the console always had */
+	static constexpr float kQMin = 0.3f, kQMax = 8.f;
+	static float qOf(float knob) { return kQMin * std::pow(kQMax / kQMin, math::clamp(knob, 0.f, 1.f)); }
+	static float qDefault() { return std::log(0.7f / kQMin) / std::log(kQMax / kQMin); }
 	int returnInput(int ret, int side) const { return n + ret * 2 + side; }
 	int muteLight(int channel) const { return channel; }
 	int soloLight(int channel) const { return n + channel; }
 	int masterMuteLight() const { return 2 * n; }
 
 	explicit Console(int channels) : n(channels) {
-		config(n * CH_PARAMS + G_PARAMS, n + 4, NUM_OUTPUTS, 2 * n + 1);
+		config(n * CH_PARAMS + G_PARAMS + n, n + 4, NUM_OUTPUTS, 2 * n + 1);
 		for (int i = 0; i < n; ++i) {
 			const int c = i + 1;
 			configParam(ch(i, CH_HIGH), -15.f, 15.f, 0.f, string::f("Ch %d high (8 kHz shelf)", c), " dB");
 			configParam(ch(i, CH_MID), -15.f, 15.f, 0.f, string::f("Ch %d mid", c), " dB");
 			configParam(ch(i, CH_FREQ), 0.f, 1.f, 0.5f, string::f("Ch %d mid frequency", c), " Hz", 25.f, 200.f);
+			configParam(qParam(i), 0.f, 1.f, qDefault(), string::f("Ch %d mid Q (low: wide, high: narrow)", c), "", kQMax / kQMin, kQMin);
 			configParam(ch(i, CH_LOW), -15.f, 15.f, 0.f, string::f("Ch %d low (100 Hz shelf)", c), " dB");
 			configParam(ch(i, CH_SEND_A), 0.f, 1.f, 0.f, string::f("Ch %d send A", c), "%", 0.f, 100.f);
 			configParam(ch(i, CH_SEND_B), 0.f, 1.f, 0.f, string::f("Ch %d send B", c), "%", 0.f, 100.f);
@@ -248,7 +255,7 @@ struct Console : engine::Module {
 			lights[soloLight(i)].setBrightness(solo);
 			if (updateEq) {
 				eq[i][0].setLowShelf(args.sampleRate, 100.f, param(ch(i, CH_LOW)));
-				eq[i][1].setPeak(args.sampleRate, cs::midFreq(param(ch(i, CH_FREQ))), 0.7f, param(ch(i, CH_MID)));
+				eq[i][1].setPeak(args.sampleRate, cs::midFreq(param(ch(i, CH_FREQ))), qOf(param(qParam(i))), param(ch(i, CH_MID)));
 				eq[i][2].setHighShelf(args.sampleRate, 8000.f, param(ch(i, CH_HIGH)));
 			}
 			float post = 0.f, pl = 0.f, pr = 0.f;
@@ -677,6 +684,7 @@ const NVGcolor kMuteRed = nvgRGB(0xe8, 0x3a, 0x30), kSoloOrange = nvgRGB(0xff, 0
 // Mixer view content
 
 const float kStripW = 72.f, kMasterW = 300.f, kDesignH = 640.f;
+const float kEqPairDx = 17.f;  // FREQ and Q: this far left and right of the strip's centre
 
 /** Background and legends of one channel strip, its controls are children. */
 struct Strip : widget::Widget {
@@ -740,10 +748,13 @@ struct Strip : widget::Widget {
 		nvgFill(vg);
 
 		const struct { float y; const char* text; } labels[] = {
-		    {48.f, "HIGH"}, {90.f, "MID"}, {132.f, "FREQ"}, {172.f, "LOW"}, {234.f, "SEND A"}, {276.f, "SEND B"}, {336.f, "PAN"},
+		    {48.f, "HIGH"}, {90.f, "MID"}, {172.f, "LOW"}, {234.f, "SEND A"}, {276.f, "SEND B"}, {336.f, "PAN"},
 		};
 		for (const auto& l : labels)
 			st::text(vg, math::Vec(cx, l.y), l.text, 8.f, st::legend(), st::FONT_LABEL, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, 0.6f);
+		// The MID band's frequency and width, side by side
+		st::text(vg, math::Vec(cx - kEqPairDx, 132.f), "FREQ", 8.f, st::legend(), st::FONT_LABEL, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, 0.6f);
+		st::text(vg, math::Vec(cx + kEqPairDx, 132.f), "Q", 8.f, st::legend(), st::FONT_LABEL, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, 0.6f);
 		sectionLine(vg, 4.f, w - 4.f, 38.f, "EQ");
 		sectionLine(vg, 4.f, w - 4.f, 222.f, "SENDS");
 		sectionLine(vg, 4.f, w - 4.f, 322.f, "PAN");
@@ -912,14 +923,16 @@ struct ConsoleView : widget::Widget {
 		s->seed = (uint32_t) module->id * 2654435761u + (uint32_t) i * 40503u + 7u;
 		s->box = math::Rect(i * kStripW, 0, kStripW, kDesignH);
 		const float cx = kStripW / 2;
-		auto knob = [&](int param, float y, float mm, NVGcolor cap) {
-			st::Knob* const k = makeKnob(module, param, math::Vec(cx, y), mm, cap);
-			s->knobs.push_back(std::make_pair(math::Vec(cx, y), k->box.size.x / 2));
+		auto knobAt = [&](int param, float x, float y, float mm, NVGcolor cap) {
+			st::Knob* const k = makeKnob(module, param, math::Vec(x, y), mm, cap);
+			s->knobs.push_back(std::make_pair(math::Vec(x, y), k->box.size.x / 2));
 			s->addChild(k);
 		};
+		auto knob = [&](int param, float y, float mm, NVGcolor cap) { knobAt(param, cx, y, mm, cap); };
 		knob(module->ch(i, CH_HIGH), 68.f, 8.f, kCapWhite);
 		knob(module->ch(i, CH_MID), 110.f, 8.f, kCapWhite);
-		knob(module->ch(i, CH_FREQ), 151.f, 6.5f, kCapGrey);
+		knobAt(module->ch(i, CH_FREQ), cx - kEqPairDx, 151.f, 6.5f, kCapGrey);
+		knobAt(module->qParam(i), cx + kEqPairDx, 151.f, 6.5f, kCapGrey);
 		knob(module->ch(i, CH_LOW), 194.f, 8.f, kCapWhite);
 		knob(module->ch(i, CH_SEND_A), 254.f, 8.f, kCapWhite);
 		knob(module->ch(i, CH_SEND_B), 296.f, 8.f, kCapWhite);
