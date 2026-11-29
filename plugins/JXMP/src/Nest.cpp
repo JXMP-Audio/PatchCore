@@ -19,6 +19,7 @@
 #include "dsp/NestPlugins.hpp"
 #include "dsp/NestMenu.hpp"
 #include "dsp/NestBypass.hpp"
+#include "dsp/NestTime.hpp"
 
 #include "CarlaNativePlugin.h"
 #include "CarlaBackendUtils.hpp"
@@ -421,6 +422,7 @@ struct Nest : engine::Module {
 	NativeMidiEvent midiOut[kMidiMax];
 	uint32_t lastCounter = 0;
 	uint64_t absFrame = 0;
+	uint64_t hostStartFrame = 0;  // our frame count where the DAW's current block (its transport position) began
 	float peakIn = 0.f, peakOut = 0.f;
 	std::atomic<float> meterIn{0.f}, meterOut{0.f};
 	dsp::ClockDivider lightDivider;
@@ -903,6 +905,7 @@ struct Nest : engine::Module {
 		// The DAW's MIDI of this host block, placed on our running frame count
 		if (pcontext && pcontext->processCounter != lastCounter) {
 			lastCounter = pcontext->processCounter;
+			hostStartFrame = absFrame;
 			for (uint32_t k = 0; k < pcontext->midiEventCount && hostEvCount < kMidiMax; ++k) {
 				const CardinalDISTRHO::MidiEvent& ev = pcontext->midiEvents[k];
 				if (ev.size == 0 || ev.size > 4)
@@ -967,16 +970,31 @@ struct Nest : engine::Module {
 			lights[BYPASS_LIGHT].setBrightness(bypass ? 1.f : 0.f);
 	}
 
+	/** The DAW's position for the block the plugin runs now: the host gives one per its block, this 64-frame block
+	 * started `offset` frames after (or before) that, so the position moves on by that much (see NestTime.hpp) */
 	void updateTime() {
 		if (!pcontext)
 			return;
-		timeInfo.playing = pcontext->playing;
-		timeInfo.frame = pcontext->frame;
-		timeInfo.bbt.valid = pcontext->bbtValid;
-		timeInfo.bbt.bar = pcontext->bar;
-		timeInfo.bbt.beat = pcontext->beat;
-		timeInfo.bbt.tick = pcontext->tick;
-		timeInfo.bbt.barStartTick = pcontext->barStartTick;
+		nest::HostTime t;
+		t.playing = pcontext->playing;
+		t.valid = pcontext->bbtValid;
+		t.frame = pcontext->frame;
+		t.bar = pcontext->bar;
+		t.beat = pcontext->beat;
+		t.tick = pcontext->tick;
+		t.barStartTick = pcontext->barStartTick;
+		t.beatsPerBar = pcontext->beatsPerBar;
+		t.ticksPerBeat = pcontext->ticksPerBeat;
+		t.bpm = pcontext->beatsPerMinute;
+		const int64_t offset = (int64_t) (absFrame - kBlock) - (int64_t) hostStartFrame;
+		t = nest::advance(t, offset, pcontext->sampleRate);
+		timeInfo.playing = t.playing;
+		timeInfo.frame = t.frame;
+		timeInfo.bbt.valid = t.valid;
+		timeInfo.bbt.bar = t.bar;
+		timeInfo.bbt.beat = t.beat;
+		timeInfo.bbt.tick = t.tick;
+		timeInfo.bbt.barStartTick = t.barStartTick;
 		timeInfo.bbt.beatsPerBar = pcontext->beatsPerBar;
 		timeInfo.bbt.beatType = pcontext->beatType;
 		timeInfo.bbt.ticksPerBeat = pcontext->ticksPerBeat;
