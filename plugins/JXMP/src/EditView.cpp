@@ -450,10 +450,31 @@ struct EditPane : widget::OpaqueWidget {
 		for (char s : sel)
 			any = any || s;
 		std::vector<sg::Note>& notes = track().notes;
+		int moved = 0, count = 0;
 		for (size_t k = 0; k < notes.size(); ++k)
-			if (!any || sel[k])
-				notes[k].start = std::max<int64_t>(0, snapNear((double) notes[k].start));
+			if (!any || sel[k]) {
+				const int64_t to = std::max<int64_t>(0, snapNear((double) notes[k].start));
+				moved += to != notes[k].start;
+				++count;
+				notes[k].start = to;
+			}
 		changed();
+		// Say what happened: on notes already on the grid nothing moves, and the button seemed to do nothing
+		if (m->grid <= 1)
+			say("QUANTIZE: THE GRID IS OFF, CHOOSE ONE IN GRID");
+		else if (moved == 0)
+			say(string::f("QUANTIZE: %s ALREADY ON THE %s GRID", any ? "THE SELECTED NOTES ARE" : "ALL NOTES ARE",
+			              string::uppercase(gridName(m->grid)).c_str()));
+		else
+			say(string::f("QUANTIZE: %d OF %d NOTES MOVED TO THE %s GRID", moved, count, string::uppercase(gridName(m->grid)).c_str()));
+	}
+
+	/** A short message in place of the toolbar hints */
+	std::string flash;
+	double flashUntil = 0.0;
+	void say(const std::string& msg) {
+		flash = msg;
+		flashUntil = system::getTime() + 2.5;
 	}
 
 	void copy() {
@@ -1429,6 +1450,10 @@ struct EditPane : widget::OpaqueWidget {
 			     NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
 		}
 		const float hx = buttons.empty() ? kListW : buttons.back().rect.getRight() + 16.f;
+		if (system::getTime() < flashUntil) {
+			text(vg, hx, kToolH / 2, flash, 7.5f, kEditColour);
+		}
+		else {
 		const char* const hints[] = {"CLICK DRAWS · DRAG MOVES · EDGE = LENGTH · RIGHT DELETES · SHIFT+DRAG SELECTS · CTRL+WHEEL ZOOM",
 		                             "CLICK DRAWS · RIGHT DELETES · CTRL+WHEEL ZOOM", ""};
 		for (const char* h : hints) {
@@ -1442,6 +1467,7 @@ struct EditPane : widget::OpaqueWidget {
 				text(vg, hx, kToolH / 2, h, 7.5f, nvgRGB(0x6c, 0x70, 0x79));
 				break;
 			}
+		}
 		}
 	}
 
@@ -1567,14 +1593,12 @@ struct EditPane : widget::OpaqueWidget {
 			const float y = yOf(p);
 			const bool blk = blackKey(p);
 			// The grid row (black-key rows darker), a thin line under each row, a brighter one under each C. With a
-			// SCALE: its rows light, the others dark, the root's rows tinted in the track's colour
+			// SCALE: its rows light, the others dark (the root is marked on its key, not in the roll: a coloured
+			// row looked like a faint note)
 			NVGcolor rowC = blk ? nvgRGB(0x19, 0x1a, 0x1d) : nvgRGB(0x21, 0x22, 0x26);
-			if (m->scale != jxmp::SCALE_CHROMATIC) {
-				const bool in = jxmp::inScale(p, (jxmp::Scale) m->scale, m->scaleRoot);
-				rowC = in ? nvgRGB(0x25, 0x27, 0x2c) : nvgRGB(0x15, 0x16, 0x18);
-				if (in && (p - m->scaleRoot) % 12 == 0)
-					rowC = nvgLerpRGBA(rowC, kTrackColours[m->selected], 0.16f);
-			}
+			const bool scaleOn = m->scale != jxmp::SCALE_CHROMATIC;
+			if (scaleOn)
+				rowC = jxmp::inScale(p, (jxmp::Scale) m->scale, m->scaleRoot) ? nvgRGB(0x25, 0x27, 0x2c) : nvgRGB(0x15, 0x16, 0x18);
 			rect(vg, noteX0(), y, W - noteX0(), kRowH, rowC);
 			rect(vg, noteX0(), y + kRowH - 1.f, W - noteX0(), 1.f, p % 12 == 0 ? nvgRGB(0x3a, 0x3d, 0x44) : nvgRGB(0x1c, 0x1d, 0x20));
 			// The key: a white row the whole width, a black key over the left part of its row, as on a piano roll
@@ -1586,9 +1610,14 @@ struct EditPane : widget::OpaqueWidget {
 			const bool whiteBelow = !blk && !blackKey(p - 1);
 			rect(vg, blk ? kx + kw * 0.62f : kx, y + kRowH - 1.f, blk ? kw * 0.38f : kw, 1.f,
 			     whiteBelow ? nvgRGB(0x8a, 0x8a, 0x88) : nvgRGB(0xc4, 0xc4, 0xc2));
-			if (p % 12 == 0)
-				text(vg, kx + kw - 3.f, y + kRowH / 2, string::f("C%d", p / 12 - 1), 7.f, nvgRGB(0x55, 0x55, 0x58),
-				     NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
+			// The SCALE's root: a strip in the track's colour at the key's right edge, its name beside the C labels
+			const bool root = scaleOn && ((p - m->scaleRoot) % 12 + 12) % 12 == 0;
+			if (root)
+				rect(vg, kx + kw - 4.f, y + 1.f, 4.f, kRowH - 2.f, kTrackColours[m->selected]);
+			if (p % 12 == 0 || root)
+				text(vg, kx + kw - (root ? 7.f : 3.f), y + kRowH / 2,
+				     string::f("%s%d", root ? rootName(m->scaleRoot) : "C", p / 12 - 1), 7.f,
+				     root ? nvgRGB(0x2a, 0x2a, 0x2c) : nvgRGB(0x55, 0x55, 0x58), NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
 		}
 		nvgResetScissor(vg);
 		nvgScissor(vg, noteX0(), y0, W - noteX0(), h);

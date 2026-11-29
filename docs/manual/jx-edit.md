@@ -68,8 +68,8 @@ flowchart LR
 | GRID | 1/4, 1/8, 1/16, 1/32, 1/8 T, 1/16 T or OFF. |
 | FIT SONG | Zooms the roll to the whole song. |
 | FOLLOW | On (lit): while the song plays, the roll turns the page when the playhead leaves it. Off: the view stays where you put it. |
-| SCALE | Shows a scale in the roll (the same ones as JX-QNT, on any root): its rows light, the others dark, the root's rows tinted. Only a guide: notes can still go anywhere. |
-| QUANTIZE | Moves the selected notes (or all) to the grid. |
+| SCALE | Shows a scale in the roll (the same ones as JX-QNT, on any root): its rows light, the others dark, the root marked on its key in the track's colour. Only a guide: notes can still go anywhere. |
+| QUANTIZE | Moves the selected notes (or all) to the grid and says how many moved (notes already on the grid stay). |
 | MIDI | **Export the song (.mid)**: a Standard MIDI File with the tempo, the time signature and one MIDI track per track with notes (name and channel kept), for Cubase or any DAW. **Import a .mid**: replaces the song (Ctrl+Z brings it back); each MIDI track and channel with notes becomes a track, up to eight, and the file's tempo goes to the transport. |
 | Roll | The selected track's notes; the other tracks' notes show faintly behind them in their colours. |
 | COPY, PASTE, DELETE, UNDO | On the selection; paste lands at the playhead (or the view start), repeated pastes follow each other. |
