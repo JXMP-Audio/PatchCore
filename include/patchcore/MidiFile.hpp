@@ -117,6 +117,52 @@ inline std::vector<uint8_t> write(const Song& song, double bpm, int beatsPerBar)
 
 // ---- reading
 
+/** A track name from a file as valid UTF-8 of at most `maxChars` characters. Files often hold Latin-1 names or pad
+ * them with zero bytes; a name that is not valid UTF-8 could not be saved with the patch (JSON drops it), and a cut by
+ * bytes could split a character. Valid UTF-8 stays, any other byte is read as Latin-1, control bytes are dropped. */
+inline std::string nameText(const std::string& s, size_t maxChars) {
+	std::string out;
+	size_t chars = 0;
+	for (size_t i = 0; i < s.size() && chars < maxChars;) {
+		const uint8_t c = (uint8_t) s[i];
+		if (c < 0x20 || c == 0x7f) {
+			++i;
+			continue;
+		}
+		if (c < 0x80) {
+			out += (char) c;
+			++i;
+			++chars;
+			continue;
+		}
+		// A well-formed UTF-8 sequence (no overlong forms, no surrogates, at most U+10FFFF) is kept as it is
+		size_t n = c >= 0xc2 && c <= 0xdf ? 2 : c >= 0xe0 && c <= 0xef ? 3 : c >= 0xf0 && c <= 0xf4 ? 4 : 0;
+		if (n > 0 && i + n <= s.size()) {
+			for (size_t k = 1; k < n; ++k)
+				if (((uint8_t) s[i + k] & 0xc0) != 0x80)
+					n = 0;
+			if (n > 0) {
+				const uint8_t c1 = (uint8_t) s[i + 1];
+				if ((c == 0xe0 && c1 < 0xa0) || (c == 0xed && c1 > 0x9f) || (c == 0xf0 && c1 < 0x90) || (c == 0xf4 && c1 > 0x8f))
+					n = 0;
+			}
+		}
+		else
+			n = 0;
+		if (n > 0) {
+			out.append(s, i, n);
+			i += n;
+		}
+		else {
+			out += (char) (0xc0 | (c >> 6));
+			out += (char) (0x80 | (c & 0x3f));
+			++i;
+		}
+		++chars;
+	}
+	return out;
+}
+
 struct Imported {
 	bool ok = false;
 	std::string error;
@@ -302,8 +348,9 @@ inline Imported read(const std::vector<uint8_t>& data) {
 		}
 		Track& t = r.song.tracks[k];
 		t.channel = p.second.channel;
-		if (!p.second.name.empty())
-			t.name = p.second.name.substr(0, 24);
+		const std::string name = nameText(p.second.name, 24);
+		if (!name.empty())
+			t.name = name;
 		t.notes = p.second.notes;
 		t.sort();
 		++k;
