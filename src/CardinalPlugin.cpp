@@ -1331,9 +1331,9 @@ protected:
                     loopWrap = true;
                     loopStartFrame = startFrame;
                 }
-                // PatchCore: LOOP turned on (or STOP moved left) while the playhead is already past STOP: back to
+                // PatchCore: LOOP turned on (or STOP moved left) while the playhead is already at or past STOP: back to
                 // START, as a click in the ruler would do, instead of playing on into the rest of the song forever
-                else if (endFrame > startFrame && cur > endFrame && context->internalTransportSeekFrame < 0)
+                else if (endFrame > startFrame && cur >= endFrame && context->internalTransportSeekFrame < 0)
                 {
                     context->internalTransportSeekFrame = static_cast<int64_t>(startFrame);
                 }
