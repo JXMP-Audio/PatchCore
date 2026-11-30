@@ -37,7 +37,7 @@ flowchart LR
 
 ## Quick start
 
-1. Patch a [Host MIDI](../CARDINAL-MODULES.md) V/OCT (through a [JX-PB](jx-pb.md)) into **V/OCT**.
+1. Patch a [Host MIDI](https://github.com/DISTRHO/Cardinal/blob/main/docs/CARDINAL-MODULES.md) V/OCT (through a [JX-PB](jx-pb.md)) into **V/OCT**.
 2. Take **SAW** into [JX-FLT](jx-flt.md) IN, then [JX-AMP](jx-amp.md) with a [JX-ENV](jx-env.md) on its CV.
 3. Play: you hear a bright saw. Turn **MORPH** and listen on **MIX** to sweep the shape.
 

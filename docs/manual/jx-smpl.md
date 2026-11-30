@@ -77,7 +77,7 @@ The knobs below CH always belong to the selected slot: turn CH and they jump to 
 - Menu › SAMPLE › BROWSE looks through your folders in the display, see *Browsing* below.
 - Menu › SAMPLE › LOAD SAMPLE opens a file dialog for the selected slot, or drop a sound file on the module.
 - Every load can be undone with Ctrl+Z (the slot's sample before comes back).
-- Right click the module: Load… and Clear slot for the selected slot. Initialize empties all slots.
+- Right-click the module: Load… and Clear slot for the selected slot. Initialize empties all slots.
 
 ## The menu
 

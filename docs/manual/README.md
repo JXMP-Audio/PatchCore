@@ -13,7 +13,7 @@ a [patchbay](jx-pb.md) connects the two sides. `F3` opens the Mixer view of [JX-
 **Learning.** **Learn** in the top bar holds 34 interactive lessons in six categories: 1 Basics, 2 Sound synthesis,
 3 Rhythm and sequences, 4 Effects and mix, 5 Editor and song, 6 Advanced (polyphony, the sampler, FM, deeper modulation,
 plugins in JX-NEST). Each step says why, what to do, and what
-just happened; PatchCore checks your patch as you go. **View → Language** switches the lessons to Czech (more of the UI will follow).
+just happened; PatchCore checks your patch as you go. **View → Language** switches the lesson controls to Czech; the lesson texts are in English for now (more will follow).
 
 ## Sound sources
 
@@ -92,4 +92,4 @@ flowchart LR
   CON -->|MAIN L / R| PB2[JX-PB4] --> HA[Host Audio]
 ```
 
-The [Cardinal modules](../CARDINAL-MODULES.md) page describes Host MIDI, Host Audio and the other basic modules.
+The [Cardinal modules](https://github.com/DISTRHO/Cardinal/blob/main/docs/CARDINAL-MODULES.md) page describes Host MIDI, Host Audio and the other basic modules.

@@ -135,4 +135,4 @@ The same list is in the top bar under **Shortcuts**.
 
 ## See also
 
-[JX-CLK](jx-clk.md) · [JX-SEQ](jx-seq.md) · [JX-DRM](jx-drm.md) · [JX-NEST](jx-nest.md) · [Cardinal modules](../CARDINAL-MODULES.md)
+[JX-CLK](jx-clk.md) · [JX-SEQ](jx-seq.md) · [JX-DRM](jx-drm.md) · [JX-NEST](jx-nest.md) · [Cardinal modules](https://github.com/DISTRHO/Cardinal/blob/main/docs/CARDINAL-MODULES.md)

@@ -53,7 +53,7 @@ Without Shift, knobs and jacks always work, even on a selected module.
 ## JXMP modules
 
 A manual page per module ([docs/manual/](docs/manual/), grouped by category with pictures); in PatchCore right-click a
-module and choose Info > User manual.
+module and choose **Info › User manual**.
 
 | Panel | Browser name | Manual |
 |---|---|---|

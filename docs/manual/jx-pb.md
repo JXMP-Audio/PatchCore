@@ -55,4 +55,4 @@ flowchart LR
 
 ## See also
 
-[JX-PLY](jx-ply.md) · [JX-CONSOLE](jx-console.md) · [Cardinal modules](../CARDINAL-MODULES.md)
+[JX-PLY](jx-ply.md) · [JX-CONSOLE](jx-console.md) · [Cardinal modules](https://github.com/DISTRHO/Cardinal/blob/main/docs/CARDINAL-MODULES.md)
