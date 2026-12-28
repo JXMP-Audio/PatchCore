@@ -48,6 +48,17 @@ T linearFm(T f0, T m) {
 	return f0 * (1.f + m);
 }
 
+/** AC coupling (10 Hz) of the FM input in LIN mode. A modulator that is itself modulated, or feedback, gives a sine with
+ * DC in it, and linearFm would turn that DC into a wrong pitch (up to several semitones). Without DC the average
+ * frequency is f0 again, so the note is in tune a few tens of ms after it starts. */
+struct FmCoupling {
+	float dc = 0.f;
+	float process(float v, float sampleTime) {
+		dc += (v - dc) * std::min(1.f, 2.f * 3.14159265f * 10.f * sampleTime);
+		return v - dc;
+	}
+};
+
 /** Square sub-oscillator from the main phase: flips on every main phase wrap (÷2), every second wrap for ÷4.
  * A wrap backwards (through-zero FM, soft sync) undoes one, so the sub stays in step with the main phase. */
 struct SubDivider {

@@ -28,6 +28,7 @@ struct Osc : engine::Module {
 	/** Up to 7 unison voices per channel, 4 per SIMD oscillator */
 	Oscillator osc[16][2];
 	jxmp::SubDivider sub[16];
+	jxmp::FmCoupling fmCoupling[16];
 
 	Osc() {
 		config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS);
@@ -45,7 +46,7 @@ struct Osc : engine::Module {
 		configParam(VOICES_PARAM, 1.f, 7.f, 1.f, "Unison voices")->snapEnabled = true;
 		configParam(DETUNE_PARAM, 0.f, 50.f, 15.f, "Unison detune", " cents");
 		configInput(PITCH_INPUT, "V/Oct")->description = "Pitch, 1 V per octave (0 V = C4). Polyphonic: one oscillator per channel.";
-		configInput(FM_INPUT, "FM")->description = "Frequency modulation, amount set by the FM knob. EXP: in octaves per volt, LIN: linear through-zero FM, stays in tune at any depth (bells, metal), same timbre on every key.";
+		configInput(FM_INPUT, "FM")->description = "Frequency modulation, amount set by the FM knob. EXP: in octaves per volt, LIN: linear through-zero FM for audio-rate modulators, stays in tune at any depth, also with chained modulators and feedback (bells, metal), same timbre on every key. LIN ignores constant and very slow voltages (below about 10 Hz): use EXP for vibrato and pitch sweeps.";
 		configInput(SYNC_INPUT, "Sync")->description = "Sync: a rising signal restarts the cycle (HARD) or reverses it (SOFT).";
 		configInput(PW_INPUT, "PWM")->description = "Pulse width CV for the square, amount set by the PWM knob.";
 		configInput(MORPH_INPUT, "Morph")->description = "Morph CV: moves the MIX output through sine, triangle, saw and square, amount set by MORPH CV.";
@@ -74,7 +75,9 @@ struct Osc : engine::Module {
 
 		for (int c = 0; c < channels; ++c) {
 			const float pitchIn = inputs[PITCH_INPUT].getVoltage(c);
-			const float fmIn = inputs[FM_INPUT].getPolyVoltage(c);
+			float fmIn = inputs[FM_INPUT].getPolyVoltage(c);
+			if (linear)
+				fmIn = fmCoupling[c].process(fmIn, args.sampleTime);
 			const float pw = pwParam + inputs[PW_INPUT].getPolyVoltage(c) / 10.f * pwCvParam;
 			const float_4 sync(inputs[SYNC_INPUT].getPolyVoltage(c));
 			float sum[4] = {};
@@ -136,6 +139,7 @@ struct Osc : engine::Module {
 				// Never let a bad state stick: restart this channel's oscillators
 				osc[c][0] = Oscillator();
 				osc[c][1] = Oscillator();
+				fmCoupling[c] = jxmp::FmCoupling();
 				for (int i = 0; i < 6; ++i)
 					outputs[SIN_OUTPUT + i].setVoltage(0.f, c);
 			}

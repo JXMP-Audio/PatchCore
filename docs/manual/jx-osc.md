@@ -48,7 +48,7 @@ flowchart LR
 | FREQ | C4 ±54 semitones (≈ 12 Hz – 5.9 kHz) | Base pitch; the centre is C4 (262 Hz). |
 | OCTAVE | −2 … +2 | Shifts the pitch in whole octaves. |
 | FM | −100 … +100 % | How much the FM socket moves the pitch; negative inverts it. |
-| FM MODE (LIN / EXP) | EXP default | EXP: octaves per volt (vibrato, sweeps; the pitch drifts up with depth, as on analogue synths). LIN: true linear FM, through-zero (the cycle runs backwards below 0 Hz), so it stays in tune at any depth; the deviation follows the pitch, so a bell keeps its timbre on every key. |
+| FM MODE (LIN / EXP) | EXP default | EXP: octaves per volt (vibrato, sweeps; the pitch drifts up with depth, as on analogue synths). LIN: true linear FM, through-zero (the cycle runs backwards below 0 Hz), so it stays in tune at any depth, also with chained modulators and feedback; it ignores constant and very slow voltages (below about 10 Hz), so use EXP for vibrato and pitch envelopes; the deviation follows the pitch, so a bell keeps its timbre on every key. |
 | SYNC (HARD / SOFT) | HARD default | HARD restarts the cycle on each rising edge at SYNC; SOFT reverses it (gentler). |
 | PW | 1 … 99 % | Pulse width of the square; 50 % is a true square, narrow is nasal. |
 | PWM | −100 … +100 % | How much the PWM socket moves PW. |
