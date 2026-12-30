@@ -111,6 +111,9 @@ struct CardinalPluginContext : rack::Context {
     // PatchCore: the metronome (CLICK button) and REC (the Editor records the MIDI keyboard)
     volatile bool internalTransportMetronome = false;
     volatile bool internalTransportRecord = false;
+    // PatchCore: Play with REC on counts one bar first (right-click REC); beats still to count, 0 = not counting
+    volatile bool internalTransportCountIn = true;
+    volatile int32_t internalTransportCountLeft = 0;
     // PatchCore: the Editor moves the song position (a click on its ruler): the frame to go to, -1 = none
     volatile int64_t internalTransportSeekFrame = -1;
     // PatchCore: the Editor's song (JX-EDIT): played into the MIDI that the Host MIDI modules read, track N on channel N

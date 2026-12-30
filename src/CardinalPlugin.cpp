@@ -38,6 +38,7 @@
 #include "extra/ScopedDenormalDisable.hpp"
 #include "extra/ScopedSafeLocale.hpp"
 #include "patchcore/PauseFade.hpp"
+#include "patchcore/CountIn.hpp"
 
 #ifdef DISTRHO_OS_WASM
 # include <emscripten/emscripten.h>
@@ -193,6 +194,8 @@ class CardinalPlugin : public CardinalBasePlugin
     bool fEngineRuns = true;
     // PatchCore: a note heard from the Editor while paused or stopped runs the engine (PauseFade.hpp)
     patchcore::PreviewRun fPreviewRun;
+    // PatchCore: one bar of clicks before a recording starts (the song waits)
+    patchcore::CountIn fCountIn;
     // PatchCore: the loop splits a block in two parts; the second gets these offset pointers and its MIDI events
     const float* fPartIns[DISTRHO_PLUGIN_NUM_INPUTS + 1] = {};
     float* fPartOuts[DISTRHO_PLUGIN_NUM_OUTPUTS + 1] = {};
@@ -272,7 +275,6 @@ public:
         // create unique temporary path for this instance
         try {
             fAutosavePath = patchcore::createUniqueDir(rack::system::getTempDirectory());
-            }
         } DISTRHO_SAFE_EXCEPTION("create unique temporary path");
 
         // initialize midi events used when entering bypassed state
@@ -1185,7 +1187,8 @@ protected:
         const double framesPerTick = getSampleRate() * 60.0
                                    / std::max(1.0, (double)ctx->internalTransportBeatsPerMinute)
                                    / ::pcsong::kPpq;
-        const bool rolls = ctx->internalTransportActive && ctx->internalTransportPlaying && fEngineRuns;
+        const bool rolls = ctx->internalTransportActive && ctx->internalTransportPlaying && fEngineRuns
+                         && !fCountIn.counting();
         uint32_t generated = 0;
         // The note being drawn in the Editor goes first, on the first frame
         fNotePreview.render(preview, [&](const uint8_t status, const uint8_t d1, const uint8_t d2) {
@@ -1234,6 +1237,11 @@ protected:
                     if (record && (type == 0x80 || type == 0x90))
                         ctx->editorRecord.push({(songFrame + e.frame) / framesPerTick, static_cast<uint8_t>(keyboardTrack),
                                                 e.data[0], e.data[1], e.data[2]});
+                    // Played just ahead of the first beat of the song: recorded on it (let go before it: a 16th)
+                    else if (fCountIn.early(e.frame, framesPerTick * ::pcsong::kPpq) && (type == 0x80 || type == 0x90))
+                        ctx->editorRecord.push({songFrame / framesPerTick
+                                                    + (type == 0x90 && e.data[2] > 0 ? 0.0 : ::pcsong::kPpq / 4),
+                                                static_cast<uint8_t>(keyboardTrack), e.data[0], e.data[1], e.data[2]});
                 }
                 fMergedMidi[n++] = e;
             }
@@ -1305,7 +1313,15 @@ protected:
             uint32_t partFrames = blockFrames - offset;
             bool loopWrap = false;
             uint64_t loopStartFrame = 0;
-            if (context->internalTransportActive && context->internalTransportLoop && context->internalTransportPlaying
+            const double countBeat = getSampleRate() * 60.0
+                                   / std::max(1.0, (double)context->internalTransportBeatsPerMinute);
+            fCountIn.begin(context->internalTransportActive && context->internalTransportPlaying,
+                           context->internalTransportRecord && context->internalTransportCountIn,
+                           countBeat, context->internalTransportBeatsPerBar);
+            const bool counting = fCountIn.counting();
+            context->internalTransportCountLeft = counting ? fCountIn.beatsLeft(countBeat) : 0;
+            partFrames = fCountIn.limit(partFrames);
+            if (context->internalTransportActive && context->internalTransportLoop && context->internalTransportPlaying && !counting
                 && !context->internalTransportResetRequested && fEngineRuns)
             {
                 const double framesPerBeat = getSampleRate() * 60.0
@@ -1335,8 +1351,9 @@ protected:
                 context->internalTransportActive = rack::isStandalone() && !timePos.bbt.valid;
                 // PatchCore: a real pause; the engine stops after a 10 ms fade (see below). A note heard from the
                 // Editor runs it meanwhile (and 2 s after, for its release), the transport shown as stopped.
-                const bool stopped = context->internalTransportActive && !context->internalTransportPlaying;
-                const bool previewSounds = fPreviewRun.begin(stopped, context->editorPreview != 0, getSampleRate());
+                // While REC counts in it is the same: the keyboard sounds, the song waits.
+                const bool stopped = context->internalTransportActive && (!context->internalTransportPlaying || counting);
+                const bool previewSounds = fPreviewRun.begin(stopped, context->editorPreview != 0 || counting, getSampleRate());
                 fEngineRuns = !fPauseFade.frozen(!stopped || previewSounds);
                 fPreviewRun.engine(fEngineRuns);
                 if (context->internalTransportActive)
@@ -1360,7 +1377,7 @@ protected:
 
                     // A pause (Space) is not a stop for the modules: they keep seeing a rolling transport while the
                     // engine fades out and then is frozen, so nothing reacts to it (no clock reset, no stray notes)
-                    timePos.playing = context->internalTransportPlaying || (context->internalTransportHeld && !fPreviewRun.showStopped);
+                    timePos.playing = (context->internalTransportPlaying && !counting) || (context->internalTransportHeld && !fPreviewRun.showStopped);
                     timePos.frame = context->internalTransportFrame;
                     timePos.bbt.valid = true;
                     timePos.bbt.bar = static_cast<int32_t>(wholeBeats / beatsPerBar) + 1;
@@ -1484,9 +1501,9 @@ protected:
 
             // PatchCore: pausing the standalone transport fades the output out over 10 ms, then the engine does not
             // run at all (everything waits where it is); Play runs it again and fades back in. A DAW keeps its own.
-            const bool transportRuns = !context->internalTransportActive || context->internalTransportPlaying;
+            const bool transportRuns = !context->internalTransportActive || (context->internalTransportPlaying && !counting);
             const bool sounding = transportRuns || fPreviewRun.frames > 0;
-            fPreviewRun.end(context->editorPreview != 0, partFrames);
+            fPreviewRun.end(context->editorPreview != 0 || counting, partFrames);
             if (fEngineRuns)
             {
                 context->engine->stepBlock(partFrames);
@@ -1504,7 +1521,8 @@ protected:
             }
 
             // PatchCore: metronome, a short beep on every beat (higher on the bar) on the first two outputs
-            if (context->internalTransportMetronome && context->internalTransportActive && transportRuns && fEngineRuns)
+            // (also while REC counts in, whether CLICK is on or not)
+            if (counting || (context->internalTransportMetronome && context->internalTransportActive && transportRuns && fEngineRuns))
             {
                 const double framesPerBeat = getSampleRate() * 60.0
                                            / std::max(1.0, (double)context->internalTransportBeatsPerMinute);
@@ -1514,11 +1532,13 @@ protected:
                 {
                     const uint64_t f = context->frame + j;
                     const uint64_t beat = static_cast<uint64_t>(f / framesPerBeat);
-                    if (f == 0 || beat != static_cast<uint64_t>((f - 1) / framesPerBeat))
+                    bool accent = beat % beatsPerBar == 0;
+                    if (counting ? fCountIn.click(j, framesPerBeat, &accent)
+                                 : f == 0 || beat != static_cast<uint64_t>((f - 1) / framesPerBeat))
                     {
                         fClickLeft = static_cast<uint32_t>(sampleRate * 0.03f);
                         fClickPhase = 0.f;
-                        fClickFreq = beat % beatsPerBar == 0 ? 1600.f : 1000.f;
+                        fClickFreq = accent ? 1600.f : 1000.f;
                     }
                     if (fClickLeft == 0)
                         continue;
@@ -1536,6 +1556,7 @@ protected:
 
             if (loopWrap)
                 context->internalTransportFrame = loopStartFrame;
+            fCountIn.end(partFrames);
             offset += partFrames;
         }
         context->dataIns = blockIns;

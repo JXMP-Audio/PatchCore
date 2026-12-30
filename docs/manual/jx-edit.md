@@ -37,6 +37,9 @@ flowchart LR
 - Notes on one channel that touch get a 1 ms gap, so a mono voice starts its envelope again on every note.
 - The song plays with PatchCore's transport (Space). LOOP repeats the part between the START and STOP flags (a playhead
   already past STOP jumps back to START); CLICK is a metronome; REC records the MIDI keyboard into the selected track while playing (one undo step per take).
+- Play with REC on counts **one bar** of clicks first (POSITION shows −4 … −1); the keyboard already sounds. A note played just
+  ahead of the first beat is recorded on it. REC pressed while the song plays records at once. Right-click REC to switch
+  the count-in off (saved in the patch).
 - While the Editor is open (or REC is on) the keyboard plays the selected track's channel.
 - Only one JX-EDIT works per project (a second one says SECOND EDITOR - INACTIVE). In a DAW (VST3) the DAW writes the
   notes, so the module says STANDALONE ONLY.

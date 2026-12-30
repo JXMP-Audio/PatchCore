@@ -6,6 +6,7 @@
 // PatchCore widgets that need the Cardinal plugin context.
 // Built once per plugin variant (like MenuBar.cpp), through a symlink in each variant folder.
 
+#include <helpers.hpp>
 #include <app/Scene.hpp>
 #include <context.hpp>
 #include <engine/Engine.hpp>
@@ -205,6 +206,16 @@ struct TransportBar : widget::OpaqueWidget {
 		// Plugin: read-only, the host starts and stops
 		if (!layout.buttons)
 			return;
+		// Right-click on REC: the count-in
+		if (e.button == GLFW_MOUSE_BUTTON_RIGHT && e.action == GLFW_PRESS && editor && buttonRects[ICON_REC].contains(e.pos)) {
+			ui::Menu* const menu = createMenu();
+			menu->addChild(createMenuLabel("REC"));
+			menu->addChild(createCheckMenuItem("Count-in: one bar before recording", "",
+				[]() { return (bool) pluginContext()->internalTransportCountIn; },
+				[]() { pluginContext()->internalTransportCountIn = !pluginContext()->internalTransportCountIn; }));
+			e.consume(this);
+			return;
+		}
 		if (e.button != GLFW_MOUSE_BUTTON_LEFT || e.action != GLFW_PRESS)
 			return;
 
@@ -507,6 +518,9 @@ struct TransportBar : widget::OpaqueWidget {
 			const int rest = (int) ((context->tick - sixteenth * ticksPer16th) / ticksPer16th * 1000.0);
 			pos = string::f("%d.%d.%d.%03d", context->bar, context->beat, sixteenth + 1, rest);
 		}
+		// REC counts in: 4, 3, 2, 1
+		if (internal && context->internalTransportCountLeft > 0)
+			pos = string::f("-%d", (int) context->internalTransportCountLeft);
 		drawLcd(vg, posRect, 22.f, pos, true);
 
 		drawLabel(vg, timeRect, "TIME");
