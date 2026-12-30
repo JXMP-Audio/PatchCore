@@ -210,10 +210,21 @@ struct AsyncTextInput : OpaqueWidget
 		struct AsyncTextField : TextField {
 			AsyncTextInput* dialog;
 			std::function<void(char*)> action;
+			bool done = false;
 			void onSelectKey(const SelectKeyEvent& e) override {
+				// On the press only: the release of the same Enter ran the action a second time
+				if (e.key == GLFW_KEY_ESCAPE && e.action == GLFW_PRESS)
+				{
+					e.consume(this);
+					dialog->getParent()->requestDelete();
+					return;
+				}
 				if (e.key == GLFW_KEY_ENTER || e.key == GLFW_KEY_KP_ENTER)
 				{
 					e.consume(this);
+					if (e.action != GLFW_PRESS || done)
+						return;
+					done = true;
 					action(strdup(text.c_str()));
 					dialog->getParent()->requestDelete();
 					return;
@@ -231,7 +242,10 @@ struct AsyncTextInput : OpaqueWidget
 		textField->dialog = this;
 		textField->action = action;
 		if (text != nullptr)
+		{
 			textField->text = text;
+			textField->selectAll();
+		}
 		contentLayout->addChild(textField);
 
 		struct AsyncCancelButton : Button {
