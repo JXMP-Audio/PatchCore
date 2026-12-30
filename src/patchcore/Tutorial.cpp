@@ -597,8 +597,9 @@ struct TutorialLayer : widget::Widget {
 			perform(a, peaks, now());
 	}
 
+	/** Only over the rack: in the Editor and the Mixer the strip would cover their top row (the Editor's toolbar) */
 	bool offerVisible() const {
-		return !settings.tutorialOffered && !active;
+		return !settings.tutorialOffered && !active && !editorShown() && !mixerShown();
 	}
 
 	void step() override {
