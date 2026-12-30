@@ -169,12 +169,12 @@ struct StringDisplay : widget::TransparentWidget {
 		nvgLineTo(vg, px - 3.f, py);
 		nvgLineTo(vg, px + 3.f, py);
 		nvgClosePath(vg);
-		nvgFillColor(vg, st::vfdLit());
+		nvgFillColor(vg, lit);
 		nvgFill(vg);
 		static const char* const names[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
 		const float volts = module ? module->showPitch.load() : -0.25f;
 		const int note = 60 + (int) std::round(math::clamp(std::isfinite(volts) ? volts : 0.f, -5.f, 5.f) * 12.f);
-		st::text(vg, math::Vec(box.size.x - mm2px(2.2f), mm2px(3.4f)), string::f("%s%d", names[note % 12], note / 12 - 1), 9.f, st::vfdLit(), st::FONT_LABEL,
+		st::text(vg, math::Vec(box.size.x - mm2px(2.2f), mm2px(3.4f)), string::f("%s%d", names[note % 12], note / 12 - 1), 9.f, lit, st::FONT_LABEL,
 		         NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE, 0.3f);
 		st::vfdGlare(vg, box.size);
 	}

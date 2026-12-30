@@ -386,10 +386,10 @@ struct EqWindow : widget::OpaqueWidget {
 			const eq::Band& b = k.band[told];
 			std::string text = b.hz < 1000.f ? string::f("%.0f HZ", b.hz) : string::f("%.2f KHZ", b.hz / 1000.f);
 			text += cut(told) ? "  CUT" : string::f("  %+.1f DB", b.gain);
-			st::vfdText(vg, math::Vec(w - p - 5.f, p + 7.f), text + string::f("  Q %.1f", b.q), 7.f, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
+			st::vfdText(vg, math::Vec(w - p - 5.f, p + 7.f), text + string::f("  Q %.1f", b.q), 7.f, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE, st::vfdTint(kBlue));
 		}
 		else if (!on)
-			st::vfdText(vg, math::Vec(w - p - 5.f, p + 7.f), "OFF", 7.f, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
+			st::vfdText(vg, math::Vec(w - p - 5.f, p + 7.f), "OFF", 7.f, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE, st::vfdTint(kBlue));
 		nvgRestore(vg);
 		st::vfdGlare(vg, box.size);
 	}

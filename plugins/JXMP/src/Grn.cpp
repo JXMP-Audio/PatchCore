@@ -419,24 +419,24 @@ private:
 		if (any) {
 			nvgBeginPath(vg);
 			nvgRect(vg, x(position) - 0.35f, pad + 11.f, 0.7f, h - 2 * pad - 15.f);
-			nvgFillColor(vg, nvgTransRGBAf(st::vfdLit(), 0.6f));
+			nvgFillColor(vg, nvgTransRGBAf(st::vfdTint(kPink), 0.6f));
 			nvgFill(vg);
 			nvgBeginPath(vg);
 			nvgMoveTo(vg, x(position), h - pad - 6.f);
 			nvgLineTo(vg, x(position) - 3.4f, h - pad - 0.5f);
 			nvgLineTo(vg, x(position) + 3.4f, h - pad - 0.5f);
 			nvgClosePath(vg);
-			nvgFillColor(vg, st::vfdLit());
+			nvgFillColor(vg, st::vfdTint(kPink));
 			nvgFill(vg);
 		}
 		else
-			st::vfdText(vg, math::Vec(w / 2, h / 2 + 3.f), "LOAD A SAMPLE OR PATCH IN L", 9.f);
+			st::vfdText(vg, math::Vec(w / 2, h / 2 + 3.f), "LOAD A SAMPLE OR PATCH IN L", 9.f, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE, st::vfdTint(kPink));
 		std::string title = !module ? "HARP" : live ? (module->showFrozen.load() ? "LIVE  FROZEN" : "LIVE") : module->name;
 		if (module && !module->message.empty() && system::getTime() - module->messageTime < 3.0)
 			title = module->message;
-		st::vfdText(vg, math::Vec(kPad, pad + 7.f), title, 8.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
+		st::vfdText(vg, math::Vec(kPad, pad + 7.f), title, 8.f, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, st::vfdTint(kPink));
 		if (any)
-			st::vfdText(vg, math::Vec(w - kPad, pad + 7.f), string::f(count == 1 ? "%d GRAIN" : "%d GRAINS", count), 8.f, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE);
+			st::vfdText(vg, math::Vec(w - kPad, pad + 7.f), string::f(count == 1 ? "%d GRAIN" : "%d GRAINS", count), 8.f, NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE, st::vfdTint(kPink));
 		nvgRestore(vg);
 		st::vfdGlare(vg, box.size);
 	}
