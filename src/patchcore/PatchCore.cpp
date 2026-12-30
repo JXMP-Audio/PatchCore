@@ -108,8 +108,13 @@ bool enabled() {
 }
 
 
+static int frontScopes = 0;
+
+FrontScope::FrontScope() { ++frontScopes; }
+FrontScope::~FrontScope() { --frontScopes; }
+
 bool isBackView() {
-	return enabled() && viewSide == VIEW_BACK;
+	return frontScopes == 0 && enabled() && viewSide == VIEW_BACK;
 }
 
 

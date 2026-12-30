@@ -5,6 +5,7 @@
  * Quick search: a compact module finder that opens at the mouse (right-click on the rack or Enter).
  * Type to search; "@brand" and "#purpose" filter (case, spaces and dashes ignored), e.g. "vco@jxmp".
  * Arrows + Enter or a click add the module where the finder was opened; Esc or a click outside closes it.
+ * Every row shows the module's real panel; the one under the mouse (or the selected one) is shown large beside the list.
  */
 
 #include "PatchCore.hpp"
@@ -29,7 +30,10 @@
 #include <ui/Menu.hpp>
 #include <ui/MenuItem.hpp>
 #include <ui/TextField.hpp>
+#include <system.hpp>
+#include <widget/FramebufferWidget.hpp>
 #include <widget/OpaqueWidget.hpp>
+#include <window/Window.hpp>
 
 namespace rack {
 namespace patchcore {
@@ -38,34 +42,121 @@ namespace patchcore {
 static constexpr const float kWidth = 360.f;
 static constexpr const float kFieldHeight = 30.f;
 static constexpr const float kFilterHeight = 24.f;
-static constexpr const float kRowHeight = 36.f;
-static constexpr const int kVisibleRows = 9;
+static constexpr const float kRowHeight = 48.f;
+static constexpr const int kVisibleRows = 8;
+static constexpr const float kThumbWidth = 56.f;
+static constexpr const float kPreviewWidth = 270.f;
 static constexpr const float kPad = 8.f;
 
 
-/** Width in HP and panel colour of a model, measured once from a widget without a module */
+/** Width in HP and panel colour of a model, known once its picture was made */
 struct QsMeta {
 	int hp = 0;
 	NVGcolor color = nvgRGB(0x4a, 0x4d, 0x54);
+	bool failed = false;
 };
 
-static const QsMeta& qsMeta(plugin::Model* const model) {
-	static std::map<plugin::Model*, QsMeta> cache;
-	std::map<plugin::Model*, QsMeta>::iterator it = cache.find(model);
-	if (it != cache.end())
-		return it->second;
-	QsMeta meta;
-	try {
-		app::ModuleWidget* const mw = model->createModuleWidget(NULL);
-		meta.hp = (int) std::round(mw->box.size.x / app::RACK_GRID_WIDTH);
-		meta.color = panelColor(mw);
-		delete mw;
-	}
-	catch (Exception& e) {
-		WARN("PatchCore: could not measure %s: %s", model->getFullName().c_str(), e.what());
-	}
-	return cache.emplace(model, meta).first->second;
+static std::map<plugin::Model*, QsMeta>& qsMetas() {
+	static std::map<plugin::Model*, QsMeta> metas;
+	return metas;
 }
+
+
+/** A module's panel as an image: drawn once from a widget without a module, then only pasted */
+struct QsPicture : widget::FramebufferWidget {
+	struct Holder : widget::Widget {
+		void draw(const DrawArgs& args) override {
+			Widget::draw(args);
+			Widget::drawLayer(args, 1);  // displays and lamps
+		}
+	};
+	double lastUsed = 0.0;
+
+	explicit QsPicture(app::ModuleWidget* const mw) {
+		dirtyOnSubpixelChange = false;
+		oversample = APP->window->pixelRatio < 2.f ? 2.f : 1.f;  // small print is poor at low DPI
+		Holder* const holder = new Holder;
+		holder->box.size = box.size = mw->box.size;
+		holder->addChild(mw);
+		addChild(holder);
+		mw->step();  // takes its default look
+		const FrontScope front;
+		app::ModuleWidget_syncPatchCoreView(mw);  // the sockets of the back are not on the front
+	}
+
+	/** Pastes the picture into `r`, whole and centred */
+	void paste(const DrawArgs& args, const math::Rect r) {
+		const float scale = std::min(r.size.x / box.size.x, r.size.y / box.size.y);
+		nvgSave(args.vg);
+		nvgTranslate(args.vg, r.pos.x + (r.size.x - box.size.x * scale) / 2, r.pos.y + (r.size.y - box.size.y * scale) / 2);
+		nvgScale(args.vg, scale, scale);
+		DrawArgs a = args;
+		const FrontScope front;
+		a.clipBox = math::Rect::inf();  // render all of it, whatever is scrolled off
+		draw(a);
+		nvgRestore(args.vg);
+	}
+};
+
+
+/** The pictures made so far. Makes only a few per frame, and lets go of those not seen for long. */
+struct QsPictures : widget::Widget {
+	static constexpr const size_t kMax = 60;
+	std::map<std::pair<plugin::Model*, bool>, QsPicture*> made;
+	double frameSpent = 0.0;
+
+	QsPictures() { visible = false; }
+
+	/** The picture, or null while it is not made yet (or cannot be) */
+	QsPicture* get(plugin::Model* const model, const bool large) {
+		const std::pair<plugin::Model*, bool> key(model, large);
+		const std::map<std::pair<plugin::Model*, bool>, QsPicture*>::iterator it = made.find(key);
+		const double now = system::getTime();
+		if (it != made.end()) {
+			it->second->lastUsed = now;
+			return it->second;
+		}
+		QsMeta& meta = qsMetas()[model];
+		if (meta.failed || frameSpent > 0.008)
+			return nullptr;
+		QsPicture* picture = nullptr;
+		try {
+			app::ModuleWidget* const mw = model->createModuleWidget(NULL);
+			meta.hp = (int) std::round(mw->box.size.x / app::RACK_GRID_WIDTH);
+			meta.color = panelColor(mw);
+			if (mw->box.size.isFinite() && mw->box.size.x >= 1.f && mw->box.size.y >= 1.f) {
+				picture = new QsPicture(mw);
+				picture->lastUsed = now;
+				addChild(picture);
+				made[key] = picture;
+			}
+			else {
+				meta.failed = true;
+				delete mw;
+			}
+		}
+		catch (Exception& e) {
+			WARN("PatchCore: no picture of %s: %s", model->getFullName().c_str(), e.what());
+			meta.failed = true;
+		}
+		frameSpent += system::getTime() - now;
+		return picture;
+	}
+
+	// The panels stand still: their widgets are not stepped. Called between frames, so no image in use is freed.
+	void step() override {
+		frameSpent = 0.0;
+		while (made.size() > kMax) {
+			std::map<std::pair<plugin::Model*, bool>, QsPicture*>::iterator oldest = made.begin();
+			for (std::map<std::pair<plugin::Model*, bool>, QsPicture*>::iterator it = made.begin(); it != made.end(); ++it)
+				if (it->second->lastUsed < oldest->second->lastUsed)
+					oldest = it;
+			removeChild(oldest->second);
+			delete oldest->second;
+			made.erase(oldest);
+		}
+	}
+};
 
 
 struct QuickSearch;
@@ -93,6 +184,13 @@ struct QsList : widget::OpaqueWidget {
 };
 
 
+/** The module under the mouse or the selected one, large, with its description */
+struct QsPreview : widget::OpaqueWidget {
+	QuickSearch* qs = nullptr;
+	void draw(const DrawArgs& args) override;
+};
+
+
 /** Full-scene overlay; the finder panel sits at the mouse. A click outside the panel closes it. */
 struct QuickSearch : widget::OpaqueWidget {
 	widget::Widget* panel = nullptr;
@@ -100,6 +198,8 @@ struct QuickSearch : widget::OpaqueWidget {
 	QsFilterButton* purposeButton = nullptr;
 	QsFilterButton* brandButton = nullptr;
 	QsList* list = nullptr;
+	QsPreview* preview = nullptr;
+	QsPictures* pictures = nullptr;
 
 	math::Vec rackPos;
 	std::vector<plugin::Model*> models;
@@ -140,6 +240,22 @@ struct QuickSearch : widget::OpaqueWidget {
 		list->qs = this;
 		list->box = math::Rect(0, kPad * 3 + kFieldHeight + kFilterHeight, kWidth, kRowHeight * kVisibleRows);
 		panel->addChild(list);
+
+		preview = new QsPreview;
+		preview->qs = this;
+		preview->box = math::Rect(kWidth, 0, kPreviewWidth, panel->box.size.y);
+		panel->addChild(preview);
+
+		pictures = new QsPictures;
+		addChild(pictures);
+	}
+
+	/** What the large picture shows */
+	plugin::Model* shown() const {
+		for (const int i : {hovered, selected})
+			if (i >= 0 && i < (int) rows.size() && !rows[i].header)
+				return rows[i].model;
+		return nullptr;
 	}
 
 	void collect() {
@@ -201,6 +317,7 @@ struct QuickSearch : widget::OpaqueWidget {
 		}
 		selected = firstSelectable(0, 1);
 		scroll = 0;
+		hovered = -1;  // the row under a resting mouse is another one now
 	}
 
 	int firstSelectable(int from, int dir) const {
@@ -211,6 +328,7 @@ struct QuickSearch : widget::OpaqueWidget {
 	}
 
 	void moveSelection(int dir) {
+		hovered = -1;  // the keyboard has the word now
 		if (rows.empty())
 			return;
 		const int next = firstSelectable(selected + dir, dir);
@@ -254,6 +372,10 @@ struct QuickSearch : widget::OpaqueWidget {
 		box.size = parent ? parent->box.size : box.size;
 		rackPos = APP->scene->rack->getMousePos();
 		const math::Vec mouse = APP->scene->getMousePos();
+		// The large picture only where there is room for it
+		preview->visible = box.size.x >= kWidth + kPreviewWidth + 8.f;
+		panel->box.size.x = kWidth + (preview->visible ? kPreviewWidth : 0.f);
+		hovered = -1;
 		panel->box.pos = mouse.minus(math::Vec(20.f, 16.f));
 		panel->box.pos.x = math::clamp(panel->box.pos.x, 4.f, box.size.x - panel->box.size.x - 4.f);
 		panel->box.pos.y = math::clamp(panel->box.pos.y, 4.f, box.size.y - panel->box.size.y - 4.f);
@@ -422,25 +544,15 @@ void QsList::draw(const DrawArgs& args) {
 			nvgFillColor(vg, i == qs->selected ? color::alpha(t.accent, 0.22f) : t.chrome2);
 			nvgFill(vg);
 		}
-		// Thumbnail: panel colour with two knobs
-		const QsMeta& meta = qsMeta(row.model);
-		const math::Rect thumb(kPad + 2.f, y + 4.f, 18.f, kRowHeight - 8.f);
-		nvgBeginPath(vg);
-		nvgRoundedRect(vg, RECT_ARGS(thumb), 2.f);
-		nvgFillColor(vg, meta.color);
-		nvgFill(vg);
-		nvgStrokeWidth(vg, 1.f);
-		nvgStrokeColor(vg, nvgRGBA(0, 0, 0, 0x60));
-		nvgStroke(vg);
-		const bool light = meta.color.r * 0.299f + meta.color.g * 0.587f + meta.color.b * 0.114f > 0.55f;
-		nvgBeginPath(vg);
-		nvgCircle(vg, thumb.pos.x + 9.f, thumb.pos.y + 9.f, 3.5f);
-		nvgCircle(vg, thumb.pos.x + 9.f, thumb.pos.y + 19.f, 2.5f);
-		nvgFillColor(vg, light ? nvgRGB(0x22, 0x22, 0x22) : nvgRGB(0xd8, 0xd8, 0xd8));
-		nvgFill(vg);
+		// The module's own panel; its place stays empty for the moment before the picture is made
+		const math::Rect thumb(kPad, y + 3.f, kThumbWidth, kRowHeight - 6.f);
+		if (QsPicture* const picture = qs->pictures->get(row.model, false))
+			picture->paste(args, thumb);
+		const QsMeta& meta = qsMetas()[row.model];
+		const float textX = kPad + kThumbWidth + 10.f;
 
 		const bool fav = row.model->isFavorite();
-		draw::text(vg, uiFont(), 12.5f, t.text, math::Vec(kPad + 30.f, y + 12.5f), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE,
+		draw::text(vg, uiFont(), 12.5f, t.text, math::Vec(textX, y + 17.f), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE,
 		           (fav ? "\xE2\x98\x85 " : "") + row.model->name);
 		std::string metaText = row.model->plugin->brand;
 		if (meta.hp > 0)
@@ -450,10 +562,44 @@ void QsList::draw(const DrawArgs& args) {
 		const bool taken = singletonTaken(row.model);
 		if (taken)
 			metaText += " · already in the project";
-		draw::text(vg, uiFont(), 10.5f, taken ? t.rec : t.textFaint, math::Vec(kPad + 30.f, y + 26.f), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, metaText);
+		draw::text(vg, uiFont(), 10.5f, taken ? t.rec : t.textFaint, math::Vec(textX, y + 32.f), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, metaText);
 	}
 	nvgRestore(vg);
 }
+
+void QsPreview::draw(const DrawArgs& args) {
+	const Theme& t = theme();
+	NVGcontext* const vg = args.vg;
+	nvgBeginPath(vg);
+	nvgMoveTo(vg, 0.5f, kPad);
+	nvgLineTo(vg, 0.5f, box.size.y - kPad);
+	nvgStrokeWidth(vg, 1.f);
+	nvgStrokeColor(vg, t.lineSoft);
+	nvgStroke(vg);
+	plugin::Model* const model = qs->shown();
+	if (!model)
+		return;
+	const float pad = 14.f, pictureH = 300.f;
+	if (QsPicture* const picture = qs->pictures->get(model, true))
+		picture->paste(args, math::Rect(pad, pad, box.size.x - 2 * pad, pictureH));
+	nvgSave(vg);
+	nvgScissor(vg, 0, 0, box.size.x, box.size.y - 6.f);
+	const float y = pad + pictureH + 20.f;
+	draw::text(vg, uiFont(), 14.f, t.text, math::Vec(pad, y), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, model->name);
+	draw::text(vg, uiFont(), 10.5f, t.textFaint, math::Vec(pad, y + 17.f), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, model->plugin->brand);
+	const std::shared_ptr<window::Font> font = uiFont();
+	if (font && font->handle >= 0 && !model->description.empty()) {
+		nvgFontFaceId(vg, font->handle);
+		nvgFontSize(vg, 11.5f);
+		nvgTextLetterSpacing(vg, 0.f);
+		nvgTextLineHeight(vg, 1.25f);
+		nvgTextAlign(vg, NVG_ALIGN_LEFT | NVG_ALIGN_TOP);
+		nvgFillColor(vg, t.textDim);
+		nvgTextBox(vg, pad, y + 32.f, box.size.x - 2 * pad, model->description.c_str(), NULL);
+	}
+	nvgRestore(vg);
+}
+
 
 void QsList::onHover(const HoverEvent& e) {
 	OpaqueWidget::onHover(e);
@@ -468,6 +614,7 @@ void QsList::onLeave(const LeaveEvent& e) {
 void QsList::onHoverScroll(const HoverScrollEvent& e) {
 	const int maxScroll = std::max(0, (int) qs->rows.size() - kVisibleRows);
 	qs->scroll = math::clamp(qs->scroll + (e.scrollDelta.y < 0 ? 2 : -2), 0, maxScroll);
+	qs->hovered = qs->scroll + (int) (e.pos.y / kRowHeight);
 	e.consume(this);
 }
 

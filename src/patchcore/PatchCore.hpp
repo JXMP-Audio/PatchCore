@@ -88,6 +88,11 @@ void forgetTouchedParam(widget::Widget* tree);
 
 /** True when the rack shows its back: PatchCore enabled and flipped. */
 bool isBackView();
+/** While it lives, modules are the front side whichever way the rack is turned (pictures of modules) */
+struct FrontScope {
+	FrontScope();
+	~FrontScope();
+};
 
 /** Side of a socket: what its module widget says, SIDE_FRONT for basic modules. */
 PortSide portSide(app::PortWidget* port);
