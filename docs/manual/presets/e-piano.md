@@ -41,6 +41,17 @@ JX-OSC 1 runs at the played pitch, JX-OSC 2 at 14 × that. Each has its own enve
 - Play softly for a round tone and hard for the bark; this preset lives from velocity.
 - The mod wheel makes the chorus wider.
 
+## Macros
+
+The quickest way to change the sound: the big knobs of JX-MACRO, **M** in the picture.
+
+| Knob | What it does |
+|---|---|
+| **BARK** | How much a hard key barks. |
+| **TINE** | The metallic hammer; 0 = none. |
+| **CHORUS** | Amount of chorus. |
+| **SPACE** | Amount of reverb. |
+
 ## Controls
 
 The numbers are those in the picture at the top.
@@ -63,4 +74,4 @@ The numbers are those in the picture at the top.
 
 ## See also
 
-[JX-OSC](../jx-osc.md) · [JX-ENV](../jx-env.md) · [JX-MIX](../jx-mix.md) · [JX-CHR](../jx-chr.md)
+[JX-OSC](../jx-osc.md) · [JX-ENV](../jx-env.md) · [JX-MIX](../jx-mix.md) · [JX-CHR](../jx-chr.md) · [JX-MACRO](../jx-macro.md)

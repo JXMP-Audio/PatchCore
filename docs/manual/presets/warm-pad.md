@@ -40,6 +40,17 @@ JX-LFO moves the pulse width of the second oscillator and, together with the whe
 - Hold chords of three or four notes and change them slowly; the notes overlap by themselves.
 - Use the mod wheel to bring the pad forward in a chorus.
 
+## Macros
+
+The quickest way to change the sound: the big knobs of JX-MACRO, **M** in the picture.
+
+| Knob | What it does |
+|---|---|
+| **BRIGHT** | Opens the filter. |
+| **ATTACK** | How slowly the chord comes in. |
+| **DRIFT** | How much the tone wanders by itself. |
+| **SPACE** | Amount of reverb. |
+
 ## Controls
 
 The numbers are those in the picture at the top.
@@ -63,4 +74,4 @@ The numbers are those in the picture at the top.
 
 ## See also
 
-[JX-OSC](../jx-osc.md) · [JX-LFO](../jx-lfo.md) · [JX-FLT](../jx-flt.md) · [JX-CHR](../jx-chr.md) · [JX-REV](../jx-rev.md)
+[JX-OSC](../jx-osc.md) · [JX-LFO](../jx-lfo.md) · [JX-FLT](../jx-flt.md) · [JX-CHR](../jx-chr.md) · [JX-REV](../jx-rev.md) · [JX-MACRO](../jx-macro.md)

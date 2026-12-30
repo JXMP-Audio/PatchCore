@@ -42,6 +42,17 @@ The first JX-ENV below stays up while keys overlap. It switches JX-SLW on only f
 - For a hollow tone turn the rack round (`Tab`) and move the cable of JX-OSC from SAW to SQR.
 - The echo is set for 124 BPM.
 
+## Macros
+
+The quickest way to change the sound: the big knobs of JX-MACRO, **M** in the picture.
+
+| Knob | What it does |
+|---|---|
+| **BRIGHT** | Where the filter sweep starts. |
+| **SQUELCH** | Resonance: more whistle. |
+| **LENGTH** | How long the snap of each note lasts. |
+| **ECHO** | Amount of echo. |
+
 ## Controls
 
 The numbers are those in the picture at the top.
@@ -65,4 +76,4 @@ The numbers are those in the picture at the top.
 
 ## See also
 
-[JX-OSC](../jx-osc.md) · [JX-FLT](../jx-flt.md) · [JX-SLW](../jx-slw.md) · [JX-ENV](../jx-env.md) · [JX-DLY](../jx-dly.md)
+[JX-OSC](../jx-osc.md) · [JX-FLT](../jx-flt.md) · [JX-SLW](../jx-slw.md) · [JX-ENV](../jx-env.md) · [JX-DLY](../jx-dly.md) · [JX-MACRO](../jx-macro.md)

@@ -37,6 +37,17 @@ Both saws → JX-FLT at 12 dB → JX-AMP → JX-CHR in ENSMBL mode, which is whe
 - Play wide chords, or a slow line in octaves.
 - Every key is equally loud, as on the original.
 
+## Macros
+
+The quickest way to change the sound: the big knobs of JX-MACRO, **M** in the picture.
+
+| Knob | What it does |
+|---|---|
+| **BRIGHT** | Opens the filter. |
+| **ENSEMBLE** | The typical wide shimmer; 0 = bare saws. |
+| **ATTACK** | Quick ↔ slow bow. |
+| **SPACE** | Amount of reverb. |
+
 ## Controls
 
 The numbers are those in the picture at the top.
@@ -59,4 +70,4 @@ The numbers are those in the picture at the top.
 
 ## See also
 
-[JX-OSC](../jx-osc.md) · [JX-CHR](../jx-chr.md) · [JX-FLT](../jx-flt.md)
+[JX-OSC](../jx-osc.md) · [JX-CHR](../jx-chr.md) · [JX-FLT](../jx-flt.md) · [JX-MACRO](../jx-macro.md)

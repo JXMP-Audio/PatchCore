@@ -39,6 +39,17 @@ Channel 2 of JX-AMP multiplies the filter envelope by velocity before it reaches
 - Hit harder and the "horns" blow harder: brighter, not much louder.
 - Swell a held chord with the mod wheel.
 
+## Macros
+
+The quickest way to change the sound: the big knobs of JX-MACRO, **M** in the picture.
+
+| Knob | What it does |
+|---|---|
+| **BRIGHT** | Opens the filter. |
+| **BLARE** | How far each note opens the filter. |
+| **ATTACK** | Stab ↔ slow swell. |
+| **SPACE** | Amount of reverb. |
+
 ## Controls
 
 The numbers are those in the picture at the top.
@@ -62,4 +73,4 @@ The numbers are those in the picture at the top.
 
 ## See also
 
-[JX-OSC](../jx-osc.md) · [JX-FLT](../jx-flt.md) · [JX-ENV](../jx-env.md) · [JX-CHR](../jx-chr.md)
+[JX-OSC](../jx-osc.md) · [JX-FLT](../jx-flt.md) · [JX-ENV](../jx-env.md) · [JX-CHR](../jx-chr.md) · [JX-MACRO](../jx-macro.md)

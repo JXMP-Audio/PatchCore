@@ -40,6 +40,18 @@ Saw + low square → JX-FLT (envelope × velocity) → JX-AMP → two JX-DLY sid
 - Play few notes and leave gaps for the echoes.
 - The echoes are set for **110 BPM**. For another tempo set the left JX-DLY to 45 000 / BPM and the right one to 60 000 / BPM milliseconds (right-click TIME to type it).
 
+## Macros
+
+The quickest way to change the sound: the big knobs of JX-MACRO, **M** in the picture.
+
+| Knob | What it does |
+|---|---|
+| **BRIGHT** | Opens the filter. |
+| **LENGTH** | Short tick ↔ longer pluck. |
+| **ECHO** | Loudness of both echoes. |
+| **REPEATS** | How many times they repeat. |
+| **SPACE** | Amount of reverb. |
+
 ## Controls
 
 The numbers are those in the picture at the top.
@@ -62,4 +74,4 @@ The numbers are those in the picture at the top.
 
 ## See also
 
-[JX-DLY](../jx-dly.md) · [JX-FLT](../jx-flt.md) · [JX-ENV](../jx-env.md)
+[JX-DLY](../jx-dly.md) · [JX-FLT](../jx-flt.md) · [JX-ENV](../jx-env.md) · [JX-MACRO](../jx-macro.md)

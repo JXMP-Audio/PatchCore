@@ -35,6 +35,17 @@ V/OCT, GATE and velocity go straight to JX-STR and from there to JX-REV.
 - Pick chords note by note, or roll them quickly for a strum.
 - Best between E2 and E5.
 
+## Macros
+
+The quickest way to change the sound: the big knobs of JX-MACRO, **M** in the picture.
+
+| Knob | What it does |
+|---|---|
+| **BRIGHT** | Dull ↔ fresh strings. |
+| **PICK** | Soft finger ↔ hard pick. |
+| **RING** | How long a held string rings. |
+| **SPACE** | Amount of reverb. |
+
 ## Controls
 
 The numbers are those in the picture at the top.
@@ -57,4 +68,4 @@ The numbers are those in the picture at the top.
 
 ## See also
 
-[JX-STR](../jx-str.md) · [JX-REV](../jx-rev.md)
+[JX-STR](../jx-str.md) · [JX-REV](../jx-rev.md) · [JX-MACRO](../jx-macro.md)

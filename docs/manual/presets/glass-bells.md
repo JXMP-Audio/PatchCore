@@ -39,6 +39,17 @@ JX-OSC 1 (3.5 × the note) bends JX-OSC 2 through its own envelope and velocity.
 - Play single notes or open chords above C4 and let them ring.
 - Soft keys = glass, hard keys = metal.
 
+## Macros
+
+The quickest way to change the sound: the big knobs of JX-MACRO, **M** in the picture.
+
+| Knob | What it does |
+|---|---|
+| **GLASS** | Soft glass ↔ hard metal. |
+| **RING** | How long the bells ring, held and let go. |
+| **CHORUS** | Amount of chorus. |
+| **SPACE** | Amount of reverb. |
+
 ## Controls
 
 The numbers are those in the picture at the top.
@@ -60,4 +71,4 @@ The numbers are those in the picture at the top.
 
 ## See also
 
-[JX-OSC](../jx-osc.md) · [JX-ENV](../jx-env.md) · [JX-REV](../jx-rev.md)
+[JX-OSC](../jx-osc.md) · [JX-ENV](../jx-env.md) · [JX-REV](../jx-rev.md) · [JX-MACRO](../jx-macro.md)

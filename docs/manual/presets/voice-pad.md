@@ -38,6 +38,17 @@ The wheel passes JX-SLW and moves the CUTOFF of each JX-FLT by a different amoun
 - Hold slow chords around C3 to C5.
 - Move the mod wheel during the chord: the choir opens its mouth. It follows smoothly, never in steps.
 
+## Macros
+
+The quickest way to change the sound: the big knobs of JX-MACRO, **M** in the picture.
+
+| Knob | What it does |
+|---|---|
+| **ATTACK** | How slowly the choir comes in. |
+| **CHEST** | Unfiltered warmth under the vowel. |
+| **ENSEMBLE** | One voice ↔ many. |
+| **SPACE** | Amount of reverb. |
+
 ## Controls
 
 The numbers are those in the picture at the top.
@@ -62,4 +73,4 @@ The numbers are those in the picture at the top.
 
 ## See also
 
-[JX-OSC](../jx-osc.md) · [JX-FLT](../jx-flt.md) · [JX-SLW](../jx-slw.md) · [JX-CHR](../jx-chr.md)
+[JX-OSC](../jx-osc.md) · [JX-FLT](../jx-flt.md) · [JX-SLW](../jx-slw.md) · [JX-CHR](../jx-chr.md) · [JX-MACRO](../jx-macro.md)

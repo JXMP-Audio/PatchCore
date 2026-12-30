@@ -34,6 +34,17 @@ The same module as in Guitar, only set differently: longer DAMP, POSITION near t
 - Roll chords from the bottom up and run up and down scales; the notes blend into each other.
 - No sustain pedal is needed.
 
+## Macros
+
+The quickest way to change the sound: the big knobs of JX-MACRO, **M** in the picture.
+
+| Knob | What it does |
+|---|---|
+| **BRIGHT** | Dull ↔ fresh strings. |
+| **NAIL** | Fingertip ↔ nail. |
+| **RING** | How long the strings ring after the key. |
+| **SPACE** | Amount of reverb. |
+
 ## Controls
 
 The numbers are those in the picture at the top.
@@ -56,4 +67,4 @@ The numbers are those in the picture at the top.
 
 ## See also
 
-[JX-STR](../jx-str.md) · [JX-REV](../jx-rev.md)
+[JX-STR](../jx-str.md) · [JX-REV](../jx-rev.md) · [JX-MACRO](../jx-macro.md)

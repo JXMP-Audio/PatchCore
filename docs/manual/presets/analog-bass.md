@@ -37,6 +37,17 @@ flowchart LR
 | Mod wheel | 0 … +2 octaves | Opens the filter: push it for a build-up. |
 | Velocity | soft … hard | Brightness of the bite; the loudness stays even. |
 
+## Macros
+
+The quickest way to change the sound: the big knobs of JX-MACRO, **M** in the picture.
+
+| Knob | What it does |
+|---|---|
+| **BRIGHT** | Opens the filter: darker ↔ brighter. |
+| **BITE** | How far each note opens the filter. |
+| **LENGTH** | How long that bite lasts. |
+| **RELEASE** | How long the note fades after the key. |
+
 ## Controls
 
 The numbers are those in the picture at the top.
@@ -58,4 +69,4 @@ The numbers are those in the picture at the top.
 
 ## See also
 
-[JX-OSC](../jx-osc.md) · [JX-FLT](../jx-flt.md) · [JX-ENV](../jx-env.md) · [JX-CONSOLE](../jx-console.md)
+[JX-OSC](../jx-osc.md) · [JX-FLT](../jx-flt.md) · [JX-ENV](../jx-env.md) · [JX-CONSOLE](../jx-console.md) · [JX-MACRO](../jx-macro.md)

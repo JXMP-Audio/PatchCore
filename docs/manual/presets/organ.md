@@ -41,6 +41,19 @@ The mod wheel goes through JX-SLW to RATE of JX-CHR (pitch sway) and to both JX-
 - Push the wheel up on a held chord and pull it back for the next phrase.
 - Every key is equally loud; play short and long notes for expression.
 
+## Macros
+
+The quickest way to change the sound: the big knobs of JX-MACRO, **M** in the picture.
+
+| Knob | What it does |
+|---|---|
+| **16'** | Drawbar an octave below. |
+| **8'** | Drawbar of the played note. |
+| **5 1/3'** | Drawbar a fifth above. |
+| **4'** | Drawbar an octave above. |
+| **CLICK** | The percussion at the start of a note. |
+| **SPACE** | Amount of reverb. |
+
 ## Controls
 
 The numbers are those in the picture at the top.
@@ -68,4 +81,4 @@ The numbers are those in the picture at the top.
 
 ## See also
 
-[JX-OSC](../jx-osc.md) · [JX-MIX](../jx-mix.md) · [JX-SLW](../jx-slw.md) · [JX-CHR](../jx-chr.md) · [JX-LFO](../jx-lfo.md)
+[JX-OSC](../jx-osc.md) · [JX-MIX](../jx-mix.md) · [JX-SLW](../jx-slw.md) · [JX-CHR](../jx-chr.md) · [JX-LFO](../jx-lfo.md) · [JX-MACRO](../jx-macro.md)
