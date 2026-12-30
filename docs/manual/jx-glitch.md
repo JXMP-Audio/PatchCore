@@ -23,9 +23,21 @@ flowchart LR
   B --> A
 ```
 
-- The window shows the slices of the bar: three lines = stutter, arrow to the left = backwards, wave = half speed, half a block = cut,
-  dot = untouched. The slice that plays is lit.
 - All changes are cross-faded, so nothing clicks.
+
+## The window
+
+Every box is one slice of the bar, from left to right. The bright box is the one that plays now.
+
+| Icon | Colour | Name | What happens to the slice | Knob |
+|---|---|---|---|---|
+| <img src="img/jx-glitch-pass.svg" alt="Untouched"> | green | Untouched | The slice passes as it is. | CHANCE |
+| <img src="img/jx-glitch-repeat.svg" alt="Repeat"> | yellow | Repeat | It stutters: its beginning plays two or four times. | REPEAT |
+| <img src="img/jx-glitch-reverse.svg" alt="Reverse"> | blue | Reverse | The slice before plays backwards. | REVERSE |
+| <img src="img/jx-glitch-slow.svg" alt="Slow"> | violet | Slow | It runs at half speed, an octave lower. | SLOW |
+| <img src="img/jx-glitch-cut.svg" alt="Cut"> | red | Cut | Its second half is silent. | CUT |
+
+The icons change when you turn CHANCE or one of the four knobs, or press **NEW**.
 
 ## Quick start
 
