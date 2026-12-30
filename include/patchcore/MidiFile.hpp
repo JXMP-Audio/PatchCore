@@ -363,6 +363,14 @@ inline Imported read(const std::vector<uint8_t>& data) {
 	return r;
 }
 
+/** The file an export writes: `path`, with .mid added when it has no such extension */
+inline std::string midPath(const std::string& path) {
+	std::string ext = path.size() >= 4 ? path.substr(path.size() - 4) : "";
+	for (char& c : ext)
+		c = c >= 'A' && c <= 'Z' ? (char) (c + 32) : c;
+	return ext == ".mid" ? path : path + ".mid";
+}
+
 inline bool writeFile(const std::string& path, const std::vector<uint8_t>& bytes) {
 	FILE* const f = std::fopen(path.c_str(), "wb");
 	if (!f)

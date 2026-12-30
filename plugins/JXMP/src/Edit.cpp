@@ -73,8 +73,7 @@ double Edit::playTick() const {
 
 bool Edit::exportMidiFile(std::string path, std::string* message, int onlyTrack) {
 	message->clear();
-	if (string::lowercase(system::getExtension(path)) != ".mid")
-		path += ".mid";
+	path = pcsong::midifile::midPath(path);
 	CardinalPluginContext* const c = context();
 	const double bpm = c ? (double) c->internalTransportBeatsPerMinute : 120.0;
 	const int bar = c ? (int) c->internalTransportBeatsPerBar : 4;
@@ -105,26 +104,37 @@ bool Edit::importMidiFile(const std::string& path, std::string* message) {
 	}
 	// The tracks (names, channels, notes) come from the file, mute and solo off; polyphony stays per channel
 	remember();
+	if (r.bpm > 0.0)
+		pendingBpm = tempo();
 	for (int k = 0; k < sg::kTracks; ++k)
 		song.tracks[k] = r.song.tracks[k];
 	selected = 0;
 	songReplaced = true;
 	publish();
 	commit(true);
-	CardinalPluginContext* const c = context();
-	if (c && r.bpm > 0.0)
-		c->internalTransportBeatsPerMinute = std::max(20.0, std::min(999.0, r.bpm));
+	setTempo(r.bpm);
 	if (r.dropped > 0)
 		*message = string::f("The Editor has 8 tracks: %d more part%s of the file left out.", r.dropped,
 		                     r.dropped == 1 ? " was" : "s were");
 	return true;
 }
 
+double Edit::tempo() const {
+	CardinalPluginContext* const c = context();
+	return c ? (double) c->internalTransportBeatsPerMinute : 0.0;
+}
+
+void Edit::setTempo(const double bpm) {
+	CardinalPluginContext* const c = context();
+	if (c && bpm > 0.0)
+		c->internalTransportBeatsPerMinute = std::max(sg::kMinBpm, std::min(sg::kMaxBpm, bpm));
+}
+
 void Edit::publish() {
 	CardinalPluginContext* const c = context();
 	if (!c || !active())
 		return;
-	c->editorSong.publish(new sg::Song(song), system::getTime());
+	c->editorSong.publish(new sg::Song(song.inOrder()), system::getTime());
 }
 
 void Edit::routeKeyboard(const bool editorOpen) {
@@ -149,13 +159,14 @@ int Edit::tracksOn(const int c) const {
 void Edit::remember() {
 	commit(true);
 	pending.reset(new sg::Song(song));
+	pendingBpm = 0.0;
 }
 
 void Edit::commit(const bool settle) {
 	if (!pending)
 		return;
 	if (*pending != song) {
-		undo.push_back(*pending);
+		undo.push_back(Step{*pending, pendingBpm});
 		while (undo.size() > 100)
 			undo.pop_front();
 		redo.clear();
@@ -174,9 +185,11 @@ bool Edit::undoStep() {
 	commit(true);
 	if (undo.empty())
 		return false;
-	redo.push_back(song);
-	song = undo.back();
+	const Step step = undo.back();
 	undo.pop_back();
+	redo.push_back(Step{song, step.bpm > 0.0 ? tempo() : 0.0});
+	song = step.song;
+	setTempo(step.bpm);
 	publish();
 	markUnsaved();
 	return true;
@@ -186,9 +199,11 @@ bool Edit::redoStep() {
 	commit(true);
 	if (redo.empty())
 		return false;
-	undo.push_back(song);
-	song = redo.back();
+	const Step step = redo.back();
 	redo.pop_back();
+	undo.push_back(Step{song, step.bpm > 0.0 ? tempo() : 0.0});
+	song = step.song;
+	setTempo(step.bpm);
 	publish();
 	markUnsaved();
 	return true;
@@ -206,6 +221,11 @@ void Edit::collectRecording() {
 		return;
 	const double loopEnd = c->internalTransportLoop ? c->internalTransportLoopEnd * sg::kPpq : 1e18;
 	const bool recording = c->internalTransportRecord && c->internalTransportPlaying;
+	if (holdRecording && patchcore::editorShown()) {
+		if (wasRecording && !recording && recordStop < 0.0)
+			recordStop = playTick();
+		return;
+	}
 	// One undo step per take
 	if (recording && !wasRecording)
 		remember();
@@ -215,10 +235,11 @@ void Edit::collectRecording() {
 		recorder.feed(e, song, loopEnd);
 		changed = true;
 	}
-	if (wasRecording && !recording) {
-		recorder.finish(playTick(), song);
+	if (wasRecording && (!recording || recordStop >= 0.0)) {
+		recorder.finish(recordStop >= 0.0 ? recordStop : playTick(), song);
 		changed = true;
 	}
+	recordStop = -1.0;
 	wasRecording = recording;
 	if (changed)
 		publish();
@@ -408,6 +429,7 @@ json_t* Edit::dataToJson() {
 		json_object_set_new(rootJ, "loopStart", json_real(c->internalTransportLoopStart));
 		json_object_set_new(rootJ, "loopEnd", json_real(c->internalTransportLoopEnd));
 		json_object_set_new(rootJ, "click", json_boolean(c->internalTransportMetronome));
+		json_object_set_new(rootJ, "countIn", json_boolean(c->internalTransportCountIn));
 		json_object_set_new(rootJ, "bpm", json_real(c->internalTransportBeatsPerMinute));
 	}
 	return rootJ;
@@ -482,6 +504,7 @@ void Edit::dataFromJson(json_t* const rootJ) {
 			c->internalTransportLoopEnd = std::max(c->internalTransportLoopStart + 0.25, json_number_value(j));
 		c->internalTransportLoop = json_is_true(json_object_get(rootJ, "loop"));
 		c->internalTransportMetronome = json_is_true(json_object_get(rootJ, "click"));
+		c->internalTransportCountIn = !json_is_false(json_object_get(rootJ, "countIn"));
 		json_t* const bpmJ = json_object_get(rootJ, "bpm");
 		c->internalTransportBeatsPerMinute =
 		    sg::savedTempo(json_is_number(bpmJ), json_number_value(bpmJ), c->internalTransportBeatsPerMinute);

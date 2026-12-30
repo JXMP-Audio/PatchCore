@@ -9,6 +9,7 @@
 #include "Edit.hpp"
 #include "dsp/Quant.hpp"
 #include <patchcore/Editor.hpp>
+#include <patchcore/MidiFile.hpp>
 #include <ui/MenuOverlay.hpp>
 #include <ui/TextField.hpp>
 #include <widget/ZoomWidget.hpp>
@@ -65,7 +66,7 @@ struct NameField : ui::TextField {
 			module->publish();
 			// Esc: nothing changed, so no undo step either
 			module->commit(true);
-			if (!keep && !module->undo.empty() && module->undo.back() == module->song)
+			if (!keep && !module->undo.empty() && module->undo.back().song == module->song)
 				module->undo.pop_back();
 		}
 		if (done)
@@ -214,6 +215,15 @@ struct EditPane : widget::OpaqueWidget {
 
 	enum DragType { DRAG_NONE, DRAG_MOVE, DRAG_LENGTH, DRAG_BOX, DRAG_VEL, DRAG_LOOP_START, DRAG_LOOP_END, DRAG_SEEK, DRAG_SEEK_OVER, DRAG_OVERVIEW };
 	DragType drag = DRAG_NONE;
+	/** Every change of `drag` goes through here: recorded notes stay out of the list while the mouse holds notes of it */
+	void setDrag(DragType d) {
+		drag = d;
+		holdRecording();
+	}
+	void holdRecording() {
+		if (m)
+			m->holdRecording = drag == DRAG_MOVE || drag == DRAG_LENGTH || drag == DRAG_VEL || drag == DRAG_BOX;
+	}
 	math::Vec dragFrom, dragNow;
 	struct Orig {
 		size_t index;
@@ -776,11 +786,23 @@ struct EditPane : widget::OpaqueWidget {
 				return;
 			const std::string p = path;
 			std::free(path);
+			exportTo(moduleId, onlyTrack, p);
+		});
+	}
+
+	static void exportTo(int64_t moduleId, int onlyTrack, const std::string& path) {
+		const std::string file = pcsong::midifile::midPath(path);
+		const auto write = [moduleId, onlyTrack, file]() {
 			std::string msg;
 			Edit* const mm = editById(moduleId);
-			if (mm && !mm->exportMidiFile(p, &msg, onlyTrack))
+			if (mm && !mm->exportMidiFile(file, &msg, onlyTrack))
 				async_dialog_message(msg.c_str());
-		});
+		};
+		// The dialog asked about the name as typed; with .mid added it may be another file that exists
+		if (file != path && system::exists(file))
+			async_dialog_message(string::f("%s already exists. Replace it?", system::getFilename(file).c_str()).c_str(), write);
+		else
+			write();
 	}
 
 	static void importMidi(int64_t moduleId) {
@@ -849,6 +871,8 @@ struct EditPane : widget::OpaqueWidget {
 			selTrack = -1;
 			lastPaste = -1;
 		}
+		// Again here: the Editor closed in the middle of a drag leaves it set, a new pane clears it
+		holdRecording();
 		syncSel();
 		layoutButtons();
 		// A note heard on a click stops a moment later, one being dragged when the mouse is let go
@@ -899,7 +923,7 @@ struct EditPane : widget::OpaqueWidget {
 		syncSel();
 		const math::Vec p = e.pos;
 		const bool left = e.button == GLFW_MOUSE_BUTTON_LEFT, right = e.button == GLFW_MOUSE_BUTTON_RIGHT;
-		drag = DRAG_NONE;
+		setDrag(DRAG_NONE);
 		dragFrom = dragNow = p;
 		e.consume(this);
 
@@ -949,7 +973,7 @@ struct EditPane : widget::OpaqueWidget {
 		if (p.y < overY()) {
 			if (left && p.x >= noteX0()) {
 				overLen = songTicks();
-				drag = DRAG_SEEK_OVER;
+				setDrag(DRAG_SEEK_OVER);
 				seek(snapDown(overTick(p.x)));
 			}
 			return;
@@ -963,7 +987,7 @@ struct EditPane : widget::OpaqueWidget {
 			if (left && p.x >= noteX0()) {
 				overLen = songTicks();
 				centreOn(p.x);
-				drag = DRAG_OVERVIEW;
+				setDrag(DRAG_OVERVIEW);
 			}
 			return;
 		}
@@ -980,11 +1004,11 @@ struct EditPane : widget::OpaqueWidget {
 			const bool lower = p.y >= rulerY() + kRulerH / 2;
 			const bool onA = lower && p.x >= xa - 4.f && p.x <= xa + 34.f, onB = lower && p.x >= xb - 30.f && p.x <= xb + 4.f;
 			if (onA && (!onB || std::fabs(p.x - xa) <= std::fabs(p.x - xb)))
-				drag = DRAG_LOOP_START;
+				setDrag(DRAG_LOOP_START);
 			else if (onB)
-				drag = DRAG_LOOP_END;
+				setDrag(DRAG_LOOP_END);
 			else {
-				drag = DRAG_SEEK;
+				setDrag(DRAG_SEEK);
 				seek(snapDown(tickAt(p.x)));
 			}
 			return;
@@ -999,7 +1023,7 @@ struct EditPane : widget::OpaqueWidget {
 					sel[k] = 1;
 				}
 				startOrig();
-				drag = DRAG_VEL;
+				setDrag(DRAG_VEL);
 			}
 			return;
 		}
@@ -1042,7 +1066,7 @@ struct EditPane : widget::OpaqueWidget {
 					}
 			}
 			startOrig();
-			drag = edge ? DRAG_LENGTH : DRAG_MOVE;
+			setDrag(edge ? DRAG_LENGTH : DRAG_MOVE);
 			// The next drawn note gets this one's length; it sounds
 			m->drawLength = track().notes[k].length;
 			previewBase = track().notes[k].pitch;
@@ -1050,7 +1074,7 @@ struct EditPane : widget::OpaqueWidget {
 			hear(previewBase);
 		}
 		else if (mods & (GLFW_MOD_SHIFT | RACK_MOD_CTRL)) {
-			drag = DRAG_BOX;
+			setDrag(DRAG_BOX);
 		}
 		else {
 			const int pitch = pitchAt(p.y);
@@ -1066,7 +1090,7 @@ struct EditPane : widget::OpaqueWidget {
 			sel.push_back(1);
 			sortNotes();
 			startOrig();
-			drag = DRAG_LENGTH;
+			setDrag(DRAG_LENGTH);
 			m->publish();
 		}
 	}
@@ -1081,7 +1105,7 @@ struct EditPane : widget::OpaqueWidget {
 		for (const Orig& o : orig)
 			if (o.index >= notes.size()) {
 				orig.clear();
-				drag = DRAG_NONE;
+				setDrag(DRAG_NONE);
 				return;
 			}
 		CardinalPluginContext* const c = m->context();
@@ -1176,7 +1200,7 @@ struct EditPane : widget::OpaqueWidget {
 		// The gesture is over: its undo step now (none if it changed nothing)
 		if (m)
 			m->commit(true);
-		drag = DRAG_NONE;
+		setDrag(DRAG_NONE);
 		overLen = 0;
 		orig.clear();
 	}
@@ -1793,5 +1817,6 @@ widget::Widget* createEditPane(Edit* const module) {
 // Local UI tests (src/patchcore/tests, not in git): built in only where that file exists
 #if __has_include("../../../src/patchcore/tests/edit_uitest.inc")
 #include <map>
+#include <patchcore/Mixer.hpp>
 #include "../../../src/patchcore/tests/edit_uitest.inc"
 #endif

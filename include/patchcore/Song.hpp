@@ -115,6 +115,15 @@ struct Song {
 		return !anySolo() || t.solo;
 	}
 
+	/** A copy with every track's notes sorted by start, as the player needs them (while notes are dragged, the edited
+	 * song keeps their places in the list) */
+	Song inOrder() const {
+		Song s = *this;
+		for (Track& t : s.tracks)
+			t.sort();
+		return s;
+	}
+
 	/** Where the last note ends (0 for an empty song) */
 	int64_t lastTick() const {
 		int64_t last = 0;
@@ -320,7 +329,7 @@ struct Recorder {
 		Open& o = open[e.track][e.d1];
 		if (type == 0x90 && e.d2 > 0) {
 			if (o.on)
-				close(song, e.track, e.d1, e.tick);
+				close(song, e.track, e.d1, e.tick < o.start ? loopEnd : e.tick);
 			o.on = true;
 			o.start = e.tick;
 			o.vel = e.d2;

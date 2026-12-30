@@ -32,9 +32,17 @@ struct Edit : engine::Module {
 	int selected = 0;
 	sg::Recorder recorder;
 	bool wasRecording = false;
-	std::deque<sg::Song> undo;
+	/** A state of the song to go back to; `bpm` = the tempo it had, only where the step changed it (a .mid import), else 0 */
+	struct Step {
+		sg::Song song;
+		double bpm;
+	};
+	std::deque<Step> undo;
 	/** Steps undone, for Ctrl+Shift+Z; a new change empties it */
-	std::deque<sg::Song> redo;
+	std::deque<Step> redo;
+	/** The mouse holds notes by their place in the list: recorded notes wait in the ring until it lets go */
+	bool holdRecording = false;
+	double recordStop = -1.0;  // where the recording stopped meanwhile, in ticks (-1 = it did not)
 	/** The view of the Editor, kept with the patch */
 	double zoom = 0.12;  // px per tick
 	double scroll = 0.0;  // ticks at the left edge
@@ -85,6 +93,10 @@ struct Edit : engine::Module {
 	bool exportMidiFile(std::string path, std::string* message, int onlyTrack = -1);
 	bool importMidiFile(const std::string& path, std::string* message);
 	std::unique_ptr<sg::Song> pending;
+	double pendingBpm = 0.0;  // Step::bpm of the pending step
+	/** The current tempo / set it, for a step that has one (`bpm` > 0) */
+	double tempo() const;
+	void setTempo(double bpm);
 	/** The transport position in ticks */
 	double playTick() const;
 	double sampleRate() const;
