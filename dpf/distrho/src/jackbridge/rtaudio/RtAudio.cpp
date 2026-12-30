@@ -2802,6 +2802,19 @@ static ASIODriverInfo driverInfo;
 static CallbackInfo *asioCallbackInfo;
 static bool asioXRun;
 
+// PatchCore: the driver wants to be closed and opened again (its panel changed something, or its rate changed).
+// It says so from its own thread, where that must not be done: the main thread asks with asioTakeReset().
+static volatile LONG asioResetWanted = 0;
+static volatile LONG asioNewRate = 0;  // 0: as before
+
+static bool asioTakeReset( unsigned int *rate )
+{
+  if ( InterlockedExchange( &asioResetWanted, 0 ) == 0 ) return false;
+  const LONG newRate = InterlockedExchange( &asioNewRate, 0 );
+  if ( newRate != 0 ) *rate = (unsigned int) newRate;
+  return true;
+}
+
 struct AsioHandle {
   int drainCounter;       // Tracks callback counts when draining
   bool internalDrain;     // Indicates if stop is initiated from callback or not.
@@ -2835,6 +2848,7 @@ RtApiAsio :: RtApiAsio()
 
   // See note in DirectSound implementation about GetDesktopWindow().
   driverInfo.sysRef = GetForegroundWindow();
+  if ( driverInfo.sysRef == NULL ) driverInfo.sysRef = GetDesktopWindow();  // PatchCore: at the start there may be none
 }
 
 RtApiAsio :: ~RtApiAsio()
@@ -2954,6 +2968,7 @@ bool RtApiAsio :: probeDeviceOpen( unsigned int device, StreamMode mode, unsigne
     if ( result != ASE_OK ) {
       errorStream_ << "RtApiAsio::probeDeviceOpen: error (" << getAsioErrorString( result ) << ") initializing driver (" << driverName << ").";
       errorText_ = errorStream_.str();
+      drivers.removeCurrentDriver();  // PatchCore: it may hold the sound card
       return FAILURE;
     }
   }
@@ -3612,22 +3627,18 @@ bool RtApiAsio :: callbackEvent( long bufferIndex )
 
 static void sampleRateChanged( ASIOSampleRate sRate )
 {
-  // The ASIO documentation says that this usually only happens during
-  // external sync.  Audio processing is not stopped by the driver,
-  // actual sample rate might not have even changed, maybe only the
-  // sample rate status of an AES/EBU or S/PDIF digital input at the
-  // audio device.
-
-  RtApi *object = (RtApi *) asioCallbackInfo->object;
+  // PatchCore: many drivers call this at every start, with the rate the stream already has. The stream was stopped
+  // here, from the driver's own thread, and never started again. Only a new rate matters: the stream is opened
+  // again at it, by the main thread (see asioTakeReset).
+  RtApiAsio *object = (RtApiAsio *) asioCallbackInfo->object;
   try {
-    object->stopStream();
+    if ( sRate < 8000 || sRate > 384000 || (unsigned int) sRate == object->getStreamSampleRate() ) return;
   }
-  catch ( RtAudioError &exception ) {
-    std::cerr << "\nRtApiAsio: sampleRateChanged() error (" << exception.getMessage() << ")!\n" << std::endl;
-    return;
+  catch ( RtAudioError & ) {
+    return;  // no stream is open
   }
-
-  std::cerr << "\nRtApiAsio: driver reports sample rate changed to " << sRate << " ... stream stopped!!!\n" << std::endl;
+  InterlockedExchange( &asioNewRate, (LONG) sRate );
+  InterlockedExchange( &asioResetWanted, 1 );
 }
 
 static long asioMessages( long selector, long value, void* /*message*/, double* /*opt*/ )
@@ -3654,7 +3665,7 @@ static long asioMessages( long selector, long value, void* /*message*/, double* 
     // done by completely destruct is. I.e. ASIOStop(),
     // ASIODisposeBuffers(), Destruction Afterwards you initialize the
     // driver again.
-    std::cerr << "\nRtApiAsio: driver reset requested!!!" << std::endl;
+    InterlockedExchange( &asioResetWanted, 1 );  // PatchCore
     ret = 1L;
     break;
   case kAsioResyncRequest:

@@ -2679,6 +2679,31 @@ bool isAudioRunning()
         confirmed = true;
         patchcore_audio::endStart();
     }
+   #ifdef DISTRHO_OS_WINDOWS
+    // An ASIO driver asked to be opened again: here, in the main thread. Not more than once a second, and one that
+    // asks after every opening is left alone after 5 times
+    static ULONGLONG lastReset = 0;
+    static int resets = 0;
+    static unsigned rate = 0;
+    static bool wanted = false;
+    wanted = nativeBridge->driverWantsReset(&rate) || wanted;
+    const ULONGLONG now = GetTickCount64();
+    if (wanted && now - lastReset >= 1000)
+    {
+        wanted = false;
+        resets = now - lastReset > 30000 ? 1 : resets + 1;
+        lastReset = now;
+        if (resets <= 5)
+        {
+            patchcore_audio::AudioSetup setup = nativeBridge->currentSetup();
+            setup.bufferSize = 0;  // the one that is set in the driver's panel
+            if (rate != 0)
+                setup.sampleRate = rate;
+            rate = 0;
+            requestAudioSetup(setup, nullptr);
+        }
+    }
+   #endif
     return nativeBridge->running;
 #else
     return true;

@@ -162,6 +162,9 @@ struct NativeBridge {
     virtual bool requestBufferSizeChange(uint32_t) { return false; }
     virtual bool requestMIDI() { return false; }
 
+    // PatchCore: true once when the driver asks to be opened again; `rate` changes when it has a new one
+    virtual bool driverWantsReset(unsigned*) { return false; }
+
     // PatchCore: devices of the running driver, and a live reopen with another device / rate / buffer
     virtual std::vector<patchcore_audio::DeviceInfo> listDevices() { return {}; }
     virtual patchcore_audio::AudioSetup currentSetup() const { return patchcore_audio::gPatchCoreSetup; }

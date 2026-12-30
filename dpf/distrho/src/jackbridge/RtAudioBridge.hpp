@@ -57,6 +57,10 @@ using DISTRHO_NAMESPACE::ScopedDenormalDisable;
 using DISTRHO_NAMESPACE::ScopedPointer;
 using DISTRHO_NAMESPACE::String;
 
+#ifdef __WINDOWS_ASIO__
+static bool asioTakeReset(unsigned int* rate);  // PatchCore: in rtaudio/RtAudio.cpp
+#endif
+
 struct RtAudioBridge : NativeBridge {
     // pointer to RtAudio instance
     ScopedPointer<RtAudio> handle;
@@ -103,6 +107,10 @@ struct RtAudioBridge : NativeBridge {
 
         if (_open(! setup.input.empty()))
             return true;
+
+        // Another ASIO device is another driver, which nobody chose: the caller goes on to WASAPI
+        if (setup.driver == patchcore_audio::Driver::Asio)
+            return false;
 
         // The chosen device does not open: the default output, no input
         if (! setup.output.empty() || ! setup.input.empty())
@@ -204,6 +212,8 @@ struct RtAudioBridge : NativeBridge {
                 setup = previous;
                 if (! _open(! previous.input.empty()))
                 {
+                    if (setup.driver == patchcore_audio::Driver::Asio)
+                        setup.driver = patchcore_audio::platformDrivers()[0];
                     setup.output.clear();
                     setup.input.clear();
                     _open(false);
@@ -225,6 +235,16 @@ struct RtAudioBridge : NativeBridge {
         running = true;
         activate();
         return ok;
+    }
+
+    bool driverWantsReset(unsigned* const rate) override
+    {
+       #ifdef __WINDOWS_ASIO__
+        return setup.driver == patchcore_audio::Driver::Asio && asioTakeReset(rate);
+       #else
+        (void)rate;
+        return false;
+       #endif
     }
 
     // RtAudio's error callback has no user pointer: a stream error marks the (single) bridge as stopped
@@ -495,7 +515,7 @@ struct RtAudioBridge : NativeBridge {
                                 RtAudioCallback, this, &opts, errorCallback);
         } catch (const RtAudioError& err) {
            #if DISTRHO_PLUGIN_NUM_OUTPUTS > 0
-            if (outParams.deviceId == 0 && rtAudio->getDeviceCount() > 1)
+            if (setup.driver != patchcore_audio::Driver::Asio && outParams.deviceId == 0 && rtAudio->getDeviceCount() > 1)
                 return _open(withInput, rtAudio.release());
            #endif
             d_safe_exception(err.getMessage().c_str(), __FILE__, __LINE__);
