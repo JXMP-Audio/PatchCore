@@ -216,9 +216,25 @@ static int safeGetWindowProperty(Display* const display, const Window window, co
     return XGetWindowProperty(display, window, property, offset, length, del, type,
                               actualType, actualFormat, numItems, bytesAfter, value);
 }
+// Holding a key sends pairs of release and press with the same time. Upstream looks for the press by taking the next key
+// press out of the queue, and loses it when it is another key: letters went missing when typing fast. This one takes only
+// a real repeat, which is always the very next event.
+static Bool takeKeyRepeat(Display* const display, const XEvent* const release, XEvent* const next)
+{
+    if (XEventsQueued(display, QueuedAfterReading) == 0)
+        return False;
+    XPeekEvent(display, next);
+    if (next->type != KeyPress || next->xkey.window != release->xkey.window ||
+        next->xkey.time != release->xkey.time || next->xkey.keycode != release->xkey.keycode)
+        return False;
+    XNextEvent(display, next);
+    return True;
+}
 # define XGetWindowProperty safeGetWindowProperty
+# define XCheckTypedWindowEvent(display, window, eventType, next) takeKeyRepeat(display, &xevent, next)
 # include "pugl-upstream/src/x11.c"
 # undef XGetWindowProperty
+# undef XCheckTypedWindowEvent
 # if defined(__GNUC__) && (__GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ >= 6))
 #  pragma GCC diagnostic pop
 # endif

@@ -28,6 +28,7 @@
 #include <ui/Button.hpp>
 #include <ui/MenuItem.hpp>
 #include <ui/MenuSeparator.hpp>
+#include <ui/TextField.hpp>
 #include <window/Window.hpp>
 
 #ifdef DPF_RUNTIME_TESTING
@@ -667,6 +668,8 @@ public:
         }
        #endif
 
+        updateKeyRepeat();
+
         if (windowParameters.rateLimit != 0 && ++rateLimitStep % (windowParameters.rateLimit * 2))
             return;
 
@@ -1086,6 +1089,15 @@ protected:
         const int mods = glfwMods(ev.mod);
         const ScopedContext sc(this, mods);
         return context->event->handleText(lastMousePos, ev.character);
+    }
+
+    // Held keys repeat only while a text field has the keyboard (Backspace, arrows)
+    void updateKeyRepeat()
+    {
+        const bool typing = dynamic_cast<rack::ui::TextField*>(context->event->getSelectedWidget()) != nullptr;
+        Window& window(getWindow());
+        if (window.isIgnoringKeyRepeat() == typing)
+            window.setIgnoringKeyRepeat(!typing);
     }
 
     bool onKeyboard(const KeyboardEvent& ev) override
