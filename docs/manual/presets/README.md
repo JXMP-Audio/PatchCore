@@ -13,6 +13,7 @@ changes what and how the sound is made.
 | [Acid Bass](acid-bass.md) | One saw into a squelchy filter, with accents and slides. | 1 | Opens the filter, up to 2.5 octaves | Accent: brighter and louder |
 | [Mono Lead](mono-lead.md) | Singing solo voice with glide, vibrato and echo. | 1 | Vibrato, up to about 18 cents | Loudness |
 | [E-Piano](e-piano.md) | FM electric piano, soft to barking. | 10 | Deeper chorus | Brightness and loudness |
+| [Wurli](wurli.md) | Reed electric piano of the early 1970s, with bark and tremolo. | 10 | Deeper tremolo | Bark and loudness |
 | [Organ](organ.md) | Drawbar organ with percussion and a rotating speaker. | 10 | Rotating speaker: slow → fast | Not used, as on a real organ |
 | [Glass Bells](glass-bells.md) | Clear bells with a long, pure tail. | 12 | Deeper chorus | Brightness and loudness |
 | [Guitar](guitar.md) | Plucked guitar without any oscillator. | 8 | Not used | Loudness and brightness |

@@ -158,5 +158,13 @@
   "text": "Soft, slowly breathing chords.",
   "play": "Up to 10 notes at once · Mod wheel: opens the filter, almost two octaves",
   "manual": "warm-pad.md"
+ },
+ {
+  "file": "JXMP_-_Wurli.vcv",
+  "name": "Wurli",
+  "category": "Keys",
+  "text": "Reed electric piano of the early 1970s, with bark and tremolo.",
+  "play": "Up to 10 notes at once · Mod wheel: deeper tremolo · Velocity: bark and loudness",
+  "manual": "wurli.md"
  }
 ]

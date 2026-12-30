@@ -108,6 +108,7 @@ Ready-made instruments, effects and self-playing patches built from these module
 | <img src="presets/img/acid-bass.jpg" width="180"> | [Acid Bass](presets/acid-bass.md) | One saw into a squelchy filter, with accents and slides. |
 | <img src="presets/img/mono-lead.jpg" width="180"> | [Mono Lead](presets/mono-lead.md) | Singing solo voice with glide, vibrato and echo. |
 | <img src="presets/img/e-piano.jpg" width="180"> | [E-Piano](presets/e-piano.md) | FM electric piano, soft to barking. |
+| <img src="presets/img/wurli.jpg" width="180"> | [Wurli](presets/wurli.md) | Reed electric piano of the early 1970s, with bark and tremolo. |
 | <img src="presets/img/organ.jpg" width="180"> | [Organ](presets/organ.md) | Drawbar organ with percussion and a rotating speaker. |
 | <img src="presets/img/glass-bells.jpg" width="180"> | [Glass Bells](presets/glass-bells.md) | Clear bells with a long, pure tail. |
 | <img src="presets/img/guitar.jpg" width="180"> | [Guitar](presets/guitar.md) | Plucked guitar without any oscillator. |
