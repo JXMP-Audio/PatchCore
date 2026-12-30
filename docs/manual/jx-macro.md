@@ -23,6 +23,7 @@ flowchart LR
 
 - A macro writes to its knobs only when it moves. In between you can turn them by hand.
 - Opening a patch changes no knob.
+- A knob that a macro moves wears a thin ring in the macro's colour: faint over its range, bright up to where it stands.
 
 ## Quick start
 

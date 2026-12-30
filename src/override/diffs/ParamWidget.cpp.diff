@@ -1,0 +1,130 @@
+--- ../Rack/src/app/ParamWidget.cpp	2026-10-28 23:11:03.964573611 +0100
++++ ParamWidget.cpp	2026-12-30 21:13:51.837476929 +0100
+@@ -1,3 +1,18 @@
++/*
++ * DISTRHO Cardinal Plugin
++ * SPDX-License-Identifier: GPL-3.0-or-later
++ */
++
++/**
++ * This file is an edited version of VCVRack's app/ParamWidget.cpp
++ * Copyright (C) 2016-2023 VCV.
++ *
++ * This program is free software: you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 3 of
++ * the License, or (at your option) any later version.
++ */
++
+ #include <app/ParamWidget.hpp>
+ #include <ui/MenuOverlay.hpp>
+ #include <ui/MenuSeparator.hpp>
+@@ -9,12 +24,67 @@
+ #include <settings.hpp>
+ #include <history.hpp>
+ #include <helpers.hpp>
++#include <app/Knob.hpp>
++#include <app/SliderKnob.hpp>
++#include <patchcore/MapRange.hpp>
++
++#include <atomic>
++#include <map>
++#include <mutex>
+ 
+ 
+ namespace rack {
+ namespace app {
+ 
+ 
++/** The ranges of the handles that have one. Several plugin instances may share it, each with its own UI thread. */
++static std::mutex mapRangesMutex;
++static std::map<const engine::ParamHandle*, patchcore::MapRange> mapRanges;
++
++/** PatchCore: a knob moved by another module wears a thin ring in that module's colour: faint over the range it is
++moved in, bright up to where it stands. A button or a switch wears a thin frame. */
++static void drawMapped(NVGcontext* vg, ParamWidget* w, engine::ParamHandle* handle) {
++	const NVGcolor color = handle->color;
++	Knob* const knob = dynamic_cast<Knob*>(w);
++	engine::ParamQuantity* const pq = w->getParamQuantity();
++	nvgSave(vg);
++	nvgLineCap(vg, NVG_ROUND);
++	nvgStrokeWidth(vg, 1.6f);
++	if (!knob || dynamic_cast<SliderKnob*>(w) || !pq || !pq->isBounded()) {
++		nvgBeginPath(vg);
++		nvgRoundedRect(vg, -2.f, -2.f, w->box.size.x + 4.f, w->box.size.y + 4.f, std::min(w->box.size.x, w->box.size.y) / 2.f + 2.f);
++		nvgStrokeColor(vg, color::alpha(color, 0.8f));
++		nvgStroke(vg);
++		nvgRestore(vg);
++		return;
++	}
++	float from = 0.f, to = 1.f;
++	{
++		std::lock_guard<std::mutex> lock(mapRangesMutex);
++		const auto it = mapRanges.find(handle);
++		if (it != mapRanges.end()) {
++			from = *it->second.from;
++			to = *it->second.to;
++		}
++	}
++	const math::Vec c = w->box.size.div(2);
++	const float r = std::min(c.x, c.y) + 1.6f;
++	const auto arc = [&](float a, float b, float alpha) {
++		if (std::fabs(b - a) < 0.005f)
++			return;
++		const float a0 = math::rescale(std::min(a, b), 0.f, 1.f, knob->minAngle, knob->maxAngle) - float(M_PI) / 2;
++		const float a1 = math::rescale(std::max(a, b), 0.f, 1.f, knob->minAngle, knob->maxAngle) - float(M_PI) / 2;
++		nvgBeginPath(vg);
++		nvgArc(vg, c.x, c.y, r, a0, a1, NVG_CW);
++		nvgStrokeColor(vg, color::alpha(color, alpha));
++		nvgStroke(vg);
++	};
++	arc(from, to, 0.3f);
++	arc(from, math::clamp(pq->getScaledValue(), std::min(from, to), std::max(from, to)), 1.f);
++	nvgRestore(vg);
++}
++
++
+ struct ParamField : ui::TextField {
+ 	ParamWidget* paramWidget;
+ 
+@@ -190,18 +260,8 @@
+ 
+ 	// Param map indicator
+ 	engine::ParamHandle* paramHandle = module ? APP->engine->getParamHandle(module->id, paramId) : NULL;
+-	if (paramHandle) {
+-		NVGcolor color = paramHandle->color;
+-		nvgBeginPath(args.vg);
+-		const float radius = 6;
+-		// nvgCircle(args.vg, box.size.x / 2, box.size.y / 2, radius);
+-		nvgRect(args.vg, box.size.x - radius, box.size.y - radius, radius, radius);
+-		nvgFillColor(args.vg, color);
+-		nvgFill(args.vg);
+-		nvgStrokeColor(args.vg, color::mult(color, 0.5));
+-		nvgStrokeWidth(args.vg, 1.0);
+-		nvgStroke(args.vg);
+-	}
++	if (paramHandle)
++		drawMapped(args.vg, this, paramHandle);
+ }
+ 
+ 
+@@ -318,4 +378,19 @@
+ 
+ 
+ } // namespace app
++
++
++namespace patchcore {
++
++void setMapRange(const engine::ParamHandle* handle, MapRange range) {
++	std::lock_guard<std::mutex> lock(app::mapRangesMutex);
++	app::mapRanges[handle] = range;
++}
++
++void clearMapRange(const engine::ParamHandle* handle) {
++	std::lock_guard<std::mutex> lock(app::mapRangesMutex);
++	app::mapRanges.erase(handle);
++}
++
++} // namespace patchcore
+ } // namespace rack

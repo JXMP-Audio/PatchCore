@@ -7,6 +7,7 @@
  * MIDI map: one knob can have one hand on it.
  */
 
+#include <patchcore/MapRange.hpp>
 #include "JXMPWidget.hpp"
 #include "dsp/Macro.hpp"
 
@@ -44,6 +45,7 @@ struct Macro : engine::Module {
 			for (Map& k : maps[m]) {
 				k.handle.color = kCream;
 				APP->engine->addParamHandle(&k.handle);
+				rack::patchcore::setMapRange(&k.handle, {&k.lo, &k.hi});
 			}
 		}
 		divider.setDivision(16);
@@ -51,8 +53,10 @@ struct Macro : engine::Module {
 
 	~Macro() {
 		for (auto& row : maps)
-			for (Map& k : row)
+			for (Map& k : row) {
+				rack::patchcore::clearMapRange(&k.handle);
 				APP->engine->removeParamHandle(&k.handle);
+			}
 	}
 
 	void process(const ProcessArgs&) override {
