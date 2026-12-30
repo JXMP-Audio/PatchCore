@@ -50,12 +50,11 @@ struct DelayCore {
 	float read(float delaySamples) const {
 		const float maxDelay = (float) buf.size() - 2.f;
 		const float d = std::min(std::max(delaySamples, 1.f), maxDelay);
-		float pos = (float) w - d;
-		while (pos < 0.f)
-			pos += (float) buf.size();
-		const size_t i0 = (size_t) pos;
-		const size_t i1 = (i0 + 1) % buf.size();
-		const float frac = pos - (float) i0;
+		// Whole samples and the fraction apart: a position near the end of a 10 s buffer has no room for a fraction in a float
+		const size_t whole = (size_t) d;
+		const float frac = d - (float) whole;
+		const size_t i0 = (w + buf.size() - whole) % buf.size();
+		const size_t i1 = (i0 + buf.size() - 1) % buf.size();
 		return buf[i0] + (buf[i1] - buf[i0]) * frac;
 	}
 
