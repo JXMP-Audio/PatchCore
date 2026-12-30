@@ -93,6 +93,11 @@ std::string envDecode(const char* value) {
 	return out;
 }
 
+void leaveHovered() {
+	if (APP != nullptr && APP->event != nullptr)
+		APP->event->setHoveredWidget(nullptr);
+}
+
 void forgetTouchedParam(widget::Widget* tree) {
 	if (tree == nullptr || APP == nullptr || APP->scene == nullptr || APP->scene->rack == nullptr)
 		return;

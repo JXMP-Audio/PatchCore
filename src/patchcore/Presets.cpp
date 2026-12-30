@@ -9,6 +9,7 @@
 
 #include "PatchCore.hpp"
 #include "PresetLogic.hpp"
+#include "SearchInput.hpp"
 
 #include <algorithm>
 #include <map>
@@ -229,7 +230,7 @@ struct RackPicture : widget::FramebufferWidget {
 
 struct PresetBrowser;
 
-struct SearchField : ui::TextField {
+struct SearchField : SearchInput {
 	PresetBrowser* browser = nullptr;
 	void onSelectKey(const SelectKeyEvent& e) override;
 	void onChange(const ChangeEvent& e) override;
@@ -529,6 +530,7 @@ struct PresetBrowser : widget::OpaqueWidget {
 
 	void onShow(const ShowEvent& e) override {
 		OpaqueWidget::onShow(e);
+		leaveHovered();
 		collect();
 		// The user's own may have been saved over since: their pictures are made again
 		for (const logic::Preset& p : presets)

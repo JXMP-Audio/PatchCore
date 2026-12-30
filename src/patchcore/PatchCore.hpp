@@ -78,6 +78,9 @@ extern ViewSide viewSide;
 void loadSettings();
 void saveSettings();
 
+/** Before a window opens over the rack from the keyboard: the mouse did not move, so what is under it would keep its
+ * tooltip on top of the window. */
+void leaveHovered();
 /** True when the PatchCore look is active (always, except in the Mini variant). */
 bool enabled();
 /** Before a widget tree outside the rack is deleted (the Mixer or Editor view): the rack's last touched knob must not

@@ -133,7 +133,10 @@ void showEditor(bool show) {
 	EditorView* const v = currentView();
 	if (!v)
 		return;
+	const bool wasOpen = v->open;
 	v->open = show && enabled() && findEditor() != nullptr;
+	if (v->open && !wasOpen)
+		leaveHovered();
 	if (v->open)
 		showMixer(false);
 }

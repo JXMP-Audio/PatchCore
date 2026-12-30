@@ -10,6 +10,7 @@
 
 #include "PatchCore.hpp"
 #include "QuickSearchLogic.hpp"
+#include "SearchInput.hpp"
 #include <patchcore/Mixer.hpp>
 
 #include <algorithm>
@@ -161,7 +162,7 @@ struct QsPictures : widget::Widget {
 
 struct QuickSearch;
 
-struct QsField : ui::TextField {
+struct QsField : SearchInput {
 	QuickSearch* qs = nullptr;
 	void onSelectKey(const SelectKeyEvent& e) override;
 	void onChange(const ChangeEvent& e) override;
@@ -370,6 +371,7 @@ struct QuickSearch : widget::OpaqueWidget {
 
 	void onShow(const ShowEvent& e) override {
 		OpaqueWidget::onShow(e);
+		leaveHovered();
 		box.size = parent ? parent->box.size : box.size;
 		rackPos = APP->scene->rack->getMousePos();
 		const math::Vec mouse = APP->scene->getMousePos();

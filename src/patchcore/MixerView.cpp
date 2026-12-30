@@ -158,7 +158,10 @@ void showMixer(bool show) {
 	MixerView* const v = currentView();
 	if (!v)
 		return;
+	const bool wasOpen = v->open;
 	v->open = show && enabled() && findConsole() != nullptr;
+	if (v->open && !wasOpen)
+		leaveHovered();
 	if (v->open)
 		showEditor(false);
 }
