@@ -873,6 +873,11 @@ struct Strip : widget::Widget {
 			}
 			ui::TextField::onSelectKey(e);
 		}
+		/** A click elsewhere keeps the name too (Esc closes the menu without it) */
+		void onDeselect(const DeselectEvent& e) override {
+			ui::TextField::onDeselect(e);
+			apply();
+		}
 	};
 
 	void channelMenu() {
@@ -881,7 +886,7 @@ struct Strip : widget::Widget {
 		Console* const m = module;
 		const int c = channel;
 		ui::Menu* const menu = createMenu();
-		menu->addChild(createMenuLabel(string::f("Channel %d: name (Enter)", c + 1)));
+		menu->addChild(createMenuLabel(string::f("Channel %d: name", c + 1)));
 		NameEntry* const field = new NameEntry;
 		field->module = m;
 		field->channel = c;
