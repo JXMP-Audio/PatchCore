@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #ifdef _WIN32
@@ -225,6 +226,42 @@ inline bool saveSetup(const AudioSetup& s) {
 		return false;
 	f << serialize(s);
 	return (bool) f;
+}
+
+/** A native driver runs inside the app: a broken one can end or hang it before the window shows, at every start again.
+So a file stands next to the settings from before the driver is opened until it has played for a while. */
+inline std::string startMarkerPath() {
+	return configPath() + ".starting";
+}
+
+inline void beginStart(const AudioSetup& s) {
+	if (s.driver == defaultSetup().driver)
+		return;  // nothing else to go back to
+	ensureParentDir(configPath());
+	std::ofstream f(startMarkerPath().c_str(), std::ios::trunc);
+	f << serialize(s);
+}
+
+inline void endStart() {
+	std::remove(startMarkerPath().c_str());
+}
+
+/** True when the last start did not get past its driver: `s` is then the default setup, saved, `notice` says why. */
+inline bool recoverStart(AudioSetup* s, std::string* notice) {
+	std::stringstream text;
+	{
+		std::ifstream f(startMarkerPath().c_str());
+		if (!f)
+			return false;
+		text << f.rdbuf();
+	}
+	endStart();
+	const AudioSetup failed = parse(text.str());
+	*s = defaultSetup();
+	saveSetup(*s);
+	*notice = std::string(driverName(failed.driver)) + (failed.output.empty() ? "" : " (" + failed.output + ")")
+	        + " did not let PatchCore start, using " + driverName(s->driver);
+	return true;
 }
 
 inline double latencyMs(const AudioSetup& s) {

@@ -966,6 +966,7 @@ jack_client_t* jackbridge_client_open(const char* client_name, uint32_t options,
         _putenv_s("PATCHCORE_RESTART_WAIT_PID", "");
     }
    #endif
+    patchcore_audio::recoverStart(&patchcore_audio::gPatchCoreSetup, &patchcore_audio::gPatchCoreNotice);
    #ifndef __WINDOWS_ASIO__
     // ASIO is listed on Windows, but this build has no ASIO SDK: run WASAPI and say so
     if (patchcore_audio::gPatchCoreSetup.driver == patchcore_audio::Driver::Asio)
@@ -1013,6 +1014,8 @@ jack_client_t* jackbridge_client_open(const char* client_name, uint32_t options,
    #endif
 
    #if defined(HAVE_RTAUDIO) && defined(RTAUDIO_API_TYPE)
+    // The marker goes away once the driver has played for a while (isAudioRunning) or the app closes
+    patchcore_audio::beginStart(patchcore_audio::gPatchCoreSetup);
     nativeBridge = new RtAudioBridge;
     if (nativeBridge->open(client_name))
     {
@@ -1020,6 +1023,7 @@ jack_client_t* jackbridge_client_open(const char* client_name, uint32_t options,
         return kValidClient;
     }
     delete nativeBridge;
+    patchcore_audio::endStart();
 
     // PatchCore: the saved native driver does not open at all: try the other driver of the platform, so a bad
     // setup never keeps the app from starting
@@ -1098,6 +1102,7 @@ bool jackbridge_client_close(jack_client_t* client)
         if (nativeBridge != nullptr)
         {
             nativeBridge->close();
+            patchcore_audio::endStart();
             delete nativeBridge;
             nativeBridge = nullptr;
         }
@@ -2584,6 +2589,16 @@ std::vector<patchcore_audio::DeviceInfo> getAudioDevices(const patchcore_audio::
 #if !(defined(JACKBRIDGE_DUMMY) || defined(JACKBRIDGE_DIRECT))
     if (usingNativeBridge && nativeBridge != nullptr && driver == nativeBridge->currentSetup().driver)
         return nativeBridge->listDevices();
+   #ifdef __WINDOWS_ASIO__
+    // Not running yet: the names of the installed ASIO drivers (none of them is loaded)
+    if (driver == patchcore_audio::Driver::Asio)
+    {
+        try {
+            RtAudio names(RtAudio::WINDOWS_ASIO);
+            return RtAudioBridge::devicesOf(names);
+        } DISTRHO_SAFE_EXCEPTION("PatchCore: listing the ASIO drivers");
+    }
+   #endif
 #endif
     (void)driver;
     return {};
@@ -2655,7 +2670,16 @@ bool requestAudioSetup(const patchcore_audio::AudioSetup& setup, std::string* co
 bool isAudioRunning()
 {
 #if !(defined(JACKBRIDGE_DUMMY) || defined(JACKBRIDGE_DIRECT))
-    return ! usingNativeBridge || nativeBridge == nullptr || nativeBridge->running;
+    if (! usingNativeBridge || nativeBridge == nullptr)
+        return true;
+    // Called with every frame of the window: the window is up and the driver has played for 3 s, so the start went well
+    static bool confirmed = false;
+    if (! confirmed && nativeBridge->framesPlayed >= 3 * nativeBridge->sampleRate)
+    {
+        confirmed = true;
+        patchcore_audio::endStart();
+    }
+    return nativeBridge->running;
 #else
     return true;
 #endif

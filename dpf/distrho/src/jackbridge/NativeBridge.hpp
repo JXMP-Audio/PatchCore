@@ -64,6 +64,8 @@ struct NativeBridge {
     JackSampleRateCallback sampleRateCallback = nullptr;
     void* jackSampleRateArg = nullptr;
     volatile bool running = true;
+    // Frames played since the start (stops counting at 3 s): the driver works
+    volatile uint32_t framesPlayed = 0;
 
     // Runtime buffers
     enum PortMask {

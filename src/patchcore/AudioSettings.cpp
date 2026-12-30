@@ -195,7 +195,7 @@ struct AudioSettingsDialog : widget::OpaqueWidget {
 	/** The device rows list nothing for PipeWire/JACK (the server routes) and for a driver that is not running yet */
 	bool rowEnabled(int row) const {
 		if (row == ROW_OUTPUT || row == ROW_INPUT)
-			return edit.driver != pa::Driver::Jack && edit.driver == runningDriver;
+			return edit.driver != pa::Driver::Jack && (edit.driver == runningDriver || (row == ROW_OUTPUT && !devices.empty()));
 		// PipeWire/JACK: the server sets the rate
 		if (row == ROW_RATE)
 			return edit.driver != pa::Driver::Jack;
@@ -209,15 +209,24 @@ struct AudioSettingsDialog : widget::OpaqueWidget {
 				for (const pa::Driver d : DISTRHO_NAMESPACE::getAvailableAudioDrivers()) {
 					menu->addChild(createCheckMenuItem(pa::driverName(d), "", [=]() { return edit.driver == d; }, [=]() {
 						edit.driver = d;
-						if (d != runningDriver) {
-							edit.output.clear();
-							edit.input.clear();
+						const pa::AudioSetup running = DISTRHO_NAMESPACE::getAudioSetup();
+						edit.output = d == runningDriver ? running.output : "";
+						edit.input = d == runningDriver ? running.input : "";
+						error.clear();
+						// ASIO: its driver is chosen before the restart, so a broken one is never loaded by itself
+						devices = DISTRHO_NAMESPACE::getAudioDevices(d);
+						if (d == pa::Driver::Asio && d != runningDriver) {
+							if (devices.empty())
+								error = "No ASIO driver is installed (your sound card's maker has one).";
+							else
+								edit.output = devices[0].name;
 						}
 					}));
 				}
 				break;
 			case ROW_OUTPUT:
-				menu->addChild(createCheckMenuItem("System default", "", [=]() { return edit.output.empty(); }, [=]() { edit.output.clear(); }));
+				if (edit.driver != pa::Driver::Asio)
+					menu->addChild(createCheckMenuItem("System default", "", [=]() { return edit.output.empty(); }, [=]() { edit.output.clear(); }));
 				for (const pa::DeviceInfo& dev : devices) {
 					if (dev.outputs == 0)
 						continue;
@@ -253,6 +262,8 @@ struct AudioSettingsDialog : widget::OpaqueWidget {
 
 	void apply() {
 		std::string err;
+		if (edit.driver == pa::Driver::Asio && devices.empty())
+			return;  // the dialog says that there is no driver
 		if (DISTRHO_NAMESPACE::requestAudioSetup(edit, &err)) {
 			error.clear();
 			// A new audio setup starts the song again from 1.1.1 (00:00); the frame count kept across a rate change
@@ -357,6 +368,8 @@ struct AudioSettingsDialog : widget::OpaqueWidget {
 			hint = error;
 			hintColor = t.rec;
 		}
+		else if (edit.driver != runningDriver && edit.driver == pa::Driver::Asio)
+			hint = "Output: choose the ASIO driver of your sound card. Apply restarts PatchCore.";
 		else if (edit.driver != runningDriver)
 			hint = std::string("Apply restarts PatchCore with ") + pa::driverName(edit.driver) + "; choose its devices then.";
 		else if (edit.driver == pa::Driver::Jack)

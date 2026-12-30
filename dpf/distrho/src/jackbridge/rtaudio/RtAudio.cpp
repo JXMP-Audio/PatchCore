@@ -2888,82 +2888,13 @@ RtAudio::DeviceInfo RtApiAsio :: getDeviceInfo( unsigned int device )
 
   info.name = driverName;
 
-  if ( !drivers.loadDriver( driverName ) ) {
-    errorStream_ << "RtApiAsio::getDeviceInfo: unable to load driver (" << driverName << ").";
-    errorText_ = errorStream_.str();
-    error( RtAudioError::WARNING );
-    return info;
-  }
-
-  result = ASIOInit( &driverInfo );
-  if ( result != ASE_OK ) {
-    errorStream_ << "RtApiAsio::getDeviceInfo: error (" << getAsioErrorString( result ) << ") initializing driver (" << driverName << ").";
-    errorText_ = errorStream_.str();
-    error( RtAudioError::WARNING );
-    return info;
-  }
-
-  // Determine the device channel information.
-  long inputChannels, outputChannels;
-  result = ASIOGetChannels( &inputChannels, &outputChannels );
-  if ( result != ASE_OK ) {
-    drivers.removeCurrentDriver();
-    errorStream_ << "RtApiAsio::getDeviceInfo: error (" << getAsioErrorString( result ) << ") getting channel count (" << driverName << ").";
-    errorText_ = errorStream_.str();
-    error( RtAudioError::WARNING );
-    return info;
-  }
-
-  info.outputChannels = outputChannels;
-  info.inputChannels = inputChannels;
-  if ( info.outputChannels > 0 && info.inputChannels > 0 )
-    info.duplexChannels = (info.outputChannels > info.inputChannels) ? info.inputChannels : info.outputChannels;
-
-  // Determine the supported sample rates.
-  info.sampleRates.clear();
-  for ( unsigned int i=0; i<MAX_SAMPLE_RATES; i++ ) {
-    result = ASIOCanSampleRate( (ASIOSampleRate) SAMPLE_RATES[i] );
-    if ( result == ASE_OK ) {
-      info.sampleRates.push_back( SAMPLE_RATES[i] );
-
-      if ( !info.preferredSampleRate || ( SAMPLE_RATES[i] <= 48000 && SAMPLE_RATES[i] > info.preferredSampleRate ) )
-        info.preferredSampleRate = SAMPLE_RATES[i];
-    }
-  }
-
-  // Determine supported data types ... just check first channel and assume rest are the same.
-  ASIOChannelInfo channelInfo;
-  channelInfo.channel = 0;
-  channelInfo.isInput = true;
-  if ( info.inputChannels <= 0 ) channelInfo.isInput = false;
-  result = ASIOGetChannelInfo( &channelInfo );
-  if ( result != ASE_OK ) {
-    drivers.removeCurrentDriver();
-    errorStream_ << "RtApiAsio::getDeviceInfo: error (" << getAsioErrorString( result ) << ") getting driver channel info (" << driverName << ").";
-    errorText_ = errorStream_.str();
-    error( RtAudioError::WARNING );
-    return info;
-  }
-
-  info.nativeFormats = 0;
-  if ( channelInfo.type == ASIOSTInt16MSB || channelInfo.type == ASIOSTInt16LSB )
-    info.nativeFormats |= RTAUDIO_SINT16;
-  else if ( channelInfo.type == ASIOSTInt32MSB || channelInfo.type == ASIOSTInt32LSB )
-    info.nativeFormats |= RTAUDIO_SINT32;
-  else if ( channelInfo.type == ASIOSTFloat32MSB || channelInfo.type == ASIOSTFloat32LSB )
-    info.nativeFormats |= RTAUDIO_FLOAT32;
-  else if ( channelInfo.type == ASIOSTFloat64MSB || channelInfo.type == ASIOSTFloat64LSB )
-    info.nativeFormats |= RTAUDIO_FLOAT64;
-  else if ( channelInfo.type == ASIOSTInt24MSB || channelInfo.type == ASIOSTInt24LSB )
-    info.nativeFormats |= RTAUDIO_SINT24;
-
-  if ( info.outputChannels > 0 )
-    if ( getDefaultOutputDevice() == device ) info.isDefaultOutput = true;
-  if ( info.inputChannels > 0 )
-    if ( getDefaultInputDevice() == device ) info.isDefaultInput = true;
-
+  // PatchCore: the driver is NOT loaded to ask it. Loading runs its code, and one broken driver among those installed
+  // ended (or hung) the program at every start, also when another one was chosen. Two channels are assumed;
+  // probeDeviceOpen() finds out the real ones of the driver it opens.
+  info.outputChannels = info.inputChannels = info.duplexChannels = 2;
+  info.nativeFormats = RTAUDIO_SINT32;
+  info.isDefaultOutput = info.isDefaultInput = device == 0;
   info.probed = true;
-  drivers.removeCurrentDriver();
   return info;
 }
 
@@ -3042,6 +2973,17 @@ bool RtApiAsio :: probeDeviceOpen( unsigned int device, StreamMode mode, unsigne
     goto error;
   }
 
+  // PatchCore: what this driver can really do, for the list of devices
+  if ( device < devices_.size() ) {
+    RtAudio::DeviceInfo& info = devices_[device];
+    info.outputChannels = outputChannels;
+    info.inputChannels = inputChannels;
+    info.sampleRates.clear();
+    for ( unsigned int k=0; k<MAX_SAMPLE_RATES; k++ )
+      if ( ASIOCanSampleRate( (ASIOSampleRate) SAMPLE_RATES[k] ) == ASE_OK )
+        info.sampleRates.push_back( SAMPLE_RATES[k] );
+  }
+
   if ( ( mode == OUTPUT && (channels+firstChannel) > (unsigned int) outputChannels) ||
        ( mode == INPUT && (channels+firstChannel) > (unsigned int) inputChannels) ) {
     errorStream_ << "RtApiAsio::probeDeviceOpen: driver (" << driverName << ") does not support requested channel count (" << channels << ") + offset (" << firstChannel << ").";
@@ -3051,6 +2993,13 @@ bool RtApiAsio :: probeDeviceOpen( unsigned int device, StreamMode mode, unsigne
   stream_.nDeviceChannels[mode] = channels;
   stream_.nUserChannels[mode] = channels;
   stream_.channelOffset[mode] = firstChannel;
+
+  // PatchCore: a rate the driver does not have: the one it runs at
+  if ( ASIOCanSampleRate( (ASIOSampleRate) sampleRate ) != ASE_OK ) {
+    ASIOSampleRate own = 0;
+    if ( ASIOGetSampleRate( &own ) == ASE_OK && own >= 8000 && own <= 384000 )
+      sampleRate = (unsigned int) own;
+  }
 
   // Verify the sample rate is supported.
   result = ASIOCanSampleRate( (ASIOSampleRate) sampleRate );
@@ -3457,7 +3406,8 @@ void RtApiAsio :: stopStream()
   if ( stream_.mode == OUTPUT || stream_.mode == DUPLEX ) {
     if ( handle->drainCounter == 0 ) {
       handle->drainCounter = 2;
-      WaitForSingleObject( handle->condition, INFINITE );  // block until signaled
+      // PatchCore: not for ever, a driver that stopped calling back never signals (the app could not be closed)
+      WaitForSingleObject( handle->condition, 1000 );
     }
   }
 
@@ -4641,10 +4591,11 @@ void RtApiWasapi::stopStream( void )
   // inform stream thread by setting stream state to STREAM_STOPPING
   stream_.state = STREAM_STOPPING;
 
-  // wait until stream thread is stopped
-  for (int i=0; i < 2 && stream_.state != STREAM_STOPPED; ++i ) {
-    Sleep( 1000 * stream_.bufferSize / stream_.sampleRate );
-  }
+  // PatchCore: wait for the thread itself. It wakes up with the device's period (10 ms), later than two small buffers
+  // take, and must be gone before the caller frees what it plays from.
+  if ( stream_.callbackInfo.thread )
+    WaitForSingleObject( ( void* ) stream_.callbackInfo.thread, 3000 );
+  stream_.state = STREAM_STOPPED;
 
   // close thread handle
   if ( stream_.callbackInfo.thread && !CloseHandle( ( void* ) stream_.callbackInfo.thread ) ) {
@@ -4671,10 +4622,11 @@ void RtApiWasapi::abortStream( void )
   // inform stream thread by setting stream state to STREAM_STOPPING
   stream_.state = STREAM_STOPPING;
 
-  // wait until stream thread is stopped
-  while ( stream_.state != STREAM_STOPPED ) {
-    Sleep( 1 );
-  }
+  // PatchCore: wait for the thread itself. It wakes up with the device's period (10 ms), later than two small buffers
+  // take, and must be gone before the caller frees what it plays from.
+  if ( stream_.callbackInfo.thread )
+    WaitForSingleObject( ( void* ) stream_.callbackInfo.thread, 3000 );
+  stream_.state = STREAM_STOPPED;
 
   // close thread handle
   if ( stream_.callbackInfo.thread && !CloseHandle( ( void* ) stream_.callbackInfo.thread ) ) {
@@ -5366,7 +5318,7 @@ void RtApiWasapi::wasapiThread()
     if ( captureAudioClient ) {
       // if the callback input buffer was not pulled from captureBuffer, wait for next capture event
       if ( !callbackPulled ) {
-        WaitForSingleObject( loopbackEnabled ? renderEvent : captureEvent, INFINITE );
+        WaitForSingleObject( loopbackEnabled ? renderEvent : captureEvent, 200 );  // PatchCore: a lost device never signals
       }
 
       // Get capture buffer from stream
@@ -5422,7 +5374,7 @@ void RtApiWasapi::wasapiThread()
     if ( renderAudioClient ) {
       // if the callback output buffer was not pushed to renderBuffer, wait for next render event
       if ( callbackPulled && !callbackPushed ) {
-        WaitForSingleObject( renderEvent, INFINITE );
+        WaitForSingleObject( renderEvent, 200 );  // PatchCore: a lost device never signals
       }
 
       // Get render buffer from stream

@@ -525,6 +525,8 @@ struct RtAudioBridge : NativeBridge {
                                void* const userData)
     {
         RtAudioBridge* const self = static_cast<RtAudioBridge*>(userData);
+        if (self->framesPlayed < 3 * self->sampleRate)
+            self->framesPlayed = self->framesPlayed + numFrames;
 
         if (self->jackProcessCallback == nullptr)
         {
