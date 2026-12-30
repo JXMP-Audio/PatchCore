@@ -100,22 +100,36 @@ struct PhaseWindow : JXMPWindow {
 		const float x0 = mm2px(2.2f), x1 = box.size.x - x0, h = box.size.y;
 		for (int c = 1; c >= 0; --c) {
 			const float place = module ? module->phaser.place[c] : (c ? 1500.f : 700.f);
-			nvgBeginPath(vg);
-			for (int i = 0; i <= 150; ++i) {
-				const float hz = 50.f * std::pow(320.f, i / 150.f), db = 20.f * std::log10(std::max(gain(set, place, hz), 1e-3f));
-				const float x = x0 + (x1 - x0) * i / 150.f, y = math::clamp(h * 0.36f - db * h * 0.024f, h * 0.08f, h * 0.94f);
-				i ? nvgLineTo(vg, x, y) : nvgMoveTo(vg, x, y);
+			// The notches of the flanger get closer than the window can show: every point is the mean over its place,
+			// so they fade into a line there
+			const int points = 300, mean = set.mode == ph::FLANGER ? 8 : 1;
+			float x[points + 1], y[points + 1];
+			for (int i = 0; i <= points; ++i) {
+				float sum = 0.f;
+				for (int k = 0; k < mean; ++k) {
+					const float at = i + (mean > 1 ? 4.f * ((k + 0.5f) / mean - 0.5f) : 0.f);
+					sum += 20.f * std::log10(std::max(gain(set, place, 50.f * std::pow(320.f, at / points)), 1e-3f));
+				}
+				x[i] = x0 + (x1 - x0) * i / points;
+				y[i] = math::clamp(h * 0.36f - sum / mean * h * 0.024f, h * 0.08f, h * 0.94f);
 			}
-			nvgLineJoin(vg, NVG_ROUND);
-			nvgStrokeWidth(vg, c ? 1.f : 1.6f);
-			nvgStrokeColor(vg, color::alpha(on, c ? 0.4f : 1.f));
-			nvgStroke(vg);
-			if (!c) {
-				nvgLineTo(vg, x1, h);
-				nvgLineTo(vg, x0, h);
-				nvgClosePath(vg);
-				nvgFillColor(vg, color::alpha(on, 0.12f));
-				nvgFill(vg);
+			// Two paths: NanoVG keeps the shape it stroked, points added after that are not in the fill
+			for (int fill = c ? 0 : 1; fill >= 0; --fill) {
+				nvgBeginPath(vg);
+				for (int i = 0; i <= points; ++i)
+					i ? nvgLineTo(vg, x[i], y[i]) : nvgMoveTo(vg, x[i], y[i]);
+				if (fill) {
+					nvgLineTo(vg, x1, h);
+					nvgLineTo(vg, x0, h);
+					nvgClosePath(vg);
+					nvgFillColor(vg, color::alpha(on, 0.12f));
+					nvgFill(vg);
+					continue;
+				}
+				nvgLineJoin(vg, NVG_ROUND);
+				nvgStrokeWidth(vg, c ? 1.f : 1.6f);
+				nvgStrokeColor(vg, color::alpha(on, c ? 0.4f : 1.f));
+				nvgStroke(vg);
 			}
 		}
 	}
