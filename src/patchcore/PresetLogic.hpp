@@ -75,7 +75,7 @@ inline bool matches(const Preset& p, const std::string& search) {
 static const char* const kAll = "All";
 static const char* const kFavourites = "Favourites";
 static const char* const kMine = "My presets";
-static const char* const kExamples = "Examples";
+static const char* const kExamples = "Community";
 static const char* const kEffects = "Effects";
 
 /** Where the browser runs: the app, PatchCore in a DAW (no audio inputs) or PatchCore FX */

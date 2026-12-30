@@ -587,7 +587,7 @@ struct PresetBrowser : widget::OpaqueWidget {
 		nvgSave(vg);
 		nvgScissor(vg, foot.x, foot.y - 16.f, r.size.x - kSide - 2 * kPad, kFoot);
 		if (const logic::Preset* const p = current()) {
-			const std::string line = !p->text.empty() ? p->text : p->mine ? "Your preset." : p->author.empty() ? "" : "An example patch by " + p->author + ".";
+			const std::string line = !p->text.empty() ? p->text : p->mine ? "Your preset." : p->author.empty() ? "" : "A community patch by " + p->author + ".";
 			draw::text(vg, uiFont(), 12.5f, t.text, foot, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, line);
 			draw::text(vg, uiFont(), 11.f, t.textDim, foot.plus(math::Vec(0, 20.f)), NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE, p->play);
 		}
