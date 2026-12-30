@@ -25,6 +25,7 @@ Built-in modules by JXMP Audio for PatchCore. Their sockets are on the back of t
 | JX-DRM | Drums | 18 HP | Kick, snare, hi-hat (closed/open, choke) and clap with tune, decay, tone, trigger and accent; outputs per voice and a mix. |
 | JX-REV | Reverb | 12 HP | Stereo plate / hall / room reverb: size, decay 0.2–12 s, predelay, tone, mix, CV. |
 | JX-CHR | Chorus | 10 HP | Stereo chorus and ensemble: rate, depth, mix, CV. |
+| JX-CMP | Compressor | 14 HP | Stereo compressor: threshold, ratio, attack, release, makeup, mix; sidechain input with low cut, needle meter for the gain reduction. |
 | JX-FLD | Folder | 6 HP | Wavefolder: fold up to 10x, symmetry, fold CV amount. Polyphonic. |
 | JX-STR | String | 14 HP | Plucked string (physical model, no oscillator): decay, brightness, damping, pluck position and hardness, wooden box; AUDIO IN makes any sound ring in the string. Polyphonic. |
 | JX-RNG | Ring | 6 HP | Ring modulator A x B with dry/wet. Polyphonic. |

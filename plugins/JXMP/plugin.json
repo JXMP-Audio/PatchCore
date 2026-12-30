@@ -298,6 +298,16 @@
       "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-fld.md"
     },
     {
+      "slug": "Compressor",
+      "name": "Compressor",
+      "description": "JX-CMP: stereo compressor with sidechain and a gain reduction meter",
+      "tags": [
+        "Compressor",
+        "Dynamics"
+      ],
+      "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-cmp.md"
+    },
+    {
       "slug": "String",
       "name": "String",
       "description": "JX-STR: plucked string without an oscillator, any sound can make it ring",

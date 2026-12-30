@@ -1260,6 +1260,7 @@ static void initStatic__JXMP()
         p->addModel(modelJXMPDrums);
         p->addModel(modelJXMPReverb);
         p->addModel(modelJXMPChorus);
+        p->addModel(modelJXMPCompressor);
         p->addModel(modelJXMPFolder);
         p->addModel(modelJXMPString);
         p->addModel(modelJXMPRing);
