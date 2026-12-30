@@ -68,6 +68,19 @@ The module **Host MIDI CC Map** (Cardinal) turns any knob with a MIDI CC, also t
 From then on the controller turns the macro, and the macro its knobs. CC 1 is the mod wheel, which most presets already
 use: take another number, or one move will do two things.
 
+## Automate a macro in a DAW
+
+The module **Host Parameters Map** (Cardinal) ties a knob to one of the parameters the plugin shows to the DAW as
+*Parameter 1*, *Parameter 2* and so on.
+
+1. Add *Host Parameters Map* to the patch.
+2. Click an empty line in it. Set the number in the menu that opens (1 for *Parameter 1*) and close the menu.
+3. Touch the big knob on JX-MACRO. The line now shows `P01` and the macro.
+4. In the DAW draw automation for *Parameter 1* of PatchCore: bottom is 0 %, top is 100 %.
+
+Give every macro a number of its own. The macro stays where the project was saved until the automation moves. A right
+click on the line removes it. Automation of a MIDI CC works too, with the map from the section above.
+
 ## Patch ideas
 
 - **One knob for a pad:** cutoff of [JX-FLT](jx-flt.md) 30 to 80 %, MIX of [JX-REV](jx-rev.md) 20 to 50 %, attack of
