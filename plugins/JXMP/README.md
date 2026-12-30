@@ -27,13 +27,19 @@ Built-in modules by JXMP Audio for PatchCore. Their sockets are on the back of t
 | JX-DRM | Drums | 18 HP | Kick, snare, hi-hat (closed/open, choke) and clap with tune, decay, tone, trigger and accent; outputs per voice and a mix. |
 | JX-REV | Reverb | 12 HP | Stereo plate / hall / room reverb: size, decay 0.2–12 s, predelay, tone, mix, CV. |
 | JX-CHR | Chorus | 10 HP | Stereo chorus and ensemble: rate, depth, mix, CV. |
+| JX-PHASE | Phaser | 14 HP | Phaser with 4 or 8 stages and flanger, with the notches in the window. |
 | JX-CMP | Compressor | 14 HP | Stereo compressor: threshold, ratio, attack, release, makeup, mix; sidechain input with low cut, needle meter for the gain reduction. |
 | JX-EQ | Equalizer | 20 HP | Stereo equalizer: low shelf or cut, two bells, high shelf or cut; the curve is dragged on the display over the live spectrum, CV for every gain and frequency. |
 | JX-GRN | Grains | 20 HP | Granular texture from a sample or live sound: position, size, density, spray, pitch, detune, reverse, width; freeze, V/OCT, gate. |
+| JX-VOX | Vocoder | 14 HP | A voice makes a synth speak; with built-in saws. |
+| JX-TAPE | Tape | 14 HP | An old tape machine: warm, unsteady, and it can be stopped. |
+| JX-GLITCH | Glitch | 14 HP | Slices on the beat: stutter, reverse, half speed, cut. |
 | JX-LOOP | Loop | 18 HP | Stereo looper up to 60 s: overdub, undo / redo, keep, half speed, reverse; starts and ends on the bar (transport or clock), saved with the patch; the loop is a ring in the window. |
 | JX-MACRO | Macro | 18 HP | Eight named knobs, each moves up to four knobs of other modules over their own ranges; CV in and out. |
 | JX-FLD | Folder | 6 HP | Wavefolder: fold up to 10x, symmetry, fold CV amount. Polyphonic. |
 | JX-STR | String | 14 HP | Plucked string (physical model, no oscillator): decay, brightness, damping, pluck position and hardness, wooden box; AUDIO IN makes any sound ring in the string. Polyphonic. |
+| JX-WAVE | Wavetable | 14 HP | Walks smoothly through seven families of waves. |
+| JX-BELL | Bell | 14 HP | Struck wood, vibes, kalimba, glass, bells and bowls. |
 | JX-RNG | Ring | 6 HP | Ring modulator A x B with dry/wet. Polyphonic. |
 | JX-LGC | Logic | 8 HP | AND, OR, XOR, NOT A of two gates, and a comparator with threshold. Polyphonic. |
 | JX-SW | Switch | 8 HP | Sequential switch 4 > 1 and 1 > 4, length 2–4, clock and reset. |

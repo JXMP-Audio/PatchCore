@@ -14,7 +14,7 @@ It comes as a **standalone app** and as two **VST3 plugins**, **PatchCore** (ins
 ## Features
 
 - A rack with a back side for the cables of the JXMP modules (`Tab`), Patchbay 4 / 8 / 16 between front and back
-- 25+ JXMP modules: oscillator, filter, envelopes, LFO, sequencers, quantizer, clock, Euclidean rhythms, drums, a 16-slot sampler,
+- 40+ JXMP modules: oscillator, filter, envelopes, LFO, sequencers, quantizer, clock, Euclidean rhythms, drums, a 16-slot sampler,
   scope, delay, chorus, reverb, wavefolder, ring modulator, logic, switch, poly tools and a mixing console with a
   Mixer view (channel names and colours, 3-band EQ with a MID Q, sends, CLIP LEDs per channel and for the master)
 - **JX-NEST**: a VST3 / CLAP / LV2 plugin inside the patch, with its own window and the DAW position passed on
@@ -75,14 +75,27 @@ module and choose **Info › User manual**.
 | JX-SCP | Scope | [jx-scp](docs/manual/jx-scp.md) |
 | JX-CLK | Clock | [jx-clk](docs/manual/jx-clk.md) |
 | JX-EUC | Euclid | [jx-euc](docs/manual/jx-euc.md) |
+| JX-ARP | Arpeggiator | [jx-arp](docs/manual/jx-arp.md) |
+| JX-CHORD | Chord | [jx-chord](docs/manual/jx-chord.md) |
+| JX-MACRO | Macro | [jx-macro](docs/manual/jx-macro.md) |
 | JX-SMPL | Sampler | [jx-smpl](docs/manual/jx-smpl.md) |
 | JX-NEST | Plugin host (VST3 / CLAP / LV2) | [jx-nest](docs/manual/jx-nest.md) |
 | JX-STR | String (plucked, physical model) | [jx-str](docs/manual/jx-str.md) |
+| JX-WAVE | Wavetable | [jx-wave](docs/manual/jx-wave.md) |
+| JX-BELL | Bell (struck wood, glass, metal) | [jx-bell](docs/manual/jx-bell.md) |
 | JX-EDIT | Editor (piano roll, F4) | [jx-edit](docs/manual/jx-edit.md) |
 | JX-DRM | Drums | [jx-drm](docs/manual/jx-drm.md) |
 | JX-REV | Reverb | [jx-rev](docs/manual/jx-rev.md) |
 | JX-CHR | Chorus | [jx-chr](docs/manual/jx-chr.md) |
 | JX-FLD | Folder | [jx-fld](docs/manual/jx-fld.md) |
+| JX-CMP | Compressor | [jx-cmp](docs/manual/jx-cmp.md) |
+| JX-EQ | Equalizer | [jx-eq](docs/manual/jx-eq.md) |
+| JX-PHASE | Phaser, flanger | [jx-phase](docs/manual/jx-phase.md) |
+| JX-GRN | Grains | [jx-grn](docs/manual/jx-grn.md) |
+| JX-VOX | Vocoder | [jx-vox](docs/manual/jx-vox.md) |
+| JX-TAPE | Tape | [jx-tape](docs/manual/jx-tape.md) |
+| JX-GLITCH | Glitch | [jx-glitch](docs/manual/jx-glitch.md) |
+| JX-LOOP | Looper | [jx-loop](docs/manual/jx-loop.md) |
 | JX-RNG | Ring | [jx-rng](docs/manual/jx-rng.md) |
 | JX-LGC | Logic | [jx-lgc](docs/manual/jx-lgc.md) |
 | JX-SW | Switch | [jx-sw](docs/manual/jx-sw.md) |

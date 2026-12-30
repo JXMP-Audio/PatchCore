@@ -23,6 +23,8 @@ just happened; PatchCore checks your patch as you go. **View → Language** swit
 |---|---|---|
 | <img src="img/jx-osc-front.png" height="90"> | [JX-OSC](jx-osc.md) · VCO | Oscillator: four shapes, morph, sub, unison up to 7 voices. |
 | <img src="img/jx-str-front.png" height="90"> | [JX-STR](jx-str.md) · String | A plucked string without an oscillator; any sound can make it ring. |
+| <img src="img/jx-wave-front.png" height="90"> | [JX-WAVE](jx-wave.md) · Wavetable | Walks smoothly through seven families of waves. |
+| <img src="img/jx-bell-front.png" height="90"> | [JX-BELL](jx-bell.md) · Bell | Struck wood, vibes, kalimba, glass, bells and bowls. |
 | <img src="img/jx-nse-front.png" height="90"> | [JX-NSE](jx-nse.md) · Noise | Seven colours of noise. |
 | <img src="img/jx-drm-front.png" height="90"> | [JX-DRM](jx-drm.md) · Drums | Kick, snare, hi-hat, clap. |
 | <img src="img/jx-smpl-front.png" height="90"> | [JX-SMPL](jx-smpl.md) · Sampler | 16 sample slots with editing, loops, envelopes and recording. |
@@ -64,9 +66,13 @@ just happened; PatchCore checks your patch as you go. **View → Language** swit
 | <img src="img/jx-dly-front.png" height="90"> | [JX-DLY](jx-dly.md) · Delay | Mono delay up to 10 s. |
 | <img src="img/jx-rev-front.png" height="90"> | [JX-REV](jx-rev.md) · Reverb | Stereo reverb: plate, hall, room. |
 | <img src="img/jx-chr-front.png" height="90"> | [JX-CHR](jx-chr.md) · Chorus | Stereo chorus and ensemble. |
+| <img src="img/jx-phase-front.png" height="90"> | [JX-PHASE](jx-phase.md) · Phaser | Phaser with 4 or 8 stages and flanger, with the notches in the window. |
 | <img src="img/jx-cmp-front.png" height="90"> | [JX-CMP](jx-cmp.md) · Compressor | Stereo compressor with sidechain and a needle meter. |
 | <img src="img/jx-eq-front.png" height="90"> | [JX-EQ](jx-eq.md) · Equalizer | Four bands, a curve to drag and the sound behind it. |
 | <img src="img/jx-grn-front.png" height="90"> | [JX-GRN](jx-grn.md) · Grains | Granular texture from a sample or live sound, with freeze. |
+| <img src="img/jx-vox-front.png" height="90"> | [JX-VOX](jx-vox.md) · Vocoder | A voice makes a synth speak; with built-in saws. |
+| <img src="img/jx-tape-front.png" height="90"> | [JX-TAPE](jx-tape.md) · Tape | An old tape machine: warm, unsteady, and it can be stopped. |
+| <img src="img/jx-glitch-front.png" height="90"> | [JX-GLITCH](jx-glitch.md) · Glitch | Slices on the beat: stutter, reverse, half speed, cut. |
 | <img src="img/jx-loop-front.png" height="90"> | [JX-LOOP](jx-loop.md) · Loop | Stereo looper with layers, undo, half speed and reverse, always on the bar. |
 
 ## Mixing and routing
