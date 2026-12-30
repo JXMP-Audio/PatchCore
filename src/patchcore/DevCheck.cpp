@@ -144,6 +144,45 @@ int checkPatches() {
 }
 
 
+/** What the module costs in everyday use, in % of a core at 48 kHz: default knobs, every socket patched with a slow wave,
+one voice or eight; and with nothing patched. The best of five short runs, so other programs disturb it little. */
+void loadOf(plugin::Model* model) {
+	double load[3];
+	for (int k = 0; k < 3; ++k) {
+		engine::Module* const module = model->createModule();
+		const int voices = k == 0 ? 0 : k == 1 ? 1 : 8;
+		engine::Module::SampleRateChangeEvent src;
+		src.sampleRate = 48000.f;
+		src.sampleTime = 1.f / 48000.f;
+		module->onSampleRateChange(src);
+		engine::Module::ProcessArgs args;
+		args.sampleRate = src.sampleRate;
+		args.sampleTime = src.sampleTime;
+		args.frame = 0;
+		for (engine::Input& in : module->inputs)
+			in.channels = voices;
+		for (engine::Output& out : module->outputs)
+			out.channels = voices ? 1 : 0;
+		double best = INFINITY;
+		for (int run = 0; run < 5; ++run) {
+			const int frames = 4800;
+			const auto t0 = std::chrono::steady_clock::now();
+			for (int n = 0; n < frames; ++n, ++args.frame) {
+				const float v = (float) (args.frame % 24000) / 24000.f * 2.f - 1.f;
+				for (engine::Input& in : module->inputs)
+					for (int c = 0; c < voices; ++c)
+						in.voltages[c] = v + 0.1f * c;
+				module->process(args);
+			}
+			best = std::min(best, std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() / (frames / 48000.0));
+		}
+		load[k] = best * 100.0;
+		delete module;
+	}
+	INFO("DEV LOAD %-12s unpatched %6.3f %%  1 voice %6.3f %%  8 voices %6.3f %%", model->slug.c_str(), load[0], load[1], load[2]);
+}
+
+
 /** The DSP under random inputs and knob positions: outputs finite and below 20 V, a NaN burst at the inputs does not
 stick, and the CPU time per sample. The module is not in the engine: process() is called directly. */
 int fuzz(plugin::Model* model, engine::Module* module) {
@@ -396,6 +435,8 @@ void devCheck() {
 	int total = checkPatches();
 	for (plugin::Model* model : p->models)
 		total += checkModel(model);
+	for (plugin::Model* model : p->models)
+		loadOf(model);
 	INFO("DEV CHECK DONE: %d model(s), %d problem(s)", (int) p->models.size(), total);
 	APP->window->close();
 }

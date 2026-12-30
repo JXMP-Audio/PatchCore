@@ -18,6 +18,8 @@ struct Qnt : engine::Module {
 
 	float last[16] = {};
 	dsp::PulseGenerator trig[16];
+	float lastIn[16] = {}, found[16] = {};
+	int lastKey[16];
 	dsp::ClockDivider lightDivider;
 
 	Qnt() {
@@ -34,6 +36,7 @@ struct Qnt : engine::Module {
 		configOutput(TRIG_OUTPUT, "Trig (note change)")->description = "A 1 ms trigger whenever the output note changes; can drive an envelope.";
 		configBypass(IN_INPUT, OUT_OUTPUT);
 		lightDivider.setDivision(256);
+		std::fill(lastKey, lastKey + 16, -1);
 	}
 
 	jxmp::Scale scale() {
@@ -49,11 +52,18 @@ struct Qnt : engine::Module {
 
 	void process(const ProcessArgs& args) override {
 		const jxmp::Scale s = scale();
-		const int r = root();
+		const int r = root(), key = s * 12 + r;
 		const float octave = params[OCTAVE_PARAM].getValue();
 		const int channels = std::max(1, inputs[IN_INPUT].getChannels());
 		for (int c = 0; c < channels; ++c) {
-			const float q = jxmp::quantize(inputs[IN_INPUT].getVoltage(c), s, r) + octave;
+			// A note stands still for thousands of samples: looked up again only when something moves
+			const float in = inputs[IN_INPUT].getVoltage(c);
+			if (in != lastIn[c] || key != lastKey[c]) {
+				lastIn[c] = in;
+				lastKey[c] = key;
+				found[c] = jxmp::quantize(in, s, r);
+			}
+			const float q = found[c] + octave;
 			if (std::fabs(q - last[c]) > 1e-4f) {
 				trig[c].trigger(1e-3f);
 				last[c] = q;

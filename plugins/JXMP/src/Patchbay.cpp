@@ -25,7 +25,10 @@ struct Patchbay : engine::Module {
 			configOutput(FRONT_OUTPUT + k, string::f("Ch %d", k + 1))->description = "Front jack of this channel, sending what arrives on the back jack of the same channel.";
 			configOutput(BACK_OUTPUT + k, string::f("Ch %d", k + 1))->description = "Back jack of this channel, sending what arrives on the front jack of the same channel.";
 		}
+		lightDivider.setDivision(32);
 	}
+
+	dsp::ClockDivider lightDivider;
 
 	static void pass(engine::Input& in, engine::Output& out) {
 		const int channels = in.getChannels();
@@ -45,8 +48,13 @@ struct Patchbay : engine::Module {
 		for (int k = 0; k < N; ++k) {
 			pass(inputs[FRONT_INPUT + k], outputs[BACK_OUTPUT + k]);
 			pass(inputs[BACK_INPUT + k], outputs[FRONT_OUTPUT + k]);
-			lights[FORWARD_LIGHT + k].setBrightnessSmooth(level(inputs[FRONT_INPUT + k]), args.sampleTime);
-			lights[REVERSE_LIGHT + k].setBrightnessSmooth(level(inputs[BACK_INPUT + k]), args.sampleTime);
+		}
+		if (!lightDivider.process())
+			return;
+		const float time = args.sampleTime * lightDivider.getDivision();
+		for (int k = 0; k < N; ++k) {
+			lights[FORWARD_LIGHT + k].setBrightnessSmooth(level(inputs[FRONT_INPUT + k]), time);
+			lights[REVERSE_LIGHT + k].setBrightnessSmooth(level(inputs[BACK_INPUT + k]), time);
 		}
 	}
 };

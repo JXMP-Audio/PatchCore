@@ -65,8 +65,8 @@ struct Grn : engine::Module {
 		configInput(WIDTH_INPUT, "Width CV")->description = "Adds to WIDTH, 10 % per volt.";
 		configInput(FREEZE_INPUT, "Freeze")->description = "Holds the live sound while it is high, as the button.";
 		configInput(MIX_INPUT, "Mix CV")->description = "Adds to MIX, 10 % per volt.";
-		configOutput(OUT_L_OUTPUT, "Out L");
-		configOutput(OUT_R_OUTPUT, "Out R");
+		configOutput(OUT_L_OUTPUT, "Out L")->description = "The grains, mixed with the input by MIX (left).";
+		configOutput(OUT_R_OUTPUT, "Out R")->description = "The grains, mixed with the input by MIX (right).";
 		configBypass(IN_L_INPUT, OUT_L_OUTPUT);
 		configBypass(IN_R_INPUT, OUT_R_OUTPUT);
 		cloud.setSampleRate(48000.f);

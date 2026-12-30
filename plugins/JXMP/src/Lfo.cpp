@@ -72,6 +72,8 @@ struct Lfo : engine::Module {
 
 			// ±5 V bipolar, 0..10 V unipolar
 			for (int s = 0; s < 4; ++s) {
+				if (!outputs[SIN_OUTPUT + s].isConnected())
+					continue;
 				const float v = jxmp::lfoOut((jxmp::LfoShape) s, phases[c], pw, unipolar, invert);
 				outputs[SIN_OUTPUT + s].setVoltage(unipolar ? 10.f * v : 5.f * v, c);
 			}
