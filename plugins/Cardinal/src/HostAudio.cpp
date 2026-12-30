@@ -152,6 +152,10 @@ struct HostAudio2 : HostAudio<2> {
 
     void processTerminalOutput(const ProcessArgs&) override
     {
+        // Counts for the input side too, so also with nothing connected here: else an input-only module gets the
+        // first sample of every block over and over
+        const uint32_t k = dataFrame++;
+
         if (pcontext->bypassed || (!in1connected && !in2connected))
         {
 #ifndef HEADLESS
@@ -166,9 +170,6 @@ struct HostAudio2 : HostAudio<2> {
         }
 
         const uint32_t bufferSize = pcontext->bufferSize;
-
-        // only incremented on output
-        const uint32_t k = dataFrame++;
         DISTRHO_SAFE_ASSERT_INT2_RETURN(k < bufferSize, k, bufferSize,);
 
         if (bypassed)
