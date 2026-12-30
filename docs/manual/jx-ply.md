@@ -52,6 +52,13 @@ flowchart LR
 | MULT IN | Any, poly | Copied to the four MULT outputs. |
 | MULT 1–4 | Same as MULT IN | Copies. |
 
+## Everything it can do
+
+- Splits a polyphonic cable into eight single voices.
+- Merges up to eight cables into one.
+- Copies a signal to four places, with all its voices.
+- Counts the voices, on the display and as a CV.
+
 ## Patch ideas
 
 - **Chord from one note:** the note and offsets from [JX-ATT](jx-att.md) into MERGE 1–3, MERGE OUT →

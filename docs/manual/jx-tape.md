@@ -58,6 +58,14 @@ flowchart LR
 | AGE CV | CV | Adds to AGE, 10 % per volt. |
 | OUT L, OUT R | Audio | The stereo output. |
 
+## Everything it can do
+
+- From a little warmth to a worn-out cassette.
+- WOW and FLUTTER, each with its own amount.
+- A motor that stops and starts, by the button or a gate, with a time for each.
+- Mono or stereo.
+- CV for DRIVE, WOW and AGE.
+
 ## Patch ideas
 
 - **End of a part:** the whole mix through JX-TAPE, STOP on the last beat.

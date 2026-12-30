@@ -59,6 +59,14 @@ flowchart LR
 | MATERIAL CV | CV | Chooses the material, 1 V per step. |
 | OUT | Audio, polyphonic | About ±5 V. |
 
+## Everything it can do
+
+- Six materials, from a dry marimba to a long singing bowl.
+- Up to 16 notes at once, one per V/OCT channel.
+- Mallet, place of the blow and damping, as on the real thing.
+- Any sound can make it ring instead of the mallet.
+- CV for DECAY, BRIGHT, POSITION and MATERIAL.
+
 ## Patch ideas
 
 - **Music box:** KALIMBA, a fast arpeggio, a large JX-REV.

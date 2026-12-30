@@ -49,6 +49,12 @@ flowchart LR
 | NOT A | Gate | High while A is low. |
 | CMP OUT | Gate | 10 V while CMP IN is above THRESHOLD. |
 
+## Everything it can do
+
+- Four logic functions of A and B at the same time.
+- A comparator that turns any voltage into a gate.
+- Polyphonic: every channel is worked out for itself.
+
 ## Patch ideas
 
 - **Combine rhythms:** two JX-EUC gates; AND plays only where both hit.

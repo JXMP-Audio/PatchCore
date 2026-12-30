@@ -9,6 +9,18 @@ A finished three-minute song played by the presets, drums and a mixer in one pat
 Everything you hear is made in the patch: no samples, no other plugins. Open it to see how a whole song can be put
 together, or change it into your own.
 
+## How it works
+
+```mermaid
+flowchart LR
+  E[JX-EDIT: the notes] --> D[JX-DRM: drums] --> C[JX-CONSOLE: 16 channels]
+  E --> I[7 instruments, one per row] --> C
+  C -->|send A| R[JX-REV] --> C
+  C -->|send B| Y[JX-DLY] --> C
+  C --> O[audio out]
+  C --> S[JX-SCP]
+```
+
 ## Quick start
 
 1. Press `F5` (Presets) and click **Demo Song**.

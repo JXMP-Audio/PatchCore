@@ -67,6 +67,14 @@ Right click → *Clear the sample*.
 | FREEZE | Gate | Holds the live sound while it is high. |
 | OUT L, OUT R | Audio | The result, at most ±10 V. |
 
+## Everything it can do
+
+- Up to 64 grains at once, from a sample or from live sound.
+- Pitch and time are independent: stretch, freeze or walk through a sound.
+- Played from a keyboard with V/OCT and GATE.
+- Backwards grains, detuning and a wide stereo picture.
+- CV for POSITION, SIZE, DENSITY, SPRAY, PITCH, WIDTH and MIX.
+
 ## Patch ideas
 
 - **A pad from one note:** a sample of a harp or a piano, SIZE 400 ms, DENSITY 30, SPRAY 10 %, V/OCT and GATE from

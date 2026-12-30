@@ -91,6 +91,13 @@ flowchart LR
 | GATE out | Gate 10 V | While the note sounds. |
 | VEL out | CV | Velocity of the key the note belongs to. |
 
+## Everything it can do
+
+- Eight orders of the notes, ten rhythms, up to four octaves.
+- Steps from 1/1 to 1/32 with triplets and swing, in time with PatchCore, the DAW, a clock cable or its own tempo.
+- HOLD keeps a chord going, from the button or a gate.
+- The velocity of every key goes with its note.
+
 ## Patch ideas
 
 - **Classic trance line:** RATE 1/16, OCTAVES 2, UP, GATE 40 %, a saw through [JX-FLT](jx-flt.md) and

@@ -63,6 +63,14 @@ Host Audio into VOICE. Use headphones: a microphone that hears the speakers howl
 | FREEZE | Gate | Freezes while it is high. |
 | OUT L, OUT R | Audio | The stereo output. |
 
+## Everything it can do
+
+- Twenty bands, with its own saws or any sound as the carrier.
+- Whole chords, one note per V/OCT channel.
+- FORMANT makes the voice bigger or smaller without changing the notes.
+- FREEZE holds a vowel, from the button or a gate.
+- GAIN for a microphone straight from the sound card.
+
 ## Patch ideas
 
 - **Robot choir:** JX-SEQ → JX-CHORD → V/OCT, a recorded sentence into VOICE.

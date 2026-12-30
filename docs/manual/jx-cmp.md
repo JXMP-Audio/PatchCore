@@ -63,6 +63,14 @@ flowchart LR
 | OUT L, OUT R | Audio | The result, at most ±12 V. |
 | GR CV | CV 0–10 V | What is taken away, 0 to 20 dB. |
 
+## Everything it can do
+
+- From gentle levelling to a hard wall, on mono or stereo sound.
+- Another sound can decide through SIDECHAIN; LISTEN lets you hear it.
+- LOW CUT keeps the bass from pumping everything else.
+- MIX blends the untouched sound in, already in time.
+- CV for THRESHOLD, RATIO and MAKEUP, and the gain reduction as a CV output.
+
 ## Patch ideas
 
 - **Pumping pad:** a pad into IN L / R, the KICK output of [JX-DRM](jx-drm.md) into SIDECHAIN too. THRESHOLD −26 dB,

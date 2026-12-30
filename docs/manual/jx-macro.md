@@ -82,6 +82,23 @@ The module **Host Parameters Map** (Cardinal) ties a knob to one of the paramete
 Give every macro a number of its own. The macro stays where the project was saved until the automation moves. A right
 click on the line removes it. Automation of a MIDI CC works too, with the map from the section above.
 
+## Everything it can do
+
+- Eight named macros with up to four knobs each, on any module.
+- A range of its own for every knob, also turned round.
+- Moved by hand, by CV, from a MIDI controller or by automation in a DAW.
+- An output from every macro for sockets instead of knobs.
+
+A macro can reach another module in two ways:
+
+| | Assigned knob | Cable from OUT |
+|---|---|---|
+| Moves | the knob itself, you see it turn | the sound behind a socket, the knob stays |
+| Works with | every knob and switch | modules with a fitting CV socket |
+| Range | from and to, set in the menu of the name | 0 to 10 V, how much it does depends on the socket |
+| How many | up to four per macro | as many cables as you like |
+| Best for | playing a patch, automation | adding to a knob that you still want to turn by hand |
+
 ## Patch ideas
 
 - **One knob for a pad:** cutoff of [JX-FLT](jx-flt.md) 30 to 80 %, MIX of [JX-REV](jx-rev.md) 20 to 50 %, attack of

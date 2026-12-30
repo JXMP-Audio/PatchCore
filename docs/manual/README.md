@@ -12,6 +12,9 @@ rack (or `F1` front and `F2` back). Basic modules (Host MIDI, Host Audio, other 
 a [patchbay](jx-pb.md) connects the two sides. `F3` opens the Mixer view of [JX-CONSOLE](jx-console.md), `F4` the
 [Editor](jx-edit.md). All keys are in the top bar under **Shortcuts**.
 
+**Turning knobs.** Drag a knob up or down. On Linux and Windows PatchCore hides the pointer while you drag, so the edge
+of the screen never stops you. **View → Hide the pointer while dragging** switches that off.
+
 **Learning.** **Learn** in the top bar holds 34 interactive lessons in six categories: 1 Basics, 2 Sound synthesis,
 3 Rhythm and sequences, 4 Effects and mix, 5 Editor and song, 6 Advanced (polyphony, the sampler, FM, deeper modulation,
 plugins in JX-NEST). Each step says why, what to do, and what

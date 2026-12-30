@@ -70,6 +70,14 @@ flowchart LR
 | GATE out | Gate 10 V, poly | One gate per note, delayed by STRUM. |
 | BASS | CV | The note the chord stands on, one octave down. |
 
+## Everything it can do
+
+- Eight kinds of chords, three to five notes each, always from the scale.
+- Nine scales in every key, ALL MAJOR and ALL MINOR for the same chord on every note.
+- Inversions, SMOOTH voice leading, open and wide spreads.
+- Strumming up or down, and a separate bass note.
+- CV for the key and the kind of chord.
+
 ## Patch ideas
 
 - **One-finger pads:** SEVENTH, SMOOTH, OPEN, into a slow envelope.

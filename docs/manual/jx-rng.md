@@ -47,6 +47,12 @@ flowchart LR
 | MIX CV | CV 0–10 V | Adds to MIX. |
 | OUT | Audio | A × B mixed with A by MIX. |
 
+## Everything it can do
+
+- Ring modulation, tremolo and everything between them with MIX.
+- Every channel of a polyphonic cable for itself.
+- CV for MIX, so the metallic part can come and go.
+
 ## Patch ideas
 
 - **Bell:** A and B a non-whole ratio apart (e.g. an octave and a tritone), then a short envelope.

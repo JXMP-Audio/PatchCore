@@ -52,6 +52,12 @@ flowchart LR
 | CLOCK | Clock | Every rising edge moves one step. |
 | RESET | Trigger | Back to step 1: the next clock plays step 1 (in step with JX-SEQ and JX-EUC). |
 
+## Everything it can do
+
+- Four inputs to one output and one input to four outputs, at the same time.
+- Two, three or four steps.
+- Switches anything: notes, gates, sound, polyphonic cables.
+
 ## Patch ideas
 
 - **Arpeggio:** see Quick start.

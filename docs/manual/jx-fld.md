@@ -48,6 +48,13 @@ flowchart LR
 | SYM CV | CV ±5 V | Shifts SYMMETRY. |
 | OUT | Audio ±5 V | The folded wave. |
 
+## Everything it can do
+
+- From a slightly brighter sine to a dense metallic tone.
+- Even and hollow colours with SYMMETRY.
+- Every channel of a polyphonic cable is folded for itself.
+- CV for FOLD, with its own amount knob, and for SYMMETRY.
+
 ## Patch ideas
 
 - **West-coast pluck:** SIN → IN, a short [JX-ENV](jx-env.md) into FOLD CV and into the VCA: bright attack, mellow tail.

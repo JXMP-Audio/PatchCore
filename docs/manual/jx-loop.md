@@ -63,6 +63,14 @@ flowchart LR
 | OUT L, OUT R | Audio | The loop and the input, at most ±12 V. |
 | START | Trigger | Each time the loop starts again. |
 
+## Everything it can do
+
+- Up to 60 s in stereo, with as many layers as you like.
+- Starts and ends on the bar, by the transport or a clock cable, or freely.
+- UNDO and redo of the last layer, KEEP for layers that fade away.
+- Half speed and backwards, also while you record.
+- Triggers for REC, PLAY and UNDO, and a START output for other modules.
+
 ## Patch ideas
 
 - **Band of one:** LENGTH 4, SYNC, drums from [JX-DRM](jx-drm.md) running; bass, then chords, then a melody as layers.

@@ -56,6 +56,13 @@ flowchart LR
 | CENTER CV | CV | Adds to CENTER, 10 % per volt. |
 | OUT L, OUT R | Audio | The stereo output. |
 
+## Everything it can do
+
+- Two phasers and a flanger, mono or stereo in, always stereo out.
+- Feedback in both directions: hollow or ringing.
+- Sweeps by itself or, with DEPTH at 0, by hand and by CV.
+- CV for RATE, DEPTH and CENTER.
+
 ## Patch ideas
 
 - **Electric piano:** PHASER 4, RATE 0.3 Hz, FEEDBACK 20 %.

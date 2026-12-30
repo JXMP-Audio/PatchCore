@@ -43,6 +43,12 @@ flowchart LR
 | Jacks 1–n (back) | Back side of the same channel. |
 | LEDs | Direction and signal of each channel. |
 
+## Everything it can do
+
+- Works in both directions, each channel for itself.
+- Carries any signal: audio, CV, gates, polyphonic cables.
+- The lamps show the direction and whether something is coming through.
+
 ## Patch ideas
 
 - **Every patch:** Host MIDI → patchbay → JXMP voice; JXMP mix → patchbay → Host Audio.

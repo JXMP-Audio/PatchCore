@@ -72,6 +72,14 @@ The icons change when you turn CHANCE or one of the four knobs, or press **NEW**
 | NEW | Trigger | Rolls another pattern. |
 | OUT L, OUT R | Audio | The stereo output. |
 
+## Everything it can do
+
+- Four kinds of glitches, mixed in any proportion.
+- Slices from 1/2 to 1/16 in time with the transport or a clock cable.
+- A pattern that comes back after 1, 2 or 4 bars, or never.
+- NEW rolls another pattern, also from a trigger.
+- CV for CHANCE, so glitches can come only where you want them.
+
 ## Patch ideas
 
 - **Fill at the end of a phrase:** CHANCE 0 and a gate on the last beat into CHANCE CV.

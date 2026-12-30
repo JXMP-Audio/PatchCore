@@ -65,6 +65,14 @@ The window shows the table as a landscape; the bright wave is the one you hear.
 | TABLE CV | CV | Chooses the table, 1 V per table. |
 | OUT | Audio, polyphonic | About ±5 V. |
 
+## Everything it can do
+
+- Seven tables, with a smooth way from wave to wave.
+- Up to 16 notes at once, each with its own POSITION CV.
+- MOVE lets the sound wander without an LFO.
+- A sub oscillator an octave below.
+- CV for POSITION, MOVE and TABLE.
+
 ## Patch ideas
 
 - **Bass:** table 3, SUB 50 %, a short envelope into POSITION CV, CV at +60 %.

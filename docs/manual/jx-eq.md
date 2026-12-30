@@ -62,6 +62,14 @@ flowchart LR
 | FREQ 1 … 4 | CV | Moves the frequency of the band, 1 octave per volt. |
 | OUT L, OUT R | Audio | The result, at most ±12 V. |
 
+## Everything it can do
+
+- Four bands with free frequency, gain and Q, drawn by hand in the display.
+- Shelf or 12 dB cut at both ends.
+- The live spectrum of the result behind the curve.
+- ON compares, LEVEL evens out the loudness.
+- CV for the gain and the frequency of every band.
+
 ## Patch ideas
 
 - **Clean low end:** band 1 on CUT at 80 Hz for everything except the bass and the kick.
