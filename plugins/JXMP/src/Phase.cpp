@@ -78,20 +78,19 @@ struct PhaseWindow : JXMPWindow {
 	static float gain(const ph::Settings& s, float place, float hz) {
 		typedef std::complex<float> C;
 		const float fs = 48000.f, w = 2.f * float(M_PI) * hz / fs, back = math::clamp(s.feedback, -0.93f, 0.93f);
-		C path, loop;
+		const C z = std::polar(1.f, -w);  // the way back takes one sample more
+		C path;
 		if (s.mode == ph::FLANGER) {
 			path = std::polar(1.f, -2.f * float(M_PI) * hz * place * 0.001f);
-			loop = path;
 		}
 		else {
 			const float t = std::tan(float(M_PI) * std::min(place, 19000.f) / fs), a = (t - 1.f) / (t + 1.f);
-			const C z = std::polar(1.f, -w), one = (a + z) / (1.f + a * z);
+			const C one = (a + z) / (1.f + a * z);
 			path = C(1.f, 0.f);
 			for (int k = 0; k < (s.mode == ph::PHASER8 ? 8 : 4); ++k)
 				path *= one;
-			loop = path * z;
 		}
-		const C wet = path / (1.f - back * loop);
+		const C wet = path / (1.f - back * path * z);
 		return std::abs(std::cos(s.mix * float(M_PI) / 2) + std::sin(s.mix * float(M_PI) / 2) * wet);
 	}
 	void lit(NVGcontext* vg) override {
