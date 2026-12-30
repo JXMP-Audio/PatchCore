@@ -433,8 +433,8 @@ struct QuickSearch : widget::OpaqueWidget {
 
 	void onButton(const ButtonEvent& e) override {
 		OpaqueWidget::onButton(e);
-		// A click outside the panel closes the finder
-		if (!e.isConsumed() && e.action == GLFW_PRESS) {
+		// A click outside the panel closes the finder. OpaqueWidget has already taken a left one, so only the place tells.
+		if (e.action == GLFW_PRESS && !panel->box.contains(e.pos)) {
 			hide();
 			e.consume(this);
 		}
