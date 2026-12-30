@@ -96,14 +96,6 @@
   "manual": "harp.md"
  },
  {
-  "file": "JXMP_-_Loop-Station.vcv",
-  "name": "Loop Station",
-  "category": "Effects",
-  "text": "Play, loop it, and play over yourself.",
-  "play": "Send an instrument in; REC starts and closes the loop.",
-  "manual": "loop-station.md"
- },
- {
   "file": "JXMP_-_Master-Glue.vcv",
   "name": "Master Glue",
   "category": "Effects",

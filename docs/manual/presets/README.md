@@ -35,7 +35,6 @@ They change the sound you send in: from the audio input of the standalone app, o
 | [Drum Punch](drum-fx.md) | Drums with weight, snap and a small room. |
 | [Master Glue](master-fx.md) | The last gentle touch on a whole mix. |
 | [Grain Cloud](grain-cloud.md) | Turns any sound into a floating cloud. |
-| [Loop Station](loop-station.md) | Play, loop it, and play over yourself. |
 
 ## Generative
 

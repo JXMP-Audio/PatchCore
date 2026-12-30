@@ -119,7 +119,6 @@ Ready-made instruments, effects and self-playing patches built from these module
 | <img src="presets/img/drum-fx.jpg" width="180"> | [Drum Punch](presets/drum-fx.md) | Drums with weight, snap and a small room. |
 | <img src="presets/img/master-fx.jpg" width="180"> | [Master Glue](presets/master-fx.md) | The last gentle touch on a whole mix. |
 | <img src="presets/img/grain-cloud.jpg" width="180"> | [Grain Cloud](presets/grain-cloud.md) | Turns any sound into a floating cloud. |
-| <img src="presets/img/loop-station.jpg" width="180"> | [Loop Station](presets/loop-station.md) | Play, loop it, and play over yourself. |
 | <img src="presets/img/slow-garden.jpg" width="180"> | [Slow Garden](presets/slow-garden.md) | Soft chords and a harp that never repeat. |
 | <img src="presets/img/night-drive.jpg" width="180"> | [Night Drive](presets/night-drive.md) | Drums, bass and arpeggio that find their own chords. |
 | <img src="presets/img/falling-rain.jpg" width="180"> | [Falling Rain](presets/falling-rain.md) | Two strings plucked by chance. |
