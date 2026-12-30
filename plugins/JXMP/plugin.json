@@ -308,6 +308,17 @@
       "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-cmp.md"
     },
     {
+      "slug": "Grains",
+      "name": "Grains",
+      "description": "JX-GRN: granular texture from a sample or live sound, with freeze",
+      "tags": [
+        "Granular",
+        "Sampler",
+        "Effect"
+      ],
+      "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-grn.md"
+    },
+    {
       "slug": "String",
       "name": "String",
       "description": "JX-STR: plucked string without an oscillator, any sound can make it ring",
