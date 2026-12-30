@@ -64,14 +64,6 @@
   "manual": "glass-bells.md"
  },
  {
-  "file": "JXMP_-_Grain-Cloud.vcv",
-  "name": "Grain Cloud",
-  "category": "Effects",
-  "text": "Turns any sound into a floating cloud.",
-  "play": "Send anything in: a piano, a voice, a guitar.",
-  "manual": "grain-cloud.md"
- },
- {
   "file": "JXMP_-_Guitar-Space.vcv",
   "name": "Guitar Space",
   "category": "Effects",
