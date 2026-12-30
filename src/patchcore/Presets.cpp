@@ -24,6 +24,7 @@
 #include <patch.hpp>
 #include <plugin.hpp>
 #include <plugin/Model.hpp>
+#include <plugincontext.hpp>
 #include <string.hpp>
 #include <system.hpp>
 #include <ui/Menu.hpp>
@@ -366,12 +367,11 @@ struct PresetBrowser : widget::OpaqueWidget {
 					add(path, mine);
 		}
 		json_decref(root);
-		// Ours, then the user's, then the examples of others; each by name
-		const auto group = [](const logic::Preset& p) { return p.mine ? 1 : p.category == logic::kExamples ? 2 : 0; };
-		std::sort(presets.begin(), presets.end(), [&](const logic::Preset& a, const logic::Preset& b) {
-			return group(a) != group(b) ? group(a) < group(b) : logic::lower(a.name) < logic::lower(b.name);
-		});
-		categories = logic::categories(presets);
+		const CardinalVariant variant = static_cast<CardinalPluginContext*>(APP)->variant;
+		const logic::Host host = variant == kCardinalVariantSynth ? logic::Host::Instrument
+		                 : variant == kCardinalVariantFX ? logic::Host::Effect : logic::Host::App;
+		logic::arrange(presets, host);
+		categories = logic::categories(presets, host);
 		if (std::find(categories.begin(), categories.end(), category) == categories.end())
 			category = logic::kAll;
 	}

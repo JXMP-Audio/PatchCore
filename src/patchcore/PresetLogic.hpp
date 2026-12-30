@@ -76,17 +76,36 @@ static const char* const kAll = "All";
 static const char* const kFavourites = "Favourites";
 static const char* const kMine = "My presets";
 static const char* const kExamples = "Examples";
+static const char* const kEffects = "Effects";
 
-/** The categories that have something in them, in a fixed order; unknown ones before the examples */
-inline std::vector<std::string> categories(const std::vector<Preset>& presets) {
+/** Where the browser runs: the app, PatchCore in a DAW (no audio inputs) or PatchCore FX */
+enum class Host { App, Instrument, Effect };
+
+/** Ours, then the user's, then the examples of others, each by name. Effects need a sound to work on: PatchCore as an
+ *  instrument leaves them out, PatchCore FX puts them first. */
+inline void arrange(std::vector<Preset>& presets, const Host host) {
+	if (host == Host::Instrument)
+		presets.erase(std::remove_if(presets.begin(), presets.end(), [](const Preset& p) { return p.category == kEffects; }), presets.end());
+	const auto group = [host](const Preset& p) {
+		return p.mine ? 2 : p.category == kExamples ? 3 : host == Host::Effect && p.category == kEffects ? 0 : 1;
+	};
+	std::sort(presets.begin(), presets.end(), [&](const Preset& a, const Preset& b) {
+		return group(a) != group(b) ? group(a) < group(b) : lower(a.name) < lower(b.name);
+	});
+}
+
+/** The categories that have something in them, in a fixed order (effects first in PatchCore FX); unknown ones before the examples */
+inline std::vector<std::string> categories(const std::vector<Preset>& presets, const Host host = Host::App) {
 	static const char* const order[] = {"Bass", "Lead", "Keys", "Bells", "Plucked", "Strings", "Brass", "Pad", "Effects", "Generative", "Songs"};
 	std::vector<std::string> out = {kAll, kFavourites, kMine};
 	auto has = [&](const std::string& c) {
 		return std::any_of(presets.begin(), presets.end(), [&](const Preset& p) { return p.category == c; });
 	};
 	auto listed = [&](const std::string& c) { return std::find(out.begin(), out.end(), c) != out.end(); };
+	if (host == Host::Effect && has(kEffects))
+		out.push_back(kEffects);
 	for (const char* const c : order)
-		if (has(c))
+		if (has(c) && !listed(c))
 			out.push_back(c);
 	for (const Preset& p : presets)
 		if (p.category != kExamples && !listed(p.category))
