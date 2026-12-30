@@ -1,7 +1,7 @@
 # PatchCore presets
 
-Ready-made instruments built only from JX modules. Each page says what the mod wheel and velocity do, which knob
-changes what, and how the sound is made.
+Ready-made instruments, effects and patches that play by themselves, built only from JX modules. Each page says which knob
+changes what and how the sound is made.
 
 [Modules](../README.md) | **Presets**
 
@@ -24,8 +24,32 @@ changes what, and how the sound is made.
 | [Echo Pluck](echo-pluck.md) | Short plucks with two echoes in time. | 8 | Opens the filter, 1.2 octaves | Brightness and loudness |
 | [Demo Song](demo-song.md) | A three-minute song made of the presets. | – | – | – |
 
+## Effects
+
+They change the sound you send in: from the audio input of the standalone app, or as **PatchCore FX** on a track in a DAW.
+
+| Preset | What it is |
+|---|---|
+| [Guitar Space](guitar-fx.md) | Clean guitar with sustain, shimmer, echoes and a hall. |
+| [Vocal Polish](vocal-fx.md) | A voice made clear, even and present. |
+| [Drum Punch](drum-fx.md) | Drums with weight, snap and a small room. |
+| [Master Glue](master-fx.md) | The last gentle touch on a whole mix. |
+| [Grain Cloud](grain-cloud.md) | Turns any sound into a floating cloud. |
+| [Loop Station](loop-station.md) | Play, loop it, and play over yourself. |
+
+## Generative
+
+They play by themselves, never twice the same, and always in their scale.
+
+| Preset | What it is |
+|---|---|
+| [Slow Garden](slow-garden.md) | Soft chords and a harp that never repeat. |
+| [Night Drive](night-drive.md) | Drums, bass and arpeggio that find their own chords. |
+| [Falling Rain](falling-rain.md) | Two strings plucked by chance. |
+
 ## In every preset
 
+- **Quick changes:** the named knobs of JX-MACRO (all but the Demo Song).
 - **Volume:** LEVEL on Host Audio, at the right end.
 - **Your own version:** change what you like and save it under a new name (File → Save as / Export).
 - **Number of notes:** right-click Host MIDI → Polyphony channels.

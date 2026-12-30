@@ -24,6 +24,14 @@
   "manual": "demo-song.md"
  },
  {
+  "file": "JXMP_-_Drum-Punch.vcv",
+  "name": "Drum Punch",
+  "category": "Effects",
+  "text": "Drums with weight, snap and a small room.",
+  "play": "Send a drum loop or a drum bus in.",
+  "manual": "drum-fx.md"
+ },
+ {
   "file": "JXMP_-_E-Piano.vcv",
   "name": "E-Piano",
   "category": "Keys",
@@ -40,12 +48,36 @@
   "manual": "echo-pluck.md"
  },
  {
+  "file": "JXMP_-_Falling-Rain.vcv",
+  "name": "Falling Rain",
+  "category": "Generative",
+  "text": "Two strings plucked by chance.",
+  "play": "Plays by itself. Always in F major pentatonic.",
+  "manual": "falling-rain.md"
+ },
+ {
   "file": "JXMP_-_Glass-Bells.vcv",
   "name": "Glass Bells",
   "category": "Bells",
   "text": "Clear bells with a long, pure tail.",
   "play": "Up to 12 notes at once · Mod wheel: deeper chorus · Velocity: brightness and loudness",
   "manual": "glass-bells.md"
+ },
+ {
+  "file": "JXMP_-_Grain-Cloud.vcv",
+  "name": "Grain Cloud",
+  "category": "Effects",
+  "text": "Turns any sound into a floating cloud.",
+  "play": "Send anything in: a piano, a voice, a guitar.",
+  "manual": "grain-cloud.md"
+ },
+ {
+  "file": "JXMP_-_Guitar-Space.vcv",
+  "name": "Guitar Space",
+  "category": "Effects",
+  "text": "Clean guitar with sustain, shimmer, echoes and a hall.",
+  "play": "Send a guitar in, left or right input.",
+  "manual": "guitar-fx.md"
  },
  {
   "file": "JXMP_-_Guitar.vcv",
@@ -64,6 +96,22 @@
   "manual": "harp.md"
  },
  {
+  "file": "JXMP_-_Loop-Station.vcv",
+  "name": "Loop Station",
+  "category": "Effects",
+  "text": "Play, loop it, and play over yourself.",
+  "play": "Send an instrument in; REC starts and closes the loop.",
+  "manual": "loop-station.md"
+ },
+ {
+  "file": "JXMP_-_Master-Glue.vcv",
+  "name": "Master Glue",
+  "category": "Effects",
+  "text": "The last gentle touch on a whole mix.",
+  "play": "Send a finished mix in.",
+  "manual": "master-fx.md"
+ },
+ {
   "file": "JXMP_-_Mono-Lead.vcv",
   "name": "Mono Lead",
   "category": "Lead",
@@ -72,12 +120,28 @@
   "manual": "mono-lead.md"
  },
  {
+  "file": "JXMP_-_Night-Drive.vcv",
+  "name": "Night Drive",
+  "category": "Generative",
+  "text": "Drums, bass and arpeggio that find their own chords.",
+  "play": "Plays by itself. Always in A minor.",
+  "manual": "night-drive.md"
+ },
+ {
   "file": "JXMP_-_Organ.vcv",
   "name": "Organ",
   "category": "Keys",
   "text": "Drawbar organ with percussion and a rotating speaker.",
   "play": "Up to 10 notes at once · Mod wheel: rotating speaker: slow → fast",
   "manual": "organ.md"
+ },
+ {
+  "file": "JXMP_-_Slow-Garden.vcv",
+  "name": "Slow Garden",
+  "category": "Generative",
+  "text": "Soft chords and a harp that never repeat.",
+  "play": "Plays by itself. Always in D Dorian.",
+  "manual": "slow-garden.md"
  },
  {
   "file": "JXMP_-_String-Machine.vcv",
@@ -94,6 +158,14 @@
   "text": "1980s brass stabs and fanfares.",
   "play": "Up to 8 notes at once · Mod wheel: opens the filter, 1.2 octaves · Velocity: brightness",
   "manual": "synth-brass.md"
+ },
+ {
+  "file": "JXMP_-_Vocal-Polish.vcv",
+  "name": "Vocal Polish",
+  "category": "Effects",
+  "text": "A voice made clear, even and present.",
+  "play": "Send a voice in.",
+  "manual": "vocal-fx.md"
  },
  {
   "file": "JXMP_-_Voice-Pad.vcv",

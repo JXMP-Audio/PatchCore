@@ -91,7 +91,7 @@ just happened; PatchCore checks your patch as you go. **View → Language** swit
 
 ## Presets
 
-Ready-made instruments built from these modules, each with its own page: [all presets](presets/README.md).
+Ready-made instruments, effects and self-playing patches built from these modules, each with its own page: [all presets](presets/README.md).
 
 | | Preset | What it is |
 |---|---|---|
@@ -108,6 +108,15 @@ Ready-made instruments built from these modules, each with its own page: [all pr
 | <img src="presets/img/warm-pad.jpg" width="180"> | [Warm Pad](presets/warm-pad.md) | Soft, slowly breathing chords. |
 | <img src="presets/img/voice-pad.jpg" width="180"> | [Voice Pad](presets/voice-pad.md) | Synthetic choir that sings from "ooo" to "aaa". |
 | <img src="presets/img/echo-pluck.jpg" width="180"> | [Echo Pluck](presets/echo-pluck.md) | Short plucks with two echoes in time. |
+| <img src="presets/img/guitar-fx.jpg" width="180"> | [Guitar Space](presets/guitar-fx.md) | Clean guitar with sustain, shimmer, echoes and a hall. |
+| <img src="presets/img/vocal-fx.jpg" width="180"> | [Vocal Polish](presets/vocal-fx.md) | A voice made clear, even and present. |
+| <img src="presets/img/drum-fx.jpg" width="180"> | [Drum Punch](presets/drum-fx.md) | Drums with weight, snap and a small room. |
+| <img src="presets/img/master-fx.jpg" width="180"> | [Master Glue](presets/master-fx.md) | The last gentle touch on a whole mix. |
+| <img src="presets/img/grain-cloud.jpg" width="180"> | [Grain Cloud](presets/grain-cloud.md) | Turns any sound into a floating cloud. |
+| <img src="presets/img/loop-station.jpg" width="180"> | [Loop Station](presets/loop-station.md) | Play, loop it, and play over yourself. |
+| <img src="presets/img/slow-garden.jpg" width="180"> | [Slow Garden](presets/slow-garden.md) | Soft chords and a harp that never repeat. |
+| <img src="presets/img/night-drive.jpg" width="180"> | [Night Drive](presets/night-drive.md) | Drums, bass and arpeggio that find their own chords. |
+| <img src="presets/img/falling-rain.jpg" width="180"> | [Falling Rain](presets/falling-rain.md) | Two strings plucked by chance. |
 | <img src="presets/img/demo-song.jpg" width="180"> | [Demo Song](presets/demo-song.md) | A three-minute song made of the presets. |
 
 ## A first voice
