@@ -121,6 +121,8 @@ jobs:
         run: |
           export PATH="/usr/lib/ccache:${PATH}"
           source deps/PawPaw/local.env win64
+          # PawPaw's options end with -Os (small, but twice the DSP load) and the last -O wins: compile for speed, as on Linux
+          export CFLAGS="${CFLAGS/-Os/-O3}" CXXFLAGS="${CXXFLAGS/-Os/-O3}"
           make features
           # only what PatchCore ships: the standalone and the VST3 plugins (not the Mini variant, not LV2/CLAP)
           xvfb-run make NOOPT=true carla deps dgl plugins resources -j $(nproc)
