@@ -350,6 +350,16 @@
       "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-grn.md"
     },
     {
+      "slug": "Loop",
+      "name": "Loop",
+      "description": "JX-LOOP: stereo looper with layers, undo, half speed and reverse that stays on the bar",
+      "tags": [
+        "Recording",
+        "Effect"
+      ],
+      "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-loop.md"
+    },
+    {
       "slug": "Macro",
       "name": "Macro",
       "description": "JX-MACRO: eight named knobs, each moves up to four knobs of other modules",

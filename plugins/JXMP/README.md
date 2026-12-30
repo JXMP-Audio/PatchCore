@@ -30,6 +30,7 @@ Built-in modules by JXMP Audio for PatchCore. Their sockets are on the back of t
 | JX-CMP | Compressor | 14 HP | Stereo compressor: threshold, ratio, attack, release, makeup, mix; sidechain input with low cut, needle meter for the gain reduction. |
 | JX-EQ | Equalizer | 20 HP | Stereo equalizer: low shelf or cut, two bells, high shelf or cut; the curve is dragged on the display over the live spectrum, CV for every gain and frequency. |
 | JX-GRN | Grains | 20 HP | Granular texture from a sample or live sound: position, size, density, spray, pitch, detune, reverse, width; freeze, V/OCT, gate. |
+| JX-LOOP | Loop | 18 HP | Stereo looper up to 60 s: overdub, undo / redo, keep, half speed, reverse; starts and ends on the bar (transport or clock), saved with the patch; the loop is a ring in the window. |
 | JX-MACRO | Macro | 18 HP | Eight named knobs, each moves up to four knobs of other modules over their own ranges; CV in and out. |
 | JX-FLD | Folder | 6 HP | Wavefolder: fold up to 10x, symmetry, fold CV amount. Polyphonic. |
 | JX-STR | String | 14 HP | Plucked string (physical model, no oscillator): decay, brightness, damping, pluck position and hardness, wooden box; AUDIO IN makes any sound ring in the string. Polyphonic. |

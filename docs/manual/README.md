@@ -67,6 +67,7 @@ just happened; PatchCore checks your patch as you go. **View → Language** swit
 | <img src="img/jx-cmp-front.png" height="90"> | [JX-CMP](jx-cmp.md) · Compressor | Stereo compressor with sidechain and a needle meter. |
 | <img src="img/jx-eq-front.png" height="90"> | [JX-EQ](jx-eq.md) · Equalizer | Four bands, a curve to drag and the sound behind it. |
 | <img src="img/jx-grn-front.png" height="90"> | [JX-GRN](jx-grn.md) · Grains | Granular texture from a sample or live sound, with freeze. |
+| <img src="img/jx-loop-front.png" height="90"> | [JX-LOOP](jx-loop.md) · Loop | Stereo looper with layers, undo, half speed and reverse, always on the bar. |
 
 ## Mixing and routing
 
