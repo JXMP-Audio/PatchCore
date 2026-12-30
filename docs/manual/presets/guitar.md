@@ -37,21 +37,23 @@ V/OCT, GATE and velocity go straight to JX-STR and from there to JX-REV.
 
 ## Controls
 
-| To change | Module | Control | What it does |
-|---|---|---|---|
-| Nylon ↔ steel | JX-STR | BRIGHT | Left = nylon, right = steel. |
-| Finger ↔ pick | JX-STR | HARD | What plucks the string. |
-| Place of the hand | JX-STR | POSITION | Left = thin at the bridge, right = round and hollow. |
-| Ringing | JX-STR | DECAY | While the key is held. |
-| Muting | JX-STR | DAMP | After the key; fully left = palm-mute feel. |
-| Wooden box | JX-STR | BOX | 0 = solid body. |
-| Room | JX-REV | MIX | Amount. |
+The numbers are those in the picture at the top.
+
+| No. | To change | Module | Control | What it does |
+|---|---|---|---|---|
+| **1** | Nylon ↔ steel | JX-STR | BRIGHT | Left = nylon, right = steel. |
+| **2** | Finger ↔ pick | JX-STR | HARD | What plucks the string. |
+| **3** | Place of the hand | JX-STR | POSITION | Left = thin at the bridge, right = round and hollow. |
+| **4** | Ringing | JX-STR | DECAY | While the key is held. |
+| **5** | Muting | JX-STR | DAMP | After the key; fully left = palm-mute feel. |
+| **6** | Wooden box | JX-STR | BOX | 0 = solid body. |
+| **7** | Room | JX-REV | MIX | Amount. |
+| **8** | Volume of the whole preset | Host Audio | Level | The last knob before your speakers or DAW. |
 
 ## Good to know
 
 - With more than 8 notes the oldest one gives way.
 - The cables are on the back of the rack: `Tab` turns it round.
-- Volume of the whole preset: **Level** on Host Audio, at the right end.
 
 ## See also
 

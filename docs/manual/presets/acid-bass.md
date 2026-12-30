@@ -39,27 +39,29 @@ The first JX-ENV below stays up while keys overlap. It switches JX-SLW on only f
 - **Slide:** hold a key and press the next one before letting go. Separate notes do not slide.
 - **Accent:** hit a key hard.
 - Turn the mod wheel slowly while a pattern runs: that is the acid sweep.
+- For a hollow tone turn the rack round (`Tab`) and move the cable of JX-OSC from SAW to SQR.
 - The echo is set for 124 BPM.
 
 ## Controls
 
-| To change | Module | Control | What it does |
-|---|---|---|---|
-| Squelch | JX-FLT | RESONANCE | More = more whistle. Near the top it gets loud. |
-| Brightness | JX-FLT | CUTOFF | The starting point of the sweep. |
-| Depth of the snap | JX-FLT | ENV | How far each note opens the filter. |
-| Length of the snap | Lower row, 2nd JX-ENV | DECAY | Short = clicky, long = juicy. |
-| Slide time | Lower row, JX-AMP | LEVEL of channel 1 | More = slower slide, 0 = none. |
-| Dirt | JX-FLT | DRIVE | Warmer, then rougher. |
-| Square instead of saw | JX-OSC (back) | SQR socket | Move the cable from SAW to SQR for a hollow tone. |
-| Echo | JX-DLY | MIX, TIME | Amount and time (three sixteenths: 45 000 / BPM = ms). |
-| Volume | JX-MIX | MASTER | Volume before the effects. |
+The numbers are those in the picture at the top.
+
+| No. | To change | Module | Control | What it does |
+|---|---|---|---|---|
+| **1** | Squelch | JX-FLT | RESONANCE | More = more whistle. Near the top it gets loud. |
+| **2** | Brightness | JX-FLT | CUTOFF | The starting point of the sweep. |
+| **3** | Depth of the snap | JX-FLT | ENV | How far each note opens the filter. |
+| **4** | Length of the snap | Lower row, 2nd JX-ENV | DECAY | Short = clicky, long = juicy. |
+| **5** | Slide time | Lower row, JX-AMP | LEVEL of channel 1 | More = slower slide, 0 = none. |
+| **6** | Dirt | JX-FLT | DRIVE | Warmer, then rougher. |
+| **7** | Echo | JX-DLY | MIX, TIME | Amount and time (three sixteenths: 45 000 / BPM = ms). |
+| **8** | Volume | JX-MIX | MASTER | Volume before the effects. |
+| **9** | Volume of the whole preset | Host Audio | Level | The last knob before your speakers or DAW. |
 
 ## Good to know
 
 - One key at a time: a new note replaces the old one.
 - The cables are on the back of the rack: `Tab` turns it round.
-- Volume of the whole preset: **Level** on Host Audio, at the right end.
 
 ## See also
 

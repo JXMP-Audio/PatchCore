@@ -43,21 +43,23 @@ JX-OSC 1 runs at the played pitch, JX-OSC 2 at 14 × that. Each has its own enve
 
 ## Controls
 
-| To change | Module | Control | What it does |
-|---|---|---|---|
-| Bark | 3rd JX-OSC | FM | How much the two modulators bend the tone. 0 = plain sine. |
-| Body | JX-MIX | CH1 | Warm overtones. |
-| Ting | JX-MIX | CH2 | The metallic hammer; 0 = soft, no clink. |
-| Length of the ting | Lower row, 2nd JX-ENV | DECAY | Shorter = a dry tick. |
-| Length of the note | Lower row, 3rd JX-ENV | DECAY, RELEASE | While the key is held / after it. |
-| Chorus | JX-CHR | RATE, DEPTH, MIX | Speed, width and amount. |
-| Room | JX-REV | MIX | Amount of reverb. |
+The numbers are those in the picture at the top.
+
+| No. | To change | Module | Control | What it does |
+|---|---|---|---|---|
+| **1** | Bark | 3rd JX-OSC | FM | How much the two modulators bend the tone. 0 = plain sine. |
+| **2** | Body | JX-MIX | CH1 | Warm overtones. |
+| **3** | Ting | JX-MIX | CH2 | The metallic hammer; 0 = soft, no clink. |
+| **4** | Length of the ting | Lower row, 2nd JX-ENV | DECAY | Shorter = a dry tick. |
+| **5** | Length of the note | Lower row, 3rd JX-ENV | DECAY, RELEASE | While the key is held / after it. |
+| **6** | Chorus | JX-CHR | RATE, DEPTH, MIX | Speed, width and amount. |
+| **7** | Room | JX-REV | MIX | Amount of reverb. |
+| **8** | Volume of the whole preset | Host Audio | Level | The last knob before your speakers or DAW. |
 
 ## Good to know
 
 - With more than 10 notes the oldest one gives way.
 - The cables are on the back of the rack: `Tab` turns it round.
-- Volume of the whole preset: **Level** on Host Audio, at the right end.
 
 ## See also
 

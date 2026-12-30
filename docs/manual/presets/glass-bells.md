@@ -41,20 +41,22 @@ JX-OSC 1 (3.5 × the note) bends JX-OSC 2 through its own envelope and velocity.
 
 ## Controls
 
-| To change | Module | Control | What it does |
-|---|---|---|---|
-| Hardness of the strike | 2nd JX-OSC | FM | Less = glass, more = metal. |
-| Length of the strike | Lower row, 1st JX-ENV | DECAY | How long the metallic part lasts. |
-| Kind of bell | 1st JX-OSC | FREQ | Changes the ratio 3.5 : 1; small turns make very different bells. |
-| Length of the tail | Lower row, 2nd JX-ENV | DECAY, RELEASE | While held / after the key. |
-| Shimmer | JX-MIX | CH2 | The octave above. |
-| Space | JX-REV | MIX, DECAY | Amount and length of the hall. |
+The numbers are those in the picture at the top.
+
+| No. | To change | Module | Control | What it does |
+|---|---|---|---|---|
+| **1** | Hardness of the strike | 2nd JX-OSC | FM | Less = glass, more = metal. |
+| **2** | Length of the strike | Lower row, 1st JX-ENV | DECAY | How long the metallic part lasts. |
+| **3** | Kind of bell | 1st JX-OSC | FREQ | Changes the ratio 3.5 : 1; small turns make very different bells. |
+| **4** | Length of the tail | Lower row, 2nd JX-ENV | DECAY, RELEASE | While held / after the key. |
+| **5** | Shimmer | JX-MIX | CH2 | The octave above. |
+| **6** | Space | JX-REV | MIX, DECAY | Amount and length of the hall. |
+| **7** | Volume of the whole preset | Host Audio | Level | The last knob before your speakers or DAW. |
 
 ## Good to know
 
 - With more than 12 notes the oldest one gives way.
 - The cables are on the back of the rack: `Tab` turns it round.
-- Volume of the whole preset: **Level** on Host Audio, at the right end.
 
 ## See also
 

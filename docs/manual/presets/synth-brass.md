@@ -41,22 +41,24 @@ Channel 2 of JX-AMP multiplies the filter envelope by velocity before it reaches
 
 ## Controls
 
-| To change | Module | Control | What it does |
-|---|---|---|---|
-| Blow | JX-FLT | ENV | How far each note opens the filter. |
-| Start of the blow | Lower row, 1st JX-ENV | ATTACK | Short = stab, long = swell. |
-| Fall after the start | Lower row, 1st JX-ENV | DECAY, SUSTAIN | How fast and how far it darkens. |
-| Brightness | JX-FLT | CUTOFF | The darkest point. |
-| Width | Both JX-OSC | FREQ | Now 3 cents down and up; further = fatter. |
-| Chorus | JX-CHR | MIX | Amount. |
-| Volume | JX-AMP | LEVEL of channel 1 | Loudness of the sound. |
-| Hall | JX-REV | MIX | Amount. |
+The numbers are those in the picture at the top.
+
+| No. | To change | Module | Control | What it does |
+|---|---|---|---|---|
+| **1** | Blow | JX-FLT | ENV | How far each note opens the filter. |
+| **2** | Start of the blow | Lower row, 1st JX-ENV | ATTACK | Short = stab, long = swell. |
+| **3** | Fall after the start | Lower row, 1st JX-ENV | DECAY, SUSTAIN | How fast and how far it darkens. |
+| **4** | Brightness | JX-FLT | CUTOFF | The darkest point. |
+| **5** | Width | Both JX-OSC | FREQ | Now 3 cents down and up; further = fatter. |
+| **6** | Chorus | JX-CHR | MIX | Amount. |
+| **7** | Volume | JX-AMP | LEVEL of channel 1 | Loudness of the sound. |
+| **8** | Hall | JX-REV | MIX | Amount. |
+| **9** | Volume of the whole preset | Host Audio | Level | The last knob before your speakers or DAW. |
 
 ## Good to know
 
 - With more than 8 notes the oldest one gives way.
 - The cables are on the back of the rack: `Tab` turns it round.
-- Volume of the whole preset: **Level** on Host Audio, at the right end.
 
 ## See also
 

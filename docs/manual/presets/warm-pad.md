@@ -42,22 +42,24 @@ JX-LFO moves the pulse width of the second oscillator and, together with the whe
 
 ## Controls
 
-| To change | Module | Control | What it does |
-|---|---|---|---|
-| Brightness | JX-FLT | CUTOFF | Right = brighter. |
-| Width | 1st JX-OSC | DETUNE | How far its three saws are apart. |
-| Fade in | Lower row, 2nd JX-ENV | ATTACK | 0.65 s now. |
-| Fade out | Lower row, 2nd JX-ENV | RELEASE | 1.7 s now. |
-| Drift | Lower row, JX-MIX | CH1 | How far the filter moves on its own; 0 = still. |
-| Drift speed | JX-LFO | RATE | One sway takes about 8 s. |
-| Range of the wheel | Lower row, JX-MIX | CH2 | How far the wheel opens the filter. |
-| Space | JX-REV | MIX, SIZE | Amount and size. |
+The numbers are those in the picture at the top.
+
+| No. | To change | Module | Control | What it does |
+|---|---|---|---|---|
+| **1** | Brightness | JX-FLT | CUTOFF | Right = brighter. |
+| **2** | Width | 1st JX-OSC | DETUNE | How far its three saws are apart. |
+| **3** | Fade in | Lower row, 2nd JX-ENV | ATTACK | 0.65 s now. |
+| **4** | Fade out | Lower row, 2nd JX-ENV | RELEASE | 1.7 s now. |
+| **5** | Drift | Lower row, JX-MIX | CH1 | How far the filter moves on its own; 0 = still. |
+| **6** | Drift speed | JX-LFO | RATE | One sway takes about 8 s. |
+| **7** | Range of the wheel | Lower row, JX-MIX | CH2 | How far the wheel opens the filter. |
+| **8** | Space | JX-REV | MIX, SIZE | Amount and size. |
+| **9** | Volume of the whole preset | Host Audio | Level | The last knob before your speakers or DAW. |
 
 ## Good to know
 
 - With more than 10 notes the oldest one gives way.
 - The cables are on the back of the rack: `Tab` turns it round.
-- Volume of the whole preset: **Level** on Host Audio, at the right end.
 
 ## See also
 

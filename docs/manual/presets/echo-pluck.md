@@ -42,21 +42,23 @@ Saw + low square → JX-FLT (envelope × velocity) → JX-AMP → two JX-DLY sid
 
 ## Controls
 
-| To change | Module | Control | What it does |
-|---|---|---|---|
-| Echo times | 1st / 2nd JX-DLY | TIME | Left / right side. |
-| Echo count | Both JX-DLY | FEEDBACK | More = longer trail. |
-| Echo level | Both JX-DLY | MIX | 0 = dry. |
-| Snap | Lower row, 1st JX-ENV | DECAY | Short = tick, long = "piaow". |
-| Brightness | JX-FLT | CUTOFF, ENV | Where it starts, how far it opens. |
-| Wood | JX-MIX | CH2 | The square an octave below. |
-| Room | JX-REV | MIX | Amount. |
+The numbers are those in the picture at the top.
+
+| No. | To change | Module | Control | What it does |
+|---|---|---|---|---|
+| **1** | Echo times | 1st / 2nd JX-DLY | TIME | Left / right side. |
+| **2** | Echo count | Both JX-DLY | FEEDBACK | More = longer trail. |
+| **3** | Echo level | Both JX-DLY | MIX | 0 = dry. |
+| **4** | Snap | Lower row, 1st JX-ENV | DECAY | Short = tick, long = "piaow". |
+| **5** | Brightness | JX-FLT | CUTOFF, ENV | Where it starts, how far it opens. |
+| **6** | Wood | JX-MIX | CH2 | The square an octave below. |
+| **7** | Room | JX-REV | MIX | Amount. |
+| **8** | Volume of the whole preset | Host Audio | Level | The last knob before your speakers or DAW. |
 
 ## Good to know
 
 - With more than 8 notes the oldest one gives way.
 - The cables are on the back of the rack: `Tab` turns it round.
-- Volume of the whole preset: **Level** on Host Audio, at the right end.
 
 ## See also
 

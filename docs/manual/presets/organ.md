@@ -43,26 +43,28 @@ The mod wheel goes through JX-SLW to RATE of JX-CHR (pitch sway) and to both JX-
 
 ## Controls
 
-| To change | Module | Control | What it does |
-|---|---|---|---|
-| Drawbar 16' | Top row, 1st JX-MIX | CH1 | An octave below: weight. |
-| Drawbar 8' | Top row, 1st JX-MIX | CH2 | The played note. |
-| Drawbar 5⅓' | Top row, 1st JX-MIX | CH3 | A fifth above: the hollow organ colour. |
-| Drawbar 4' | Top row, 1st JX-MIX | CH4 | An octave above: brightness. |
-| Percussion | Top row, 2nd JX-MIX | CH2 | The "tock" at the start of a note; 0 = off. |
-| Percussion length | Middle row, 2nd JX-ENV | DECAY | 0.3 s now. |
-| Slow speed of the rotor | Both JX-LFO (set them the same) | RATE | 0.7 Hz now. |
-| How much faster with the wheel | Both JX-LFO (set them the same) | RATE CV | More = faster at the top. |
-| Speeding up / slowing down | JX-SLW | RISE / FALL | How heavy the rotor is. |
-| Vibrato depth | JX-CHR | DEPTH | How far the pitch sways. |
-| Tremolo depth | Middle row, last two JX-MIX | CH2 | How much the loudness swings; 0 = none. |
-| Room | JX-REV | MIX | Amount. |
+The numbers are those in the picture at the top.
+
+| No. | To change | Module | Control | What it does |
+|---|---|---|---|---|
+| **1** | Drawbar 16' | Top row, 1st JX-MIX | CH1 | An octave below: weight. |
+| **2** | Drawbar 8' | Top row, 1st JX-MIX | CH2 | The played note. |
+| **3** | Drawbar 5⅓' | Top row, 1st JX-MIX | CH3 | A fifth above: the hollow organ colour. |
+| **4** | Drawbar 4' | Top row, 1st JX-MIX | CH4 | An octave above: brightness. |
+| **5** | Percussion | Top row, 2nd JX-MIX | CH2 | The "tock" at the start of a note; 0 = off. |
+| **6** | Percussion length | Middle row, 2nd JX-ENV | DECAY | 0.3 s now. |
+| **7** | Slow speed of the rotor | Both JX-LFO (set them the same) | RATE | 0.7 Hz now. |
+| **8** | How much faster with the wheel | Both JX-LFO (set them the same) | RATE CV | More = faster at the top. |
+| **9** | Speeding up / slowing down | JX-SLW | RISE / FALL | How heavy the rotor is. |
+| **10** | Vibrato depth | JX-CHR | DEPTH | How far the pitch sways. |
+| **11** | Tremolo depth | Middle row, last two JX-MIX | CH2 | How much the loudness swings; 0 = none. |
+| **12** | Room | JX-REV | MIX | Amount. |
+| **13** | Volume of the whole preset | Host Audio | Level | The last knob before your speakers or DAW. |
 
 ## Good to know
 
 - With more than 10 notes the oldest one gives way.
 - The cables are on the back of the rack: `Tab` turns it round.
-- Volume of the whole preset: **Level** on Host Audio, at the right end.
 
 ## See also
 

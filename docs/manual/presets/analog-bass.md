@@ -39,19 +39,22 @@ flowchart LR
 
 ## Controls
 
-| To change | Module | Control | What it does |
-|---|---|---|---|
-| Brightness | JX-FLT | CUTOFF | Right = brighter, left = darker. |
-| Bite | JX-FLT | ENV | How far each note opens the filter. |
-| Length of the bite | JX-ENV 1 (lower row, left) | DECAY | Short = plucky, long = "wow". |
-| Fade after the key | JX-ENV 2 (lower row, right) | RELEASE | How long the note rings on. |
-| Warm movement | JX-OSC 2 | FREQ | 4 cents up now; further = faster beating. |
-| Low end | JX-CONSOLE (`F3`) | SUB fader | Level of the clean sine. |
+The numbers are those in the picture at the top.
+
+| No. | To change | Module | Control | What it does |
+|---|---|---|---|---|
+| **1** | Brightness | JX-FLT | CUTOFF | Right = brighter, left = darker. |
+| **2** | Bite | JX-FLT | ENV | How far each note opens the filter. |
+| **3** | Length of the bite | JX-ENV 1 (lower row, left) | DECAY | Short = plucky, long = "wow". |
+| **4** | Fade after the key | JX-ENV 2 (lower row, right) | RELEASE | How long the note rings on. |
+| **5** | Warm movement | JX-OSC 2 | FREQ | 4 cents up now; further = faster beating. |
+| **6** | Low end | JX-CONSOLE (`F3`) | SUB fader | Level of the clean sine. |
+| **7** | Volume of the whole preset | Host Audio | Level | The last knob before your speakers or DAW. |
 
 ## Good to know
 
 - One key at a time: a new note replaces the old one.
-- Volume of the whole preset: **Level** on Host Audio, at the right end.
+- The cables are on the back of the rack: `Tab` turns it round.
 
 ## See also
 

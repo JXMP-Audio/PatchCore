@@ -36,21 +36,23 @@ The same module as in Guitar, only set differently: longer DAMP, POSITION near t
 
 ## Controls
 
-| To change | Module | Control | What it does |
-|---|---|---|---|
-| Ringing after the key | JX-STR | DAMP | Left = dry, right = everything blends. |
-| Ringing while held | JX-STR | DECAY | 9 s now. |
-| Roundness | JX-STR | POSITION | Right = rounder. |
-| Finger | JX-STR | HARD | Right = more nail. |
-| Brightness | JX-STR | BRIGHT | Right = metal strings. |
-| Volume | JX-MIX | CH1 | Before the hall. |
-| Hall | JX-REV | MIX, DECAY | Amount and length. |
+The numbers are those in the picture at the top.
+
+| No. | To change | Module | Control | What it does |
+|---|---|---|---|---|
+| **1** | Ringing after the key | JX-STR | DAMP | Left = dry, right = everything blends. |
+| **2** | Ringing while held | JX-STR | DECAY | 9 s now. |
+| **3** | Roundness | JX-STR | POSITION | Right = rounder. |
+| **4** | Finger | JX-STR | HARD | Right = more nail. |
+| **5** | Brightness | JX-STR | BRIGHT | Right = metal strings. |
+| **6** | Volume | JX-MIX | CH1 | Before the hall. |
+| **7** | Hall | JX-REV | MIX, DECAY | Amount and length. |
+| **8** | Volume of the whole preset | Host Audio | Level | The last knob before your speakers or DAW. |
 
 ## Good to know
 
 - With more than 16 notes the oldest one gives way.
 - The cables are on the back of the rack: `Tab` turns it round.
-- Volume of the whole preset: **Level** on Host Audio, at the right end.
 
 ## See also
 

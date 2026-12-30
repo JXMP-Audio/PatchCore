@@ -39,21 +39,23 @@ Both saws → JX-FLT at 12 dB → JX-AMP → JX-CHR in ENSMBL mode, which is whe
 
 ## Controls
 
-| To change | Module | Control | What it does |
-|---|---|---|---|
-| Orchestra | JX-CHR | MIX, DEPTH | MIX left = a plain organ-like tone, right = many players. |
-| Violins | JX-MIX | CH2 | The octave above. |
-| Cellos | JX-MIX | CH1 | The played octave. |
-| Brightness | JX-FLT | CUTOFF | Right = more bow. |
-| Bow speed | JX-ENV | ATTACK | Short = stabs, long = swells. |
-| Fade out | JX-ENV | RELEASE | 0.55 s now. |
-| Hall | JX-REV | MIX | Amount. |
+The numbers are those in the picture at the top.
+
+| No. | To change | Module | Control | What it does |
+|---|---|---|---|---|
+| **1** | Orchestra | JX-CHR | MIX, DEPTH | MIX left = a plain organ-like tone, right = many players. |
+| **2** | Violins | JX-MIX | CH2 | The octave above. |
+| **3** | Cellos | JX-MIX | CH1 | The played octave. |
+| **4** | Brightness | JX-FLT | CUTOFF | Right = more bow. |
+| **5** | Bow speed | JX-ENV | ATTACK | Short = stabs, long = swells. |
+| **6** | Fade out | JX-ENV | RELEASE | 0.55 s now. |
+| **7** | Hall | JX-REV | MIX | Amount. |
+| **8** | Volume of the whole preset | Host Audio | Level | The last knob before your speakers or DAW. |
 
 ## Good to know
 
 - With more than 10 notes the oldest one gives way.
 - The cables are on the back of the rack: `Tab` turns it round.
-- Volume of the whole preset: **Level** on Host Audio, at the right end.
 
 ## See also
 

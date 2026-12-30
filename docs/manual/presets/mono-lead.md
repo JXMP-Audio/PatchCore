@@ -42,22 +42,24 @@ V/OCT passes JX-SLW, so the pitch glides. JX-LFO × mod wheel (the JX-AMP below)
 
 ## Controls
 
-| To change | Module | Control | What it does |
-|---|---|---|---|
-| Glide | JX-SLW | RISE, FALL | Time to reach a higher / lower note (28 ms); left = none. |
-| Vibrato speed | JX-LFO | RATE | 5.5 Hz now. |
-| Vibrato depth | Lower row, JX-AMP | LEVEL of channel 1 | The most the wheel can add. |
-| Brightness | JX-FLT | CUTOFF | Right = more cutting. |
-| Body | JX-MIX | CH2 | Level of the saw an octave below. |
-| Attack | Lower row, 2nd JX-ENV | ATTACK | Longer = softer start. |
-| Echo | JX-DLY | TIME, FEEDBACK, MIX | Dotted eighth = 45 000 / BPM in ms. |
-| Room | JX-REV | MIX | Amount of reverb. |
+The numbers are those in the picture at the top.
+
+| No. | To change | Module | Control | What it does |
+|---|---|---|---|---|
+| **1** | Glide | JX-SLW | RISE, FALL | Time to reach a higher / lower note (28 ms); left = none. |
+| **2** | Vibrato speed | JX-LFO | RATE | 5.5 Hz now. |
+| **3** | Vibrato depth | Lower row, JX-AMP | LEVEL of channel 1 | The most the wheel can add. |
+| **4** | Brightness | JX-FLT | CUTOFF | Right = more cutting. |
+| **5** | Body | JX-MIX | CH2 | Level of the saw an octave below. |
+| **6** | Attack | Lower row, 2nd JX-ENV | ATTACK | Longer = softer start. |
+| **7** | Echo | JX-DLY | TIME, FEEDBACK, MIX | Dotted eighth = 45 000 / BPM in ms. |
+| **8** | Room | JX-REV | MIX | Amount of reverb. |
+| **9** | Volume of the whole preset | Host Audio | Level | The last knob before your speakers or DAW. |
 
 ## Good to know
 
 - One key at a time: a new note replaces the old one.
 - The cables are on the back of the rack: `Tab` turns it round.
-- Volume of the whole preset: **Level** on Host Audio, at the right end.
 
 ## See also
 
