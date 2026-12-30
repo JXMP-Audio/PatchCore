@@ -16,7 +16,9 @@ Twice, at two speeds.
 ```mermaid
 flowchart LR
   N1[JX-RND: fast] --> Q1[JX-QNT] --> S1[JX-STR] --> M[JX-MIX] --> D[2 × JX-DLY] --> R[JX-REV] --> O[audio out]
+  N1 -->|pluck| S1
   N2[JX-RND: slow] --> Q2[JX-QNT, −1 octave] --> S2[JX-STR] --> M
+  N2 -->|pluck| S2
 ```
 
 ## Quick start
@@ -53,7 +55,7 @@ The numbers are those in the picture at the top.
 
 ## Good to know
 
-- When the same note comes twice in a row, the string is not plucked again: that makes the pauses.
+- There is no clock: each JX-RND runs at its own RATE, so the tempo and the play button of PatchCore change nothing here.
 - The cables are on the back of the rack: `Tab` turns it round.
 
 ## See also
