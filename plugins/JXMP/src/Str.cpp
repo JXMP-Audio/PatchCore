@@ -25,7 +25,7 @@ struct Str : engine::Module {
 	dsp::BooleanTrigger test;
 	/** For the window: the last plucked string, its pitch (V), where it is plucked and how far it swings (0..1) */
 	int shown = 0;
-	float swing = 0.f;
+	float swing = 0.f, flash = 0.f;
 	std::atomic<float> showPitch{0.f}, showPosition{0.2f}, showSwing{0.f};
 
 	static float seconds(float knob, float shortest, float ratio) {
@@ -102,6 +102,7 @@ struct Str : engine::Module {
 				s.position = params[POSITION_PARAM].getValue() + inputs[POSITION_INPUT].getPolyVoltage(c) / 10.f * 0.48f;
 				strings[c].pluck(freq[c], 0.8f + (hit - 0.8f) * amount, s);
 				shown = c;
+				flash = 1.f;
 				showPosition = math::clamp(s.position, 0.02f, 0.5f);
 			}
 			const bool held = gates[c].isHigh() || (c == 0 && button) || (driven && !gated);
@@ -116,7 +117,9 @@ struct Str : engine::Module {
 			}
 		}
 		outputs[OUT_OUTPUT].setChannels(channels);
-		lights[TEST_LIGHT].setBrightnessSmooth(button ? 1.f : swing * 0.5f, args.sampleTime);
+		// One clear blink per pluck, by hand or from a gate
+		flash = std::max(flash - args.sampleTime / 0.15f, 0.f);
+		lights[TEST_LIGHT].setBrightness(button ? 1.f : flash);
 	}
 
 private:
@@ -215,7 +218,7 @@ struct StrWidget : JXMPModuleWidget {
 		knob(math::Vec(xs[0], 109.5f), Str::BOX_PARAM, 7.f, st::CAP_WHITE, 0.f, 1.f, percent);
 		label(math::Vec(xs[1], 102.f), "TUNE", size);
 		knob(math::Vec(xs[1], 109.5f), Str::TUNE_PARAM, 7.f, st::CAP_GREY, -1.f, 1.f, {{-1.f, "-1"}, {-0.5f, ""}, {0.f, ""}, {0.5f, ""}, {1.f, "+1"}});
-		label(math::Vec(xs[2], 102.f), "TEST", size);
+		label(math::Vec(xs[2], 102.f), "PLUCK", size);
 		addParam(createLightParamCentered<VCVLightBezel<WhiteLight>>(mm2px(math::Vec(xs[2], 109.5f)), module, Str::TEST_PARAM, Str::TEST_LIGHT));
 
 		// Back: sockets

@@ -33,7 +33,7 @@ flowchart LR
 ## Quick start
 
 1. Host MIDI V/OCT, GATE and VELOCITY → **V/OCT**, **GATE**, **VELOCITY**; **OUT** to the console.
-2. Play, or press **TEST** to pluck without a keyboard.
+2. Play, or press **PLUCK** to play without a keyboard.
 
 ## Front panel
 
@@ -48,7 +48,7 @@ flowchart LR
 | VELOCITY | 0 … 100 % (70) | How much VELOCITY (socket) changes loudness and brightness. |
 | BOX | 0 … 100 % (50) | The wooden box; 0 = the bare string. |
 | TUNE | −100 … +100 cents (0) | Fine tuning. |
-| TEST | button | Plucks the first string; hold it to let it ring. |
+| PLUCK | button | Plucks the first string; hold it to let it ring. It blinks at every pluck, also from a gate. |
 
 ## Back panel (sockets)
 
