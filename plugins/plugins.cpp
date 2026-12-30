@@ -1261,6 +1261,7 @@ static void initStatic__JXMP()
         p->addModel(modelJXMPReverb);
         p->addModel(modelJXMPChorus);
         p->addModel(modelJXMPFolder);
+        p->addModel(modelJXMPString);
         p->addModel(modelJXMPRing);
         p->addModel(modelJXMPLogic);
         p->addModel(modelJXMPSwitch);

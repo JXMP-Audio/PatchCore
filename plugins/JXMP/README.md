@@ -26,6 +26,7 @@ Built-in modules by JXMP Audio for PatchCore. Their sockets are on the back of t
 | JX-REV | Reverb | 12 HP | Stereo plate / hall / room reverb: size, decay 0.2–12 s, predelay, tone, mix, CV. |
 | JX-CHR | Chorus | 10 HP | Stereo chorus and ensemble: rate, depth, mix, CV. |
 | JX-FLD | Folder | 6 HP | Wavefolder: fold up to 10x, symmetry, fold CV amount. Polyphonic. |
+| JX-STR | String | 14 HP | Plucked string (physical model, no oscillator): decay, brightness, damping, pluck position and hardness, wooden box; AUDIO IN makes any sound ring in the string. Polyphonic. |
 | JX-RNG | Ring | 6 HP | Ring modulator A x B with dry/wet. Polyphonic. |
 | JX-LGC | Logic | 8 HP | AND, OR, XOR, NOT A of two gates, and a comparator with threshold. Polyphonic. |
 | JX-SW | Switch | 8 HP | Sequential switch 4 > 1 and 1 > 4, length 2–4, clock and reset. |

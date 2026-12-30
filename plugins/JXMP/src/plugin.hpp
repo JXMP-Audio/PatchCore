@@ -42,6 +42,7 @@ extern Model* modelJXMPDrums;
 extern Model* modelJXMPReverb;
 extern Model* modelJXMPChorus;
 extern Model* modelJXMPFolder;
+extern Model* modelJXMPString;
 extern Model* modelJXMPRing;
 extern Model* modelJXMPLogic;
 extern Model* modelJXMPSwitch;

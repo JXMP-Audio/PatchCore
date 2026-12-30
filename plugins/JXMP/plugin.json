@@ -298,6 +298,16 @@
       "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-fld.md"
     },
     {
+      "slug": "String",
+      "name": "String",
+      "description": "JX-STR: plucked string without an oscillator, any sound can make it ring",
+      "tags": [
+        "Physical modeling",
+        "Polyphonic"
+      ],
+      "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-str.md"
+    },
+    {
       "slug": "Ring",
       "name": "Ring",
       "description": "JX-RNG: ring modulator with dry/wet",
