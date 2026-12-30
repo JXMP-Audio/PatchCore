@@ -222,6 +222,17 @@
       "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-clk.md"
     },
     {
+      "slug": "Arpeggiator",
+      "name": "Arpeggiator",
+      "description": "JX-ARP: arpeggiator with eight orders, ten rhythms and hold, on its own tempo, the transport or a clock",
+      "tags": [
+        "Arpeggiator",
+        "Sequencer",
+        "Polyphonic"
+      ],
+      "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-arp.md"
+    },
+    {
       "slug": "Euclid",
       "name": "Euclid",
       "description": "JX-EUC: four Euclidean rhythm tracks with steps, hits, rotate, gate and accent outputs",

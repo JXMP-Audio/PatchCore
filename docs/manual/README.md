@@ -51,6 +51,7 @@ just happened; PatchCore checks your patch as you go. **View → Language** swit
 |---|---|---|
 | <img src="img/jx-edit-front.png" height="90"> | [JX-EDIT](jx-edit.md) · Editor | Piano roll for whole songs (F4). |
 | <img src="img/jx-clk-front.png" height="90"> | [JX-CLK](jx-clk.md) · Clock | Master clock with divisions and swing. |
+| <img src="img/jx-arp-front.png" height="90"> | [JX-ARP](jx-arp.md) · Arpeggiator | Plays a held chord note by note: eight orders, ten rhythms, hold. |
 | <img src="img/jx-seq-front.png" height="90"> | [JX-SEQ](jx-seq.md) · SEQ | Eight-step sequencer. |
 | <img src="img/jx-euc-front.png" height="90"> | [JX-EUC](jx-euc.md) · Euclid | Four Euclidean rhythm tracks. |
 | <img src="img/jx-qnt-front.png" height="90"> | [JX-QNT](jx-qnt.md) · Quantizer | Pitch to the nearest note of a scale. |
