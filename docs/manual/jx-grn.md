@@ -36,7 +36,7 @@ flowchart LR
 
 | Control | Range | What it does |
 |---|---|---|
-| Window | | The sound, the position (green) and every grain: above the line its left side, below its right side, the height is its loudness. Click or drag to move POSITION. |
+| Window | | The sound, the position (the small triangle) and every grain: above the line its left side, below its right side, the height is its loudness. Click or drag to move POSITION. |
 | POSITION | 0 … 100 % (40) | Where the grains are taken from. Live: 100 % is now, 0 % is 4 s ago. |
 | SIZE | 10 ms … 1 s (160 ms) | How long a grain is. |
 | DENSITY | 1 … 100 per second (20) | How many grains start in a second. |
