@@ -53,6 +53,9 @@ RACK_FILES += override/ModuleWidget.cpp
 RACK_FILES += override/OpenGlWidget.cpp
 RACK_FILES += override/RackScrollWidget.cpp
 RACK_FILES += override/Scene.cpp
+ifeq ($(WINDOWS),true)
+RACK_FILES += override/winmath.cpp
+endif
 RACK_FILES += patchcore/PatchCore.cpp
 RACK_FILES += patchcore/BackPanel.cpp
 RACK_FILES += patchcore/Presets.cpp
