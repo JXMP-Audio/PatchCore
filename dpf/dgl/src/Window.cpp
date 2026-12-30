@@ -388,6 +388,42 @@ bool Window::setCursor(const MouseCursor cursor)
         && puglSetCursor(pData->view, static_cast<PuglCursor>(cursor)) == PUGL_SUCCESS;
 }
 
+bool Window::lockPointer(const double x, const double y)
+{
+    if (! pData->pointerLocked && pData->view != nullptr && puglSetPointerHidden(pData->view, true))
+    {
+        pData->pointerLock.start(x, y);
+        pData->pointerLocked = true;
+    }
+    return pData->pointerLocked;
+}
+
+void Window::unlockPointer()
+{
+    if (! pData->pointerLocked)
+        return;
+
+    pData->pointerLocked = false;
+    double x = pData->pointerLock.anchorX, y = pData->pointerLock.anchorY;
+    puglWarpPointer(pData->view, x, y);
+    puglSetPointerHidden(pData->view, false);
+}
+
+bool Window::isPointerLocked() const noexcept
+{
+    return pData->pointerLocked;
+}
+
+void Window::pointerLockMotion(const double x, const double y, double& dx, double& dy)
+{
+    if (pData->pointerLock.motion(x, y, dx, dy))
+    {
+        double nx = pData->pointerLock.anchorX, ny = pData->pointerLock.anchorY;
+        if (puglWarpPointer(pData->view, nx, ny))
+            pData->pointerLock.warped(nx, ny);
+    }
+}
+
 bool Window::addIdleCallback(IdleCallback* const callback, const uint timerFrequencyInMs)
 {
     DISTRHO_SAFE_ASSERT_RETURN(callback != nullptr, false)

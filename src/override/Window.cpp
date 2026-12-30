@@ -60,6 +60,7 @@
 
 // PatchCore development MCP bridge (patchcore/PatchCore.hpp; empty unless the local DevBridge.cpp is built in)
 namespace rack { namespace patchcore {
+bool lockCursor();
 void devBridgeDraw(NVGcontext* vg);
 void devBridgeFrameDone(int fbWidth, int fbHeight);
 } }
@@ -147,6 +148,8 @@ enum ScreenshotStep {
 
 struct Window::Internal {
 	std::string lastWindowTitle;
+	/** PatchCore: a knob is being dragged, its pointer stays where it is */
+	bool cursorLocked = false;
 
 	CardinalBaseUI* ui = nullptr;
 	DGL_NAMESPACE::NanoTopLevelWidget* tlw = nullptr;
@@ -803,6 +806,9 @@ void Window::cursorLock() {
 		return;
 
 	emscripten_request_pointerlock(internal->tlw->getWindow().getApp().getClassName(), false);
+#elif !defined(DISTRHO_OS_MAC)
+	// PatchCore: the pointer goes away with the first move (CardinalUI::onMotion), so a mere click does not blink
+	internal->cursorLocked = patchcore::lockCursor() && internal->tlw != nullptr;
 #endif
 }
 
@@ -813,6 +819,10 @@ void Window::cursorUnlock() {
 		return;
 
 	emscripten_exit_pointerlock();
+#else
+	internal->cursorLocked = false;
+	if (internal->tlw != nullptr)
+		internal->tlw->getWindow().unlockPointer();
 #endif
 }
 
@@ -822,8 +832,10 @@ bool Window::isCursorLocked() {
 	EmscriptenPointerlockChangeEvent status;
 	if (emscripten_get_pointerlock_status(&status) == EMSCRIPTEN_RESULT_SUCCESS)
 		return status.isActive;
-#endif
 	return false;
+#else
+	return internal->cursorLocked;
+#endif
 }
 
 

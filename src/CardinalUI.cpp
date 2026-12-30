@@ -309,6 +309,7 @@ class CardinalUI : public CardinalBaseUI,
   #endif
 
     rack::math::Vec lastMousePos;
+    DGL_NAMESPACE::Point<double> lastEventPos;
     WindowParameters windowParameters;
     int rateLimitStep = 0;
    #if defined(DISTRHO_OS_WASM) && ! CARDINAL_VARIANT_MINI
@@ -1048,6 +1049,21 @@ protected:
        #ifdef DPF_RUNTIME_TESTING
         if (inSelfTest) return false;
        #endif
+
+        // PatchCore: a knob is dragged with the pointer hidden and held in place, only the way it went counts
+        if (context->window->isCursorLocked() && ! rack::patchcore::devBridgeHoldsMouse()
+            && getWindow().lockPointer(lastEventPos.getX(), lastEventPos.getY()))
+        {
+            double dx, dy;
+            getWindow().pointerLockMotion(ev.pos.getX(), ev.pos.getY(), dx, dy);
+            if (dx == 0.0 && dy == 0.0)
+                return true;
+
+            const ScopedContext sc(this, glfwMods(ev.mod));
+            return context->event->handleHover(lastMousePos, rack::math::Vec(dx, dy).div(getScaleFactor()));
+        }
+
+        lastEventPos = ev.pos;
 
         const rack::math::Vec mousePos = rack::math::Vec(ev.pos.getX(), ev.pos.getY()).div(getScaleFactor()).round();
         const rack::math::Vec mouseDelta = mousePos.minus(lastMousePos);

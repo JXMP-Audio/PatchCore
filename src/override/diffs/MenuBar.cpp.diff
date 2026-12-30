@@ -1,6 +1,6 @@
 --- ../Rack/src/app/MenuBar.cpp	2026-10-28 23:11:03.964293103 +0100
 +++ MenuBar.cpp	2026-10-29 13:44:20.114495985 +0100
-@@ -1,8 +1,33 @@
+@@ -1,13 +1,39 @@
 +/*
 + * DISTRHO Cardinal Plugin
 + * Copyright (C) 2021-2024 Filipe Coelho <falktx@falktx.com>
@@ -36,7 +36,13 @@
  #include <app/MenuBar.hpp>
  #include <app/TipWindow.hpp>
  #include <widget/OpaqueWidget.hpp>
-@@ -15,6 +40,7 @@
+ #include <ui/Button.hpp>
+ #include <ui/MenuItem.hpp>
++#include <ui/MenuOverlay.hpp>
+ #include <ui/MenuSeparator.hpp>
+ #include <ui/SequentialLayout.hpp>
+ #include <ui/Slider.hpp>
+@@ -15,6 +41,7 @@
  #include <ui/ProgressBar.hpp>
  #include <ui/Label.hpp>
  #include <engine/Engine.hpp>
@@ -44,7 +50,7 @@
  #include <window/Window.hpp>
  #include <asset.hpp>
  #include <context.hpp>
-@@ -25,18 +51,49 @@
+@@ -25,18 +52,127 @@
  #include <patch.hpp>
  #include <library.hpp>
  
@@ -52,6 +58,8 @@
 +#include "../CardinalRemote.hpp"
 +#include "../CardinalPluginContext.hpp"
 +#include "../patchcore/PatchCore.hpp"
++#include <patchcore/Editor.hpp>
++#include <patchcore/Mixer.hpp>
 +#include "DistrhoPlugin.hpp"
 +#include "DistrhoStandaloneUtils.hpp"
 +
@@ -77,17 +85,93 @@
  
  
  struct MenuButton : ui::Button {
++	// PatchCore: a menu bar as in desktop apps. The open menu covers the window, so a click on another title only
++	// closes it; that title then opens right away (one click, not two). Nothing opens by just hovering.
++	static MenuButton*& openButton() {
++		static MenuButton* b = nullptr;
++		return b;
++	}
++	static widget::Widget*& openOverlay() {
++		static widget::Widget* o = nullptr;
++		return o;
++	}
++	/** Set for a moment when the menu closed: the title under the mouse then opens */
++	static int& switchFrames() {
++		static int n = 0;
++		return n;
++	}
++	static MenuButton*& closedButton() {
++		static MenuButton* b = nullptr;
++		return b;
++	}
++
++	/** Remembers the menu this button just opened (the newest overlay in the scene) */
++	void rememberMenu() {
++		openButton() = nullptr;
++		openOverlay() = nullptr;
++		for (auto it = APP->scene->children.rbegin(); it != APP->scene->children.rend(); ++it) {
++			if (dynamic_cast<ui::MenuOverlay*>(*it)) {
++				openButton() = this;
++				openOverlay() = *it;
++				return;
++			}
++		}
++	}
++
++	static bool menuStillOpen() {
++		if (openOverlay() == nullptr)
++			return false;
++		for (widget::Widget* const w : APP->scene->children)
++			if (w == openOverlay())
++				return true;
++		return false;
++	}
++
++	bool mouseOver() {
++		return math::Rect(getAbsoluteOffset(math::Vec()), box.size).contains(APP->scene->getMousePos());
++	}
++
++	void onDragDrop(const DragDropEvent& e) override {
++		ui::Button::onDragDrop(e);
++		if (e.origin == this)
++			rememberMenu();
++	}
++
  	void step() override {
 -		box.size.x = bndLabelWidth(APP->window->vg, -1, text.c_str()) + 1.0;
 +		if (patchcore::enabled())
 +			box.size.x = patchcore::menuButtonWidth(text);
 +		else
 +			box.size.x = bndLabelWidth(APP->window->vg, -1, text.c_str()) + 1.0;
++
++		// The menu just closed (a click outside it): remember for two frames which title it belonged to
++		if (openButton() != nullptr && !menuStillOpen()) {
++			closedButton() = openButton();
++			openButton() = nullptr;
++			openOverlay() = nullptr;
++			switchFrames() = 2;
++		}
++		static double lastFrame = -1.0;
++		if (APP->window->getFrameTime() != lastFrame) {
++			lastFrame = APP->window->getFrameTime();
++			if (switchFrames() > 0)
++				--switchFrames();
++		}
++		if (switchFrames() > 0 && closedButton() != this && mouseOver()) {
++			switchFrames() = 0;
++			ActionEvent eAction;
++			onAction(eAction);
++			rememberMenu();
++		}
  		Widget::step();
  	}
++
  	void draw(const DrawArgs& args) override {
 +		if (patchcore::enabled()) {
-+			const bool hovered = APP->event->hoveredWidget == this || APP->event->draggedWidget == this;
++			// While a menu is open the overlay takes the hover: highlight its title and the one under the mouse
++			const bool menuOpen = openButton() != nullptr && menuStillOpen();
++			const bool hovered = APP->event->hoveredWidget == this || APP->event->draggedWidget == this
++			                  || (menuOpen && (openButton() == this || mouseOver()));
 +			patchcore::drawMenuButton(args.vg, box.size, text, hovered);
 +			Widget::draw(args);
 +			return;
@@ -95,7 +179,7 @@
  		BNDwidgetState state = BND_DEFAULT;
  		if (APP->event->hoveredWidget == this)
  			state = BND_HOVER;
-@@ -48,79 +105,238 @@
+@@ -48,79 +184,176 @@
  };
  
  
@@ -184,10 +268,6 @@
 -		menu->addChild(createMenuItem("Open", RACK_MOD_CTRL_NAME "+O", []() {
 -			APP->patch->loadDialog();
 +#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
-+		menu->addChild(createMenuItem("New (factory template)", "", []() {
-+			patchUtils::loadTemplateDialog(true);
- 		}));
- 
 +#ifndef DISTRHO_OS_WASM
 +		constexpr const char* const OpenName = "Open...";
 +#else
@@ -195,8 +275,8 @@
 +#endif
 +		menu->addChild(createMenuItem(OpenName, RACK_MOD_CTRL_NAME "+O", []() {
 +			patchUtils::loadDialog();
-+		}));
-+
+ 		}));
+ 
 +		const std::string patchesDir = asset::user("patches");
 +		const std::vector<std::string> patches = system::isDirectory(patchesDir) ? system::getEntries(patchesDir) : std::vector<std::string>();
 +		menu->addChild(createSubmenuItem("Open local patch", "", [patches](ui::Menu* menu) {
@@ -221,6 +301,8 @@
 +
 +		if (!demoPatches.empty())
 +		{
++			if (patchcore::enabled())
++				menu->addChild(createMenuItem("Presets...", "F5", []() { patchcore::showPresets(true); }));
 +			menu->addChild(createSubmenuItem("Open demo / example project", "", [=](ui::Menu* const menu) {
 +				for (std::string path : demoPatches) {
 +					std::string label = system::getStem(path);
@@ -234,12 +316,7 @@
 +						patchUtils::loadPathDialog(path, true);
 +					}));
 +				}
-+
-+				menu->addChild(new ui::MenuSeparator);
  
-+				menu->addChild(createMenuItem("Open patchstorage.com for more patches", "", []() {
-+					patchUtils::openBrowser("https://patchstorage.com/platform/cardinal/");
-+				}));
 +			}));
 +		}
 +
@@ -253,13 +330,19 @@
 +#ifndef DISTRHO_OS_WASM
  		menu->addChild(createMenuItem("Save", RACK_MOD_CTRL_NAME "+S", []() {
 -			APP->patch->saveDialog();
+-		}));
 +			// NOTE: for plugin versions it will do nothing if path is empty, intentionally
 +			patchUtils::saveDialog(APP->patch->path);
 +		}, APP->patch->path.empty() && !isStandalone));
-+
+ 
+-		menu->addChild(createMenuItem("Save as", RACK_MOD_CTRL_NAME "+Shift+S", []() {
+-			APP->patch->saveAsDialog();
 +		menu->addChild(createMenuItem("Save as / Export...", RACK_MOD_CTRL_NAME "+Shift+S", []() {
 +			patchUtils::saveAsDialog();
-+		}));
+ 		}));
+-
+-		menu->addChild(createMenuItem("Save a copy", "", []() {
+-			APP->patch->saveAsDialog(false);
 +#else
 +		menu->addChild(createMenuItem("Save", "", []() {
 +			if (APP->patch->path.empty())
@@ -268,106 +351,51 @@
 +				patchUtils::saveDialog(APP->patch->path);
  		}));
  
--		menu->addChild(createMenuItem("Save as", RACK_MOD_CTRL_NAME "+Shift+S", []() {
--			APP->patch->saveAsDialog();
+-		menu->addChild(createMenuItem("Revert", RACK_MOD_CTRL_NAME "+" RACK_MOD_SHIFT_NAME "+O", []() {
+-			APP->patch->revertDialog();
+-		}, APP->patch->path == ""));
 +		menu->addChild(createMenuItem("Save as...", "", []() {
 +			wasmSaveAs();
- 		}));
++		}));
  
--		menu->addChild(createMenuItem("Save a copy", "", []() {
--			APP->patch->saveAsDialog(false);
+-		menu->addChild(createMenuItem("Overwrite template", "", []() {
+-			APP->patch->saveTemplateDialog();
 +		menu->addChild(createMenuItem("Save and download compressed", "", []() {
 +			patchUtils::saveAsDialog();
  		}));
  
+-		menu->addChild(new ui::MenuSeparator);
 +		menu->addChild(createMenuItem("Save and download uncompressed", "", []() {
 +			patchUtils::saveAsDialogUncompressed();
 +		}));
 +#endif
 +#endif
-+
- 		menu->addChild(createMenuItem("Revert", RACK_MOD_CTRL_NAME "+" RACK_MOD_SHIFT_NAME "+O", []() {
--			APP->patch->revertDialog();
--		}, APP->patch->path == ""));
-+			patchUtils::revertDialog();
-+		}, APP->patch->path.empty()));
- 
-+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
- 		menu->addChild(createMenuItem("Overwrite template", "", []() {
--			APP->patch->saveTemplateDialog();
-+			patchUtils::saveTemplateDialog();
- 		}));
- 
-+#ifdef DISTRHO_OS_WASM
- 		menu->addChild(new ui::MenuSeparator);
  
 -		// Load selection
 -		menu->addChild(createMenuItem("Import selection", "", [=]() {
 -			APP->scene->rack->loadSelectionDialog();
 -		}, false, true));
-+		menu->addChild(createMenuItem("Save persistent browser data", "", []() {
-+			settings::save();
-+			EM_ASM({
-+				Module.FS.syncfs(false, function(err){ dynCall('vi', $0, [!!err]) });
-+			}, WebBrowserDataSaved);
-+		}));
-+#endif
-+#endif
++		menu->addChild(createMenuItem("Revert", RACK_MOD_CTRL_NAME "+" RACK_MOD_SHIFT_NAME "+O", []() {
++			patchUtils::revertDialog();
++		}, APP->patch->path.empty()));
  
-+#if defined(HAVE_LIBLO) || ! DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
-+#ifdef __MOD_DEVICES__
-+#define REMOTE_NAME "MOD"
-+#else
-+#define REMOTE_NAME "Remote"
-+#endif
- 		menu->addChild(new ui::MenuSeparator);
+-		menu->addChild(new ui::MenuSeparator);
++#ifndef DISTRHO_OS_WASM
++		if (isStandalone) {
++			menu->addChild(new ui::MenuSeparator);
  
 -		menu->addChild(createMenuItem("Quit", RACK_MOD_CTRL_NAME "+Q", []() {
 -			APP->window->close();
 -		}));
-+		remoteUtils::RemoteDetails* const remoteDetails = remoteUtils::getRemote();
-+
-+		if (remoteDetails != nullptr && remoteDetails->connected) {
-+			menu->addChild(createMenuItem("Deploy to " REMOTE_NAME, "F7", [remoteDetails]() {
-+				remoteUtils::sendFullPatchToRemote(remoteDetails);
-+			}));
-+
-+			menu->addChild(createCheckMenuItem("Auto deploy to " REMOTE_NAME, "",
-+				[remoteDetails]() {return remoteDetails->autoDeploy;},
-+				[remoteDetails]() {
-+					remoteDetails->autoDeploy = !remoteDetails->autoDeploy;
-+					Engine_setRemoteDetails(APP->engine, remoteDetails->autoDeploy ? remoteDetails : nullptr);
-+				}
-+			));
-+#ifndef __MOD_DEVICES__
-+		} else {
-+			menu->addChild(createMenuItem("Connect to " REMOTE_NAME "...", "", [remoteDetails]() {
-+				const std::string url = remoteDetails != nullptr ? remoteDetails->url : CARDINAL_DEFAULT_REMOTE_URL;
-+				async_dialog_text_input("Remote:", url.c_str(), [](char* const url) {
-+					if (url == nullptr)
-+						return;
-+
-+					DISTRHO_SAFE_ASSERT(remoteUtils::connectToRemote(url));
-+					std::free(url);
-+				});
-+			}));
-+#endif
-+		}
-+#endif
-+
-+#ifndef DISTRHO_OS_WASM
-+		if (isStandalone) {
-+			menu->addChild(new ui::MenuSeparator);
-+
 +			menu->addChild(createMenuItem("Quit", RACK_MOD_CTRL_NAME "+Q", []() {
-+				APP->window->close();
++				patchUtils::quitDialog();
 +			}));
 +		}
 +#endif
  	}
  };
  
-@@ -166,7 +382,7 @@
+@@ -166,7 +399,7 @@
  
  		menu->addChild(new ui::MenuSeparator);
  
@@ -376,7 +404,7 @@
  	}
  };
  
-@@ -256,7 +472,7 @@
+@@ -256,7 +489,7 @@
  		return settings::cableTension;
  	}
  	float getDefaultValue() override {
@@ -385,7 +413,7 @@
  	}
  	float getDisplayValue() override {
  		return getValue() * 100;
-@@ -393,49 +609,37 @@
+@@ -393,50 +626,28 @@
  };
  
  
@@ -446,41 +474,21 @@
 -				ui::refreshTheme();
 -			}
 -		));
-+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
-+		std::string darkModeText;
-+		if (settings::preferDarkPanels)
-+			darkModeText = CHECKMARK_STRING;
-+		menu->addChild(createMenuItem("Dark Mode", darkModeText, []() {
-+			switchDarkMode(!settings::preferDarkPanels);
-+			setAllFramebufferWidgetsDirty(APP->scene);
-+		}));
-+#endif
- 
+-
  		menu->addChild(createBoolPtrMenuItem("Show tooltips", "", &settings::tooltips));
  
-@@ -459,10 +663,65 @@
- 		haloBrightnessSlider->box.size.x = 250.0;
- 		menu->addChild(haloBrightnessSlider);
+ 		ZoomSlider* zoomSlider = new ZoomSlider;
+@@ -455,14 +666,71 @@
+ 		rackBrightnessSlider->box.size.x = 250.0;
+ 		menu->addChild(rackBrightnessSlider);
  
+-		HaloBrightnessSlider* haloBrightnessSlider = new HaloBrightnessSlider;
+-		haloBrightnessSlider->box.size.x = 250.0;
+-		menu->addChild(haloBrightnessSlider);
 +		if (!isMini()) {
 +			menu->addChild(new ui::MenuSeparator);
 +			menu->addChild(createMenuLabel("PatchCore"));
 +
-+			menu->addChild(createCheckMenuItem("PatchCore rack (off = Classic)", "",
-+				[]() {return patchcore::settings.theme != patchcore::THEME_CLASSIC;},
-+				[]() {
-+					patchcore::settings.theme = patchcore::settings.theme == patchcore::THEME_CLASSIC
-+					                          ? patchcore::THEME_DARK : patchcore::THEME_CLASSIC;
-+					patchcore::viewSide = patchcore::VIEW_FRONT;
-+					patchcore::saveSettings();
-+					patchcore::setAllFramebuffersDirty(APP->scene);
-+				}
-+			));
-+			menu->addChild(createCheckMenuItem("Mount screws on screwless panels", "",
-+				[]() {return patchcore::settings.mountScrews;},
-+				[]() {patchcore::settings.mountScrews ^= true; patchcore::saveSettings();},
-+				!patchcore::enabled()
-+			));
 +			menu->addChild(createCheckMenuItem("Mouse wheel turns knobs", "",
 +				[]() {return patchcore::settings.wheelKnobs;},
 +				[]() {patchcore::settings.wheelKnobs ^= true; patchcore::saveSettings();},
@@ -488,13 +496,31 @@
 +			));
 +			{
 +				static const char* const names[3] = {"Fine", "Normal", "Coarse"};
-+				for (int i = 0; i < 3; ++i) {
-+					menu->addChild(createCheckMenuItem(std::string("Wheel sensitivity: ") + names[i], "",
-+						[=]() {return patchcore::settings.wheelSensitivity == i;},
-+						[=]() {patchcore::settings.wheelSensitivity = i; patchcore::saveSettings();},
-+						!patchcore::enabled() || !patchcore::settings.wheelKnobs
-+					));
-+				}
++				menu->addChild(createSubmenuItem("Wheel sensitivity", names[patchcore::settings.wheelSensitivity], [](ui::Menu* menu) {
++					for (int i = 0; i < 3; ++i) {
++						menu->addChild(createCheckMenuItem(names[i], "",
++							[=]() {return patchcore::settings.wheelSensitivity == i;},
++							[=]() {patchcore::settings.wheelSensitivity = i; patchcore::saveSettings();}
++						));
++					}
++				}, !patchcore::settings.wheelKnobs));
++			}
++			{
++				// The language of the PatchCore texts (lessons now, the rest of the UI later)
++				const std::vector<std::pair<std::string, std::string>> langs = patchcore::languages();
++				std::string currentName = patchcore::settings.language;
++				for (const std::pair<std::string, std::string>& l : langs)
++					if (l.first == patchcore::settings.language)
++						currentName = l.second;
++				menu->addChild(createSubmenuItem("Language", currentName, [langs](ui::Menu* menu) {
++					for (const std::pair<std::string, std::string>& l : langs) {
++						const std::string code = l.first;
++						menu->addChild(createCheckMenuItem(l.second, "",
++							[=]() {return patchcore::settings.language == code;},
++							[=]() {patchcore::settings.language = code; patchcore::saveSettings(); patchcore::applyLanguage();}
++						));
++					}
++				}));
 +			}
 +			menu->addChild(createCheckMenuItem("Navigator", "",
 +				[]() {return patchcore::settings.navigatorVisible;},
@@ -509,29 +535,42 @@
 +		}
 +
 +		menu->addChild(new ui::MenuSeparator);
-+		menu->addChild(createMenuLabel("Module dragging"));
++		menu->addChild(createMenuLabel("Modules"));
 +
 +		menu->addChild(createBoolPtrMenuItem("Lock module positions", "", &settings::lockModules));
-+
-+		menu->addChild(createBoolPtrMenuItem("Auto-squeeze modules when dragging", "", &settings::squeezeModules));
-+
+ 
  		menu->addChild(new ui::MenuSeparator);
- 		menu->addChild(createMenuLabel("Parameters"));
+-		menu->addChild(createMenuLabel("Parameters"));
++		menu->addChild(createMenuLabel("Knobs"));
  
 +#ifdef DISTRHO_OS_WASM
  		menu->addChild(createBoolPtrMenuItem("Lock cursor while dragging", "", &settings::allowCursorLock));
++#elif !defined(DISTRHO_OS_MAC)
++		if (patchcore::enabled())
++			menu->addChild(createBoolMenuItem("Hide the pointer while dragging", "",
++				[]() { return patchcore::settings.lockCursor; },
++				[](bool on) { patchcore::settings.lockCursor = on; patchcore::saveSettings(); }));
 +#endif
  
  		static const std::vector<std::string> knobModeLabels = {
  			"Linear",
-@@ -487,13 +746,34 @@
- 		menu->addChild(knobScrollSensitivitySlider);
+@@ -480,20 +748,20 @@
+ 			}
+ 		}));
  
+-		menu->addChild(createBoolPtrMenuItem("Scroll wheel knob control", "", &settings::knobScroll));
+-
+-		KnobScrollSensitivitySlider* knobScrollSensitivitySlider = new KnobScrollSensitivitySlider;
+-		knobScrollSensitivitySlider->box.size.x = 250.0;
+-		menu->addChild(knobScrollSensitivitySlider);
+-
  		menu->addChild(new ui::MenuSeparator);
 -		menu->addChild(createMenuLabel("Modules"));
+-
+-		menu->addChild(createBoolPtrMenuItem("Lock positions", "", &settings::lockModules));
 +		menu->addChild(createMenuLabel("Window"));
  
--		menu->addChild(createBoolPtrMenuItem("Lock positions", "", &settings::lockModules));
+-		menu->addChild(createBoolPtrMenuItem("Smart rearrangement", "", &settings::squeezeModules));
 +#ifdef DISTRHO_OS_WASM
 +		const bool fullscreen = APP->window->isFullScreen();
 +		std::string rightText = "F11";
@@ -542,28 +581,12 @@
 +		}));
 +#endif
  
--		menu->addChild(createBoolPtrMenuItem("Smart rearrangement", "", &settings::squeezeModules));
-+		menu->addChild(createBoolPtrMenuItem("Invert zoom", "", &settings::invertZoom));
- 
 -		menu->addChild(createBoolPtrMenuItem("Use dark panels if available (experimental)", "", &settings::preferDarkPanels));
-+		static const std::vector<std::string> rateLimitLabels = {
-+			"None",
-+			"2x",
-+			"4x",
-+		};
-+		static const std::vector<int> rateLimits = {0, 1, 2};
-+		menu->addChild(createSubmenuItem("Update rate limit", rateLimitLabels[settings::rateLimit], [=](ui::Menu* menu) {
-+			for (int rateLimit : rateLimits) {
-+				menu->addChild(createCheckMenuItem(rateLimitLabels[rateLimit], "",
-+					[=]() {return settings::rateLimit == rateLimit;},
-+					[=]() {settings::rateLimit = rateLimit;}
-+				));
-+			}
-+		}));
++		menu->addChild(createBoolPtrMenuItem("Invert zoom", "", &settings::invertZoom));
  	}
  };
  
-@@ -503,48 +783,11 @@
+@@ -503,413 +771,182 @@
  ////////////////////
  
  
@@ -616,10 +639,15 @@
  	void onAction(const ActionEvent& e) override {
  		ui::Menu* menu = createMenu();
  		menu->cornerFlags = BND_CORNER_TOP;
-@@ -557,292 +800,87 @@
- 			settings::cpuMeter ^= true;
- 		}));
+ 		menu->box.pos = getAbsoluteOffset(math::Vec(0, box.size.y));
  
+-		std::string cpuMeterText = "F3";
+-		if (settings::cpuMeter)
+-			cpuMeterText += " " CHECKMARK_STRING;
+-		menu->addChild(createMenuItem("Performance meters", cpuMeterText, [=]() {
+-			settings::cpuMeter ^= true;
+-		}));
+-
 -		menu->addChild(createMenuItem<SampleRateItem>("Sample rate", RIGHT_ARROW));
 -
 -		menu->addChild(createSubmenuItem("Threads", string::f("%d", settings::threadCount), [=](ui::Menu* menu) {
@@ -720,7 +748,8 @@
 -
 -		text = update.name;
 -	}
--
++// PatchCore: no OSC remote control; Performance meters are in the transport bar (DSP)
+ 
 -	ui::Menu* createChildMenu() override {
 -		auto it = library::updateInfos.find(slug);
 -		if (it == library::updateInfos.end())
@@ -737,9 +766,13 @@
 -			std::string changelogUrl = update.changelogUrl;
 -			menu->addChild(createMenuItem("Changelog", "", [=]() {
 -				system::openBrowser(changelogUrl);
--			}));
--		}
--
++		// PatchCore: driver, devices, rate and buffer in one dialog (the standalone only; a plugin follows its host)
++		if (isStandalone()) {
++			menu->addChild(createMenuItem("Audio Settings…", "", []() {
++				patchcore::showAudioSettings();
+ 			}));
+ 		}
+ 
 -		if (menu->children.empty()) {
 -			delete menu;
 -			return NULL;
@@ -764,7 +797,10 @@
 -				disabled = true;
 -
 -			if (update.downloaded) {
--				rightText = CHECKMARK_STRING;
++		if (isUsingNativeAudio() && supportsMIDI()) {
++			std::string rightText;
++			if (isMIDIEnabled())
+ 				rightText = CHECKMARK_STRING;
 -				disabled = true;
 -			}
 -			else if (slug == library::updateSlug) {
@@ -775,23 +811,13 @@
 -				plugin::Plugin* p = plugin::getPlugin(slug);
 -				if (p) {
 -					rightText += p->version + " → ";
-+#ifdef HAVE_LIBLO
-+		if (isStandalone()) {
-+			CardinalPluginContext* const context = static_cast<CardinalPluginContext*>(APP);
-+			CardinalBasePlugin* const plugin = static_cast<CardinalBasePlugin*>(context->plugin);
-+
-+			// const bool remoteServerStarted = this->remoteServerStarted;
-+			const std::string remoteControlText = remoteServerStarted ? " " CHECKMARK_STRING : "";
-+
-+			menu->addChild(createMenuItem("Enable OSC remote control", remoteControlText, [=]() {
-+				if (remoteServerStarted) {
-+					remoteServerStarted = false;
-+					plugin->stopRemoteServer();
-+					return;
- 				}
+-				}
 -				rightText += update.version;
 -			}
--		}
++			menu->addChild(createMenuItem("Enable/Reconnect MIDI", rightText, []() {
++				requestMIDI();
++			}));
+ 		}
 -
 -		MenuItem::step();
 -	}
@@ -804,17 +830,15 @@
 -		e.unconsume();
 -	}
 -};
- 
-+				async_dialog_text_input("OSC network port", CARDINAL_DEFAULT_REMOTE_PORT, [=](char* const port) {
-+					if (port == nullptr)
-+						return;
- 
+-
+-
 -struct LibraryMenu : ui::Menu {
 -	LibraryMenu() {
 -		refresh();
--	}
--
--	void step() override {
+ 	}
+ 
++#ifdef HAVE_LIBLO
+ 	void step() override {
 -		// Refresh menu when appropriate
 -		if (library::refreshRequested) {
 -			library::refreshRequested = false;
@@ -826,18 +850,14 @@
 -	void refresh() {
 -		setChildMenu(NULL);
 -		clearChildren();
-+					if (plugin->startRemoteServer(port))
-+						remoteServerStarted = true;
- 
+-
 -		if (settings::devMode) {
 -			addChild(createMenuLabel("Disabled in development mode"));
 -		}
 -		else if (!library::isLoggedIn()) {
 -			addChild(createMenuItem("Register VCV account", "", [=]() {
 -				system::openBrowser("https://vcvrack.com/login");
-+					std::free(port);
-+				});
- 			}));
+-			}));
 -
 -			ui::TextField* emailField = new ui::TextField;
 -			emailField->placeholder = "Email";
@@ -856,7 +876,7 @@
 -			logInItem->passwordField = passwordField;
 -			passwordField->logInItem = logInItem;
 -			addChild(logInItem);
- 		}
+-		}
 -		else {
 -			addChild(createMenuItem("Log out", "", [=]() {
 -				library::logOut();
@@ -869,7 +889,7 @@
 -			addChild(createMenuItem("Browse VCV Library", "", [=]() {
 -				system::openBrowser("https://library.vcvrack.com/");
 -			}));
-+#endif
++		MenuButton::step();
  
 -			SyncUpdatesItem* syncItem = new SyncUpdatesItem;
 -			syncItem->text = "Update all";
@@ -884,42 +904,34 @@
 -					updateItem->setUpdate(pair.first);
 -					addChild(updateItem);
 -				}
-+		if (isUsingNativeAudio()) {
-+			if (supportsAudioInput()) {
-+				const bool enabled = isAudioInputEnabled();
-+				std::string rightText;
-+				if (enabled)
-+					rightText = CHECKMARK_STRING;
-+				menu->addChild(createMenuItem("Enable Audio Input", rightText, [enabled]() {
-+					if (!enabled)
-+						requestAudioInput();
-+				}));
- 			}
--		}
--	}
--};
--
--
+-			}
++		if (remoteServerStarted) {
++			CardinalPluginContext* const context = static_cast<CardinalPluginContext*>(APP);
++			CardinalBasePlugin* const plugin = static_cast<CardinalBasePlugin*>(context->plugin);
++			plugin->stepRemoteServer();
+ 		}
+ 	}
++#endif
+ };
+ 
+ 
 -struct LibraryButton : MenuButton {
 -	NotificationIcon* notification;
--
++////////////////////
++// Help
++////////////////////
+ 
 -	LibraryButton() {
 -		notification = new NotificationIcon;
 -		addChild(notification);
 -	}
  
--	void onAction(const ActionEvent& e) override {
++struct HelpButton : MenuButton {
+ 	void onAction(const ActionEvent& e) override {
 -		ui::Menu* menu = createMenu<LibraryMenu>();
--		menu->cornerFlags = BND_CORNER_TOP;
--		menu->box.pos = getAbsoluteOffset(math::Vec(0, box.size.y));
-+			if (supportsMIDI()) {
-+				std::string rightText;
-+				if (isMIDIEnabled())
-+					rightText = CHECKMARK_STRING;
-+				menu->addChild(createMenuItem("Enable/Reconnect MIDI", rightText, []() {
-+					requestMIDI();
-+				}));
-+			}
++		ui::Menu* menu = createMenu();
+ 		menu->cornerFlags = BND_CORNER_TOP;
+ 		menu->box.pos = getAbsoluteOffset(math::Vec(0, box.size.y));
  
 -		// Check for updates when menu is opened
 -		if (!settings::devMode) {
@@ -928,32 +940,22 @@
 -				library::checkUpdates();
 -			});
 -			t.detach();
-+			if (supportsBufferSizeChanges()) {
-+				static const std::vector<uint32_t> bufferSizes = {
-+					#ifdef DISTRHO_OS_WASM
-+					256, 512, 1024, 2048, 4096, 8192, 16384
-+					#else
-+					128, 256, 512, 1024, 2048, 4096, 8192
-+					#endif
-+				};
-+				const uint32_t currentBufferSize = getBufferSize();
-+				menu->addChild(createSubmenuItem("Buffer Size", std::to_string(currentBufferSize), [=](ui::Menu* menu) {
-+					for (uint32_t bufferSize : bufferSizes) {
-+						menu->addChild(createCheckMenuItem(std::to_string(bufferSize), "",
-+							[=]() {return currentBufferSize == bufferSize;},
-+							[=]() {requestBufferSizeChange(bufferSize);}
-+						));
-+					}
-+				}));
-+			}
++		// PatchCore: interactive lessons; the Mini variant has no tutorial layer
++		if (!isMini()) {
++			menu->addChild(createSubmenuItem("Tutorials", "", [](ui::Menu* menu) {
++				patchcore::appendTutorialItems(menu);
++			}));
++
++			menu->addChild(new ui::MenuSeparator);
  		}
- 	}
+-	}
  
-+#ifdef HAVE_LIBLO
- 	void step() override {
+-	void step() override {
 -		notification->box.pos = math::Vec(0, 0);
 -		notification->visible = library::hasUpdates();
-+		MenuButton::step();
++		menu->addChild(createMenuItem("PatchCore on GitHub", "", [=]() {
++			patchUtils::openBrowser("https://github.com/JXMP-Audio/PatchCore");
++		}));
  
 -		// Popup when updates finish downloading
 -		if (library::restartRequested) {
@@ -961,61 +963,128 @@
 -			if (osdialog_message(OSDIALOG_INFO, OSDIALOG_OK_CANCEL, "All plugins have been downloaded. Close and re-launch Rack to load new updates.")) {
 -				APP->window->close();
 -			}
-+		if (remoteServerStarted) {
-+			CardinalPluginContext* const context = static_cast<CardinalPluginContext*>(APP);
-+			CardinalBasePlugin* const plugin = static_cast<CardinalBasePlugin*>(context->plugin);
-+			plugin->stepRemoteServer();
- 		}
--
+-		}
++		menu->addChild(new ui::MenuSeparator);
+ 
 -		MenuButton::step();
- 	}
++#ifndef DISTRHO_OS_WASM
++		menu->addChild(createMenuItem("Open user folder", "", [=]() {
++			system::openDirectory(asset::user(""));
++		}));
++
++		menu->addChild(new ui::MenuSeparator);
 +#endif
++
++		menu->addChild(createMenuLabel("PatchCore by JXMP Audio · based on Cardinal / Rack " + APP_VERSION));
+ 	}
  };
  
  
-@@ -852,63 +890,30 @@
+ ////////////////////
+-// Help
++// Shortcuts (PatchCore)
+ ////////////////////
  
  
- struct HelpButton : MenuButton {
+-struct HelpButton : MenuButton {
 -	NotificationIcon* notification;
--
++/** The keys and mouse moves, the open view's part first */
++struct ShortcutsButton : MenuButton {
++	static void section(ui::Menu* menu, const char* title, std::initializer_list<std::pair<const char*, const char*>> rows) {
++		menu->addChild(createMenuLabel(title));
++		for (const auto& r : rows)
++			menu->addChild(createMenuItem(r.first, r.second));
++	}
++
++	static void editor(ui::Menu* menu) {
++		section(menu, "Editor (piano roll)", {
++			{"Draw a note (as long as the last one)", "Click"},
++			{"Move notes / change the length", "Drag / drag the end"},
++			{"Delete a note", "Right-click"},
++			{"Add to the selection", "Shift+click"},
++			{"Select with a box", "Shift+drag"},
++			{"Select all / copy / paste", "Ctrl+A / C / V"},
++			{"Duplicate the selection right after it", "Ctrl+D"},
++			{"Copy notes while dragging", "Alt+drag"},
++			{"Loop around the selection (whole bars)", "L"},
++			{"Move the selected notes: a grid step / a semitone", "Arrows"},
++			{"Move the selected notes an octave", "Shift+Up / Down"},
++			{"Delete the selected notes", "Delete"},
++			{"Quantize", "Q"},
++			{"Undo / redo", "Ctrl+Z / Ctrl+Shift+Z"},
++			{"Choose a track", "Click it (list / overview)"},
++			{"Previous / next track", "PgUp / PgDn"},
++			{"Scroll the track column (a low window)", "Wheel over it"},
++			{"Move the view, nothing selected (faster with Shift)", "Arrows"},
++			{"Higher / lower notes", "Wheel"},
++			{"Earlier / later", "Shift+wheel"},
++			{"Zoom", "Ctrl+wheel"},
++			{"How much of the song the overview shows", "Ctrl+wheel on it"},
++			{"Rename a track", "Double-click its name"},
++			{"Back to the rack", "Esc"},
++		});
++	}
++
++	static void rack(ui::Menu* menu) {
++		section(menu, "Rack", {
++			{"Add a module", "Enter / right-click"},
++			{"Select modules with a box", "Ctrl+drag"},
++			{"Select one more module", "Shift+click"},
++			{"Select all / none", "Ctrl+A / Ctrl+Shift+A"},
++			{"Copy / paste modules", "Ctrl+C / V"},
++			{"Duplicate (with cables)", "Ctrl+D (Ctrl+Shift+D)"},
++			{"Bypass", "Ctrl+E"},
++			{"Reset / randomize", "Ctrl+I / Ctrl+R"},
++			{"Unplug all cables", "Ctrl+U"},
++			{"Delete modules", "Delete"},
++			{"Manual of a module", "Right-click it > Info > User manual"},
++			{"Undo / redo", "Ctrl+Z / Ctrl+Shift+Z"},
++			{"Zoom", "Ctrl+wheel, Ctrl+- / Ctrl+="},
++			{"Move around", "Arrows"},
++		});
++	}
+ 
 -	HelpButton() {
 -		notification = new NotificationIcon;
 -		addChild(notification);
--	}
--
++	static void everywhere(ui::Menu* menu) {
++		section(menu, "Everywhere", {
++			{"Play / pause", "Space"},
++			{"Stop, back to the start", "Space twice"},
++			{"Back to the start, keep playing", "Double-click POSITION / TIME"},
++			{"Rack front / back", "F1 / F2 (Tab flips)"},
++			{"Mixer / Editor / Presets", "F3 / F4 / F5"},
++			{"New / open / save / save as", "Ctrl+N / O / S / Shift+S"},
++		});
+ 	}
+ 
  	void onAction(const ActionEvent& e) override {
  		ui::Menu* menu = createMenu();
  		menu->cornerFlags = BND_CORNER_TOP;
  		menu->box.pos = getAbsoluteOffset(math::Vec(0, box.size.y));
- 
+-
 -		menu->addChild(createMenuItem("Tips", "", [=]() {
 -			APP->scene->addChild(tipWindowCreate());
 -		}));
 -
 -		menu->addChild(createMenuItem("User manual", "F1", [=]() {
 -			system::openBrowser("https://vcvrack.com/manual");
-+		menu->addChild(createMenuItem("Rack User manual", "F1", [=]() {
-+			patchUtils::openBrowser("https://vcvrack.com/manual");
- 		}));
- 
+-		}));
+-
 -		menu->addChild(createMenuItem("Support", "", [=]() {
 -			system::openBrowser("https://vcvrack.com/support");
 -		}));
 -
 -		menu->addChild(createMenuItem("VCVRack.com", "", [=]() {
 -			system::openBrowser("https://vcvrack.com/");
-+		menu->addChild(createMenuItem("Cardinal project page", "", [=]() {
-+			patchUtils::openBrowser("https://github.com/DISTRHO/Cardinal/");
- 		}));
- 
- 		menu->addChild(new ui::MenuSeparator);
- 
-+#ifndef DISTRHO_OS_WASM
- 		menu->addChild(createMenuItem("Open user folder", "", [=]() {
- 			system::openDirectory(asset::user(""));
- 		}));
- 
+-		}));
+-
+-		menu->addChild(new ui::MenuSeparator);
+-
+-		menu->addChild(createMenuItem("Open user folder", "", [=]() {
+-			system::openDirectory(asset::user(""));
+-		}));
+-
 -		menu->addChild(createMenuItem("Changelog", "", [=]() {
 -			system::openBrowser("https://github.com/VCVRack/Rack/blob/v2/CHANGELOG.md");
 -		}));
@@ -1024,7 +1093,13 @@
 -			menu->addChild(createMenuItem("Update " + APP_NAME, APP_VERSION + " → " + library::appVersion, [=]() {
 -				system::openBrowser(library::appDownloadUrl);
 -			}));
--		}
++		if (patchcore::editorShown()) {
++			editor(menu);
++			menu->addChild(new ui::MenuSeparator);
++			everywhere(menu);
++			menu->addChild(new ui::MenuSeparator);
++			rack(menu);
+ 		}
 -		else if (!settings::autoCheckUpdates && !settings::devMode) {
 -			menu->addChild(createMenuItem("Check for " + APP_NAME + " update", "", [=]() {
 -				std::thread t([&]() {
@@ -1032,20 +1107,27 @@
 -				});
 -				t.detach();
 -			}, false, true));
--		}
--	}
-+		menu->addChild(new ui::MenuSeparator);
-+#endif
- 
++		else {
++			if (patchcore::mixerShown())
++				section(menu, "Mixer", {{"Back to the rack", "Esc"}});
++			else
++				rack(menu);
++			menu->addChild(new ui::MenuSeparator);
++			everywhere(menu);
++			menu->addChild(new ui::MenuSeparator);
++			editor(menu);
+ 		}
+ 	}
+-
 -	void step() override {
 -		notification->box.pos = math::Vec(0, 0);
 -		notification->visible = library::isAppUpdateAvailable();
 -		MenuButton::step();
-+		menu->addChild(createMenuLabel("Rack " + APP_VERSION + " Compatible"));
- 	}
+-	}
  };
  
-@@ -951,15 +956,19 @@
+ 
+@@ -951,15 +988,19 @@
  
  		text = "";
  
@@ -1064,11 +1146,11 @@
  		}
  
 -		text += APP_NAME + " " + APP_EDITION_NAME + " " + APP_VERSION + " " + APP_OS_NAME + " " + APP_CPU_NAME;
-+		text += "Cardinal " + APP_EDITION + " " + CARDINAL_VERSION;
++		text += "PatchCore " + APP_EDITION + " " + CARDINAL_VERSION;
  
  		Label::step();
  	}
-@@ -967,18 +976,34 @@
+@@ -967,18 +1008,35 @@
  
  
  struct MenuBar : widget::OpaqueWidget {
@@ -1078,6 +1160,7 @@
 -	MenuBar() {
 +	ui::SequentialLayout* layout;
 +	HelpButton* helpButton;
++	ShortcutsButton* shortcutsButton;
 +	InfoLabel* infoLabel;
 +	widget::Widget* patchcoreLogo;
 +	widget::Widget* patchcoreCenter;
@@ -1107,7 +1190,7 @@
  		fileButton->text = "File";
  		layout->addChild(fileButton);
  
-@@ -990,15 +1015,13 @@
+@@ -990,18 +1048,20 @@
  		viewButton->text = "View";
  		layout->addChild(viewButton);
  
@@ -1126,7 +1209,14 @@
  		helpButton->text = "Help";
  		layout->addChild(helpButton);
  
-@@ -1009,6 +1032,12 @@
++		shortcutsButton = new ShortcutsButton;
++		shortcutsButton->text = "Shortcuts";
++		layout->addChild(shortcutsButton);
++
+ 		infoLabel = new InfoLabel;
+ 		infoLabel->box.size.x = 600;
+ 		infoLabel->alignment = ui::Label::RIGHT_ALIGNMENT;
+@@ -1009,6 +1069,12 @@
  	}
  
  	void draw(const DrawArgs& args) override {
@@ -1139,7 +1229,7 @@
  		bndMenuBackground(args.vg, 0.0, 0.0, box.size.x, box.size.y, BND_CORNER_ALL);
  		bndBevel(args.vg, 0.0, 0.0, box.size.x, box.size.y);
  
-@@ -1016,7 +1045,35 @@
+@@ -1016,7 +1082,38 @@
  	}
  
  	void step() override {
@@ -1149,6 +1239,7 @@
 +		patchcoreCenter->setVisible(patchcoreEnabled);
 +		patchcoreRight->setVisible(patchcoreEnabled);
 +		infoLabel->setVisible(!patchcoreEnabled);
++		shortcutsButton->setVisible(patchcoreEnabled);
 +
 +		if (patchcoreEnabled) {
 +			box.size.y = kPatchCoreHeight;
@@ -1165,9 +1256,11 @@
 +
 +		if (patchcoreEnabled) {
 +			// Selection status only fits on wide windows
-+			patchcoreRight->box.size = math::Vec(box.size.x >= 1400 ? 360 : 130, box.size.y);
++			// The view switch first; the selection status takes what is left (it hides under 100 px)
++			patchcoreCenter->box.pos = math::Vec(layout->box.pos.x + shortcutsButton->box.getRight() + 14, 0);
++			const float left = box.size.x - 12 - 24 - patchcoreCenter->box.pos.x - patchcore::topBarCenterMinWidth(patchcoreCenter);
++			patchcoreRight->box.size = math::Vec(std::max(0.f, std::min(box.size.x >= 1400 ? 360.f : 130.f, left)), box.size.y);
 +			patchcoreRight->box.pos = math::Vec(box.size.x - patchcoreRight->box.size.x - 12, 0);
-+			patchcoreCenter->box.pos = math::Vec(layout->box.pos.x + helpButton->box.getRight() + 14, 0);
 +			patchcoreCenter->box.size = math::Vec(patchcoreRight->box.pos.x - patchcoreCenter->box.pos.x - 24, box.size.y);
 +			return;
 +		}
@@ -1175,7 +1268,7 @@
  		infoLabel->box.size.x = box.size.x - infoLabel->box.pos.x - 5;
  		// Setting 50% alpha prevents Label from using the default UI theme color, so set the color manually here.
  		infoLabel->color = color::alpha(bndGetTheme()->regularTheme.textColor, 0.5);
-@@ -1028,7 +1085,7 @@
+@@ -1028,7 +1125,7 @@
  
  
  widget::Widget* createMenuBar() {

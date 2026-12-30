@@ -60,6 +60,8 @@ struct Settings {
 	bool wheelKnobs = true;
 	/** Wheel sensitivity on knobs: 0 fine (one notch ≈ 1 %), 1 normal, 2 coarse (Rack's default) */
 	int wheelSensitivity = 0;
+	/** Dragging a knob hides the pointer and holds it in place, so the edge of the screen is no limit */
+	bool lockCursor = true;
 	/** Ids of finished tutorial lessons */
 	std::vector<std::string> tutorialsDone;
 	/** Presets with a star (file names, "mine/" before the user's own) */
@@ -76,6 +78,8 @@ extern Settings settings;
 extern ViewSide viewSide;
 
 void loadSettings();
+/** settings.lockCursor, for Window.cpp */
+bool lockCursor();
 void saveSettings();
 
 /** Before a window opens over the rack from the keyboard: the mouse did not move, so what is under it would keep its

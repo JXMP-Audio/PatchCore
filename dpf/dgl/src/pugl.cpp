@@ -477,6 +477,82 @@ void puglOnDisplayPrepare(PuglView*)
 }
 
 // --------------------------------------------------------------------------------------------------------------------
+// PatchCore: hide and move the pointer, for endless dragging
+
+#if defined(DISTRHO_OS_WINDOWS)
+
+bool puglSetPointerHidden(PuglView* const view, const bool hidden)
+{
+    // While a button is down the window has the mouse captured, so no WM_SETCURSOR brings the pointer back
+    SetCursor(hidden ? nullptr : view->impl->cursor);
+    return true;
+}
+
+bool puglWarpPointer(PuglView* const view, double& x, double& y)
+{
+    POINT pt = { static_cast<LONG>(x), static_cast<LONG>(y) };
+    ClientToScreen(view->impl->hwnd, &pt);
+    SetCursorPos(pt.x, pt.y);
+
+    if (GetCursorPos(&pt) && ScreenToClient(view->impl->hwnd, &pt))
+    {
+        x = pt.x;
+        y = pt.y;
+    }
+    return true;
+}
+
+#elif defined(HAVE_X11) && !defined(DISTRHO_OS_MAC) && !defined(DISTRHO_OS_WASM) && !defined(DISTRHO_OS_HAIKU)
+
+bool puglSetPointerHidden(PuglView* const view, const bool hidden)
+{
+    PuglInternals* const impl    = view->impl;
+    Display*       const display = view->world->impl->display;
+    if (impl->win == 0)
+        return false;
+
+    if (hidden)
+    {
+        // An empty cursor; XWayland needs one to let the pointer be moved at all
+        static const char nothing[1] = { 0 };
+        const Pixmap pixmap = XCreateBitmapFromData(display, impl->win, nothing, 1, 1);
+        if (pixmap == None)
+            return false;
+        XColor black;
+        std::memset(&black, 0, sizeof(black));
+        const Cursor cursor = XCreatePixmapCursor(display, pixmap, pixmap, &black, &black, 0, 0);
+        XDefineCursor(display, impl->win, cursor);
+        XFreeCursor(display, cursor);
+        XFreePixmap(display, pixmap);
+    }
+    else
+    {
+        XUndefineCursor(display, impl->win);
+       #if USE_XCURSOR
+        if (impl->cursorName != nullptr)
+            defineCursorName(view, impl->cursorName);
+       #endif
+    }
+    XFlush(display);
+    return true;
+}
+
+bool puglWarpPointer(PuglView* const view, double& x, double& y)
+{
+    Display* const display = view->world->impl->display;
+    XWarpPointer(display, None, view->impl->win, 0, 0, 0, 0, static_cast<int>(x), static_cast<int>(y));
+    XFlush(display);
+    return false;
+}
+
+#else
+
+bool puglSetPointerHidden(PuglView*, bool) { return false; }
+bool puglWarpPointer(PuglView*, double&, double&) { return false; }
+
+#endif
+
+// --------------------------------------------------------------------------------------------------------------------
 
 #if defined(DISTRHO_OS_HAIKU)
 

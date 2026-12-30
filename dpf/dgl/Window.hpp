@@ -342,6 +342,16 @@ public:
     bool setCursor(MouseCursor cursor);
 
    /**
+      Endless dragging: hide the pointer and keep it where it is, at @a x, @a y (as in a mouse event),
+      until unlockPointer() shows it there again. False where this is not supported.
+      Meanwhile every motion event has to go through pointerLockMotion(), which gives the way the pointer went.
+    */
+    bool lockPointer(double x, double y);
+    void unlockPointer();
+    bool isPointerLocked() const noexcept;
+    void pointerLockMotion(double x, double y, double& dx, double& dy);
+
+   /**
       Add a callback function to be triggered on every idle cycle or on a specific timer frequency.
       You can add more than one, and remove them at anytime with removeIdleCallback().
       This can be used to perform some action at a regular interval with relatively low frequency.

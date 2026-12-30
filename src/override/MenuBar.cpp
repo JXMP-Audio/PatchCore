@@ -725,6 +725,11 @@ struct ViewButton : MenuButton {
 
 #ifdef DISTRHO_OS_WASM
 		menu->addChild(createBoolPtrMenuItem("Lock cursor while dragging", "", &settings::allowCursorLock));
+#elif !defined(DISTRHO_OS_MAC)
+		if (patchcore::enabled())
+			menu->addChild(createBoolMenuItem("Hide the pointer while dragging", "",
+				[]() { return patchcore::settings.lockCursor; },
+				[](bool on) { patchcore::settings.lockCursor = on; patchcore::saveSettings(); }));
 #endif
 
 		static const std::vector<std::string> knobModeLabels = {

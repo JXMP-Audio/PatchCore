@@ -1,6 +1,6 @@
 --- ../Rack/src/window/Window.cpp	2026-10-28 20:37:04.970567558 +0100
 +++ Window.cpp	2026-10-28 21:50:56.438129318 +0100
-@@ -1,33 +1,83 @@
+@@ -1,33 +1,90 @@
 +/*
 + * DISTRHO Cardinal Plugin
 + * Copyright (C) 2021-2024 Filipe Coelho <falktx@falktx.com>
@@ -56,7 +56,7 @@
 +#ifndef DGL_NO_SHARED_RESOURCES
 +# include "src/Resources.hpp"
 +#endif
- 
++
 +#if !(defined(DGL_USE_GLES) || CARDINAL_VARIANT_MINI)
 +
 +#define CARDINAL_WINDOW_CAN_GENERATE_SCREENSHOTS
@@ -73,6 +73,13 @@
 +
 +#endif
 +
++// PatchCore development MCP bridge (patchcore/PatchCore.hpp; empty unless the local DevBridge.cpp is built in)
++namespace rack { namespace patchcore {
++bool lockCursor();
++void devBridgeDraw(NVGcontext* vg);
++void devBridgeFrameDone(int fbWidth, int fbHeight);
++} }
+ 
 +#ifdef DISTRHO_OS_WASM
 +# include <emscripten/html5.h>
 +#endif
@@ -97,7 +104,7 @@
  
  
  Font::~Font() {
-@@ -42,9 +92,8 @@
+@@ -42,9 +99,8 @@
  	// Transfer ownership of font data to font object
  	uint8_t* data = system::readFile(filename, &size);
  	// Don't use nvgCreateFont because it doesn't properly handle UTF-8 filenames on Windows.
@@ -108,7 +115,7 @@
  		throw Exception("Failed to load font %s", filename.c_str());
  	}
  	INFO("Loaded font %s", filename.c_str());
-@@ -79,340 +128,478 @@
+@@ -79,340 +135,480 @@
  }
  
  
@@ -125,11 +132,9 @@
 +
  struct Window::Internal {
  	std::string lastWindowTitle;
- 
--	int lastWindowX = 0;
--	int lastWindowY = 0;
--	int lastWindowWidth = 0;
--	int lastWindowHeight = 0;
++	/** PatchCore: a knob is being dragged, its pointer stays where it is */
++	bool cursorLocked = false;
++
 +	CardinalBaseUI* ui = nullptr;
 +	DGL_NAMESPACE::NanoTopLevelWidget* tlw = nullptr;
 +	DISTRHO_NAMESPACE::WindowParameters params;
@@ -144,7 +149,11 @@
 +#endif
 +
 +	math::Vec size = WINDOW_SIZE_MIN;
-+
+ 
+-	int lastWindowX = 0;
+-	int lastWindowY = 0;
+-	int lastWindowWidth = 0;
+-	int lastWindowHeight = 0;
 +	int mods = 0;
 +	int currentRateLimit = 0;
  
@@ -480,16 +489,7 @@
  	}
 -	APP->event->handleDrop(APP->window->internal->lastMousePos, pathsVec);
 -}
--
  
--static void errorCallback(int error, const char* description) {
--	WARN("GLFW error %d: %s", error, description);
--}
--
--
--Window::Window() {
--	internal = new Internal;
--	int err;
 +	if (ui != nullptr)
 +	{
 +		const GLubyte* vendor = glGetString(GL_VENDOR);
@@ -511,6 +511,15 @@
 +		window->internal->r_fbVg = nvgCreateSharedGL2(window->internal->r_vg, NVG_ANTIALIAS);
 +#endif
  
+-static void errorCallback(int error, const char* description) {
+-	WARN("GLFW error %d: %s", error, description);
+-}
+-
+-
+-Window::Window() {
+-	internal = new Internal;
+-	int err;
+-
 -	// Set window hints
 -#if defined NANOVG_GL2
 -	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 2);
@@ -786,10 +795,10 @@
 +		std::memcpy(tmp, &pixels[y * width * depth], width * depth);
 +		std::memmove(&pixels[y * width * depth], &pixels[flipY * width * depth], width * depth);
 +		std::memcpy(&pixels[flipY * width * depth], tmp, width * depth);
- 	}
- }
- 
- 
++	}
++}
++
++
 +#ifdef STBI_WRITE_NO_STDIO
 +static void Window__downscaleBitmap(uint8_t* pixels, int& width, int& height) {
 +	int targetWidth = width;
@@ -816,12 +825,12 @@
 +			const int xs = static_cast<int>(x * scale);
 +			std::memmove(pixels + (width * y + x) * 3, pixels + (width * ys + xs) * 3, 3);
 +		}
-+	}
+ 	}
 +
 +	width = targetWidth;
 +	height = targetHeight;
-+}
-+
+ }
+ 
 +static void Window__writeImagePNG(void* context, void* data, int size) {
 +	USE_NAMESPACE_DISTRHO
 +	CardinalBaseUI* const ui = static_cast<CardinalBaseUI*>(context);
@@ -835,7 +844,7 @@
 +#endif
 +#endif
 +
-+
+ 
  void Window::step() {
 +	if (internal->tlw == nullptr || vg == nullptr)
 +		return;
@@ -843,7 +852,7 @@
  	double frameTime = system::getTime();
  	if (std::isfinite(internal->frameTime)) {
  		internal->lastFrameDuration = frameTime - internal->frameTime;
-@@ -424,57 +611,52 @@
+@@ -424,57 +620,52 @@
  	// Make event handlers and step() have a clean NanoVG context
  	nvgReset(vg);
  
@@ -883,7 +892,7 @@
 +#if CARDINAL_VARIANT_MINI
 +		std::string windowTitle = "Cardinal Mini";
 +#else
-+		std::string windowTitle = "Cardinal";
++		std::string windowTitle = "PatchCore";
 +#endif
 +		if (APP->patch->path != "") {
 +			windowTitle += " - ";
@@ -936,7 +945,7 @@
  	windowRatio = (float)fbWidth / winWidth;
  	// t1 = system::getTime();
  
-@@ -488,10 +670,8 @@
+@@ -488,10 +679,8 @@
  		// t2 = system::getTime();
  
  		// Render scene
@@ -948,7 +957,11 @@
  			nvgScale(vg, pixelRatio, pixelRatio);
  
  			// Draw scene
-@@ -502,23 +682,16 @@
+@@ -499,26 +688,20 @@
+ 			args.vg = vg;
+ 			args.clipBox = APP->scene->box.zeroPos();
+ 			APP->scene->draw(args);
++			patchcore::devBridgeDraw(vg);
  			// t3 = system::getTime();
  
  			glViewport(0, 0, fbWidth, fbHeight);
@@ -976,7 +989,7 @@
  	// t5 = system::getTime();
  	// DEBUG("pre-step %6.1f step %6.1f draw %6.1f nvgEndFrame %6.1f glfwSwapBuffers %6.1f total %6.1f",
  	// 	(t1 - frameTime) * 1e3f,
-@@ -528,168 +701,156 @@
+@@ -528,168 +711,166 @@
  	// 	(t5 - t4) * 1e3f,
  	// 	(t5 - frameTime) * 1e3f
  	// );
@@ -1017,6 +1030,7 @@
 +		}
  	}
 -}
++	patchcore::devBridgeFrameDone(winWidth, winHeight);
  
 +	if (internal->generateScreenshotStep != kScreenshotStepNone) {
 +		++internal->generateScreenshotStep;
@@ -1164,6 +1178,9 @@
 -#else
 -	glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 +	emscripten_request_pointerlock(internal->tlw->getWindow().getApp().getClassName(), false);
++#elif !defined(DISTRHO_OS_MAC)
++	// PatchCore: the pointer goes away with the first move (CardinalUI::onMotion), so a mere click does not blink
++	internal->cursorLocked = patchcore::lockCursor() && internal->tlw != nullptr;
  #endif
 -	internal->ignoreNextMouseDelta = true;
  }
@@ -1177,6 +1194,10 @@
 -	glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 -	internal->ignoreNextMouseDelta = true;
 +	emscripten_exit_pointerlock();
++#else
++	internal->cursorLocked = false;
++	if (internal->tlw != nullptr)
++		internal->tlw->getWindow().unlockPointer();
 +#endif
  }
  
@@ -1187,8 +1208,10 @@
 +	EmscriptenPointerlockChangeEvent status;
 +	if (emscripten_get_pointerlock_status(&status) == EMSCRIPTEN_RESULT_SUCCESS)
 +		return status.isActive;
-+#endif
 +	return false;
++#else
++	return internal->cursorLocked;
++#endif
  }
  
  
@@ -1247,7 +1270,7 @@
  }
  
  
-@@ -709,7 +870,7 @@
+@@ -709,7 +890,7 @@
  
  
  double Window::getFrameDurationRemaining() {
@@ -1256,7 +1279,7 @@
  	return frameDuration - (system::getTime() - internal->frameTime);
  }
  
-@@ -720,14 +881,15 @@
+@@ -720,14 +901,15 @@
  		return pair->second;
  
  	// Load font
@@ -1275,7 +1298,7 @@
  	}
  	internal->fontCache[filename] = font;
  	return font;
-@@ -740,14 +902,15 @@
+@@ -740,14 +922,15 @@
  		return pair->second;
  
  	// Load image
@@ -1294,7 +1317,7 @@
  	}
  	internal->imageCache[filename] = image;
  	return image;
-@@ -764,28 +927,156 @@
+@@ -764,28 +947,156 @@
  }
  
  

@@ -346,6 +346,17 @@ struct TransportBar : widget::OpaqueWidget {
 		context->internalTransportBeatsPerMinute = std::max(20.0, std::min(999.0, bpm));
 	}
 
+	void onDragStart(const DragStartEvent& e) override {
+		if (draggingTempo)
+			APP->window->cursorLock();
+		OpaqueWidget::onDragStart(e);
+	}
+
+	void onDragEnd(const DragEndEvent& e) override {
+		APP->window->cursorUnlock();
+		OpaqueWidget::onDragEnd(e);
+	}
+
 	/** Lays `field` over the display `r` */
 	void type(const math::Rect& r, LcdField* field) {
 		draggingTempo = pressedSig = false;

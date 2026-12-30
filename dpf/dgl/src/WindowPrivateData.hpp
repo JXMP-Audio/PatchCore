@@ -22,6 +22,7 @@
 #include "ApplicationPrivateData.hpp"
 
 #include "pugl.hpp"
+#include "PointerLock.hpp"
 
 #include <list>
 
@@ -75,6 +76,10 @@ struct Window::PrivateData : IdleCallback {
 
     /** Automatic scaling to apply on widgets, implemented internally. */
     bool autoScaling;
+
+    /** Endless dragging, see Window::lockPointer. */
+    PointerLock pointerLock;
+    bool pointerLocked = false;
     double autoScaleFactor;
     uint baseWidth, baseHeight;
 

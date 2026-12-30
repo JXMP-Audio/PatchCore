@@ -84,6 +84,15 @@ PuglStatus puglSetSizeAndDefault(PuglView* view, uint width, uint height);
 // DGL specific, build-specific drawing prepare
 void puglOnDisplayPrepare(PuglView* view);
 
+// hide the pointer over this view, for endless dragging; false where not supported (then never call the next one)
+bool puglSetPointerHidden(PuglView* view, bool hidden);
+
+// move the pointer to x, y in this view. True when it is there at once, with x, y set to where it really is;
+// false when an event will tell (X11)
+bool puglWarpPointer(PuglView* view, double& x, double& y);
+
+// --------------------------------------------------------------------------------------------------------------------
+
 #if defined(DISTRHO_OS_HAIKU)
 
 // nothing here yet

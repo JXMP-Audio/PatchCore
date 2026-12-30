@@ -179,6 +179,8 @@ void loadSettings() {
 		settings.transportVisible = json_boolean_value(j);
 	if (json_t* const j = json_object_get(rootJ, "wheelKnobs"))
 		settings.wheelKnobs = json_boolean_value(j);
+	if (json_t* const j = json_object_get(rootJ, "lockCursor"))
+		settings.lockCursor = json_boolean_value(j);
 	if (json_t* const j = json_object_get(rootJ, "wheelSensitivity"))
 		settings.wheelSensitivity = math::clamp((int) json_integer_value(j), 0, 2);
 
@@ -204,6 +206,11 @@ void loadSettings() {
 }
 
 
+bool lockCursor() {
+	return settings.lockCursor;
+}
+
+
 void saveSettings() {
 	json_t* const rootJ = json_object();
 	json_object_set_new(rootJ, "mountScrews", json_boolean(settings.mountScrews));
@@ -211,6 +218,7 @@ void saveSettings() {
 	json_object_set_new(rootJ, "transportVisible", json_boolean(settings.transportVisible));
 	json_object_set_new(rootJ, "wheelKnobs", json_boolean(settings.wheelKnobs));
 	json_object_set_new(rootJ, "wheelSensitivity", json_integer(settings.wheelSensitivity));
+	json_object_set_new(rootJ, "lockCursor", json_boolean(settings.lockCursor));
 
 	json_t* const doneJ = json_array();
 	for (const std::string& id : settings.tutorialsDone)
