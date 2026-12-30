@@ -43,6 +43,7 @@ extern Model* modelJXMPReverb;
 extern Model* modelJXMPChorus;
 extern Model* modelJXMPCompressor;
 extern Model* modelJXMPGrains;
+extern Model* modelJXMPMacro;
 extern Model* modelJXMPFolder;
 extern Model* modelJXMPString;
 extern Model* modelJXMPRing;

@@ -80,6 +80,7 @@ just happened; PatchCore checks your patch as you go. **View → Language** swit
 | | Module | What it is |
 |---|---|---|
 | <img src="img/jx-att-front.png" height="90"> | [JX-ATT](jx-att.md) · Attenuverter | Gain and offset, manual voltages. |
+| <img src="img/jx-macro-front.png" height="90"> | [JX-MACRO](jx-macro.md) · Macro | Eight named knobs, each moves up to four knobs of other modules. |
 | <img src="img/jx-lgc-front.png" height="90"> | [JX-LGC](jx-lgc.md) · Logic | AND, OR, XOR, NOT and a comparator. |
 | <img src="img/jx-ply-front.png" height="90"> | [JX-PLY](jx-ply.md) · Poly | Split, merge, count voices, mult. |
 | <img src="img/jx-scp-front.png" height="90"> | [JX-SCP](jx-scp.md) · Scope | Two-channel oscilloscope. |

@@ -319,6 +319,16 @@
       "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-grn.md"
     },
     {
+      "slug": "Macro",
+      "name": "Macro",
+      "description": "JX-MACRO: eight named knobs, each moves up to four knobs of other modules",
+      "tags": [
+        "Controller",
+        "Utility"
+      ],
+      "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-macro.md"
+    },
+    {
       "slug": "String",
       "name": "String",
       "description": "JX-STR: plucked string without an oscillator, any sound can make it ring",

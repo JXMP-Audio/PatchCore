@@ -1,0 +1,74 @@
+# JX-MACRO — Macro
+
+Eight big knobs with names. Each one moves up to four knobs of other modules at once, every one over its own range.
+
+18 HP · Controller · [all modules](README.md)
+
+<img src="img/jx-macro-front.png" alt="JX-MACRO front" height="380"> <img src="img/jx-macro-back.png" alt="JX-MACRO back (sockets)" height="380">
+
+## What it does
+
+A big patch has dozens of knobs, but only a few that you play. Put those on JX-MACRO: BRIGHTNESS can open the filter,
+add a little drive and shorten the release in one move.
+
+## How it works
+
+```mermaid
+flowchart LR
+  K[big knob] --> P((+)) --> R1[range 1] --> A[a knob of another module]
+  C[CV] --> P
+  P --> R2[ranges 2 to 4] --> B[more knobs]
+  P --> O[OUT, 0 to 10 V]
+```
+
+- A macro writes to its knobs only when it moves. In between you can turn them by hand.
+- Opening a patch changes no knob.
+
+## Quick start
+
+1. Click the name window **ASSIGN** and choose *Assign a knob*.
+2. Touch the knob you want on any other module. A green lamp lights up under the macro.
+3. Turn the big knob.
+4. Click the name again to rename the macro, add knobs and set their ranges.
+
+## Front panel
+
+| Control | Range | What it does |
+|---|---|---|
+| Name | | Click: the name, *Assign a knob*, and every assigned knob with its settings. While it says TOUCH A KNOB, another click cancels. |
+| Big knob | 0 … 100 % (0) | Moves the assigned knobs. |
+| Lamps | 4 | How many knobs are assigned. Orange: the module of that knob is gone. |
+
+Settings of an assigned knob:
+
+| Item | What it does |
+|---|---|
+| Macro at 0 % | Where that knob stands when the macro is fully left. |
+| Macro at 100 % | Where it stands when the macro is fully right. It may be lower: then it turns the other way. |
+| Turn the range round | Swaps the two. |
+| Let the knob go | Removes it from the macro. |
+
+## Back panel (sockets)
+
+`Tab` or `F2` turns the rack round.
+
+| Socket | Signal | What it does |
+|---|---|---|
+| CV 1 … 8 | CV | Adds to the macro, 10 % per volt. |
+| OUT 1 … 8 | CV 0–10 V | Where the macro is, for sockets instead of knobs. |
+
+## Patch ideas
+
+- **One knob for a pad:** cutoff of [JX-FLT](jx-flt.md) 30 to 80 %, MIX of [JX-REV](jx-rev.md) 20 to 50 %, attack of
+  [JX-ENV](jx-env.md) turned round.
+- **Moving knobs that have no socket:** a slow [JX-LFO](jx-lfo.md) into CV 1.
+- **Wheel:** the Mod Wheel of Host MIDI into CV 1, and the wheel moves four knobs.
+
+## Good to know
+
+- One knob can be held by one macro only. Assigning it again moves it to the new one, also from the MIDI map.
+- Switches and stepped knobs can be assigned too; they click from step to step.
+
+## See also
+
+[JX-ATT](jx-att.md) · [JX-LFO](jx-lfo.md) · [Host MIDI](README.md)
