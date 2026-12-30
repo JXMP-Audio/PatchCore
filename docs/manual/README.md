@@ -115,7 +115,6 @@ Ready-made instruments, effects and self-playing patches built from these module
 | <img src="presets/img/voice-pad.jpg" width="180"> | [Voice Pad](presets/voice-pad.md) | Synthetic choir that sings from "ooo" to "aaa". |
 | <img src="presets/img/echo-pluck.jpg" width="180"> | [Echo Pluck](presets/echo-pluck.md) | Short plucks with two echoes in time. |
 | <img src="presets/img/guitar-fx.jpg" width="180"> | [Guitar Space](presets/guitar-fx.md) | Clean guitar with sustain, shimmer, echoes and a hall. |
-| <img src="presets/img/vocal-fx.jpg" width="180"> | [Vocal Polish](presets/vocal-fx.md) | A voice made clear, even and present. |
 | <img src="presets/img/drum-fx.jpg" width="180"> | [Drum Punch](presets/drum-fx.md) | Drums with weight, snap and a small room. |
 | <img src="presets/img/master-fx.jpg" width="180"> | [Master Glue](presets/master-fx.md) | The last gentle touch on a whole mix. |
 | <img src="presets/img/grain-cloud.jpg" width="180"> | [Grain Cloud](presets/grain-cloud.md) | Turns any sound into a floating cloud. |

@@ -31,7 +31,6 @@ They change the sound you send in: from the audio input of the standalone app, o
 | Preset | What it is |
 |---|---|
 | [Guitar Space](guitar-fx.md) | Clean guitar with sustain, shimmer, echoes and a hall. |
-| [Vocal Polish](vocal-fx.md) | A voice made clear, even and present. |
 | [Drum Punch](drum-fx.md) | Drums with weight, snap and a small room. |
 | [Master Glue](master-fx.md) | The last gentle touch on a whole mix. |
 | [Grain Cloud](grain-cloud.md) | Turns any sound into a floating cloud. |

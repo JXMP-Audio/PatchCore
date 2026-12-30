@@ -152,14 +152,6 @@
   "manual": "synth-brass.md"
  },
  {
-  "file": "JXMP_-_Vocal-Polish.vcv",
-  "name": "Vocal Polish",
-  "category": "Effects",
-  "text": "A voice made clear, even and present.",
-  "play": "Send a voice in.",
-  "manual": "vocal-fx.md"
- },
- {
   "file": "JXMP_-_Voice-Pad.vcv",
   "name": "Voice Pad",
   "category": "Pad",
