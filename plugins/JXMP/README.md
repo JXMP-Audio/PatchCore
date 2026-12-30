@@ -26,6 +26,7 @@ Built-in modules by JXMP Audio for PatchCore. Their sockets are on the back of t
 | JX-REV | Reverb | 12 HP | Stereo plate / hall / room reverb: size, decay 0.2–12 s, predelay, tone, mix, CV. |
 | JX-CHR | Chorus | 10 HP | Stereo chorus and ensemble: rate, depth, mix, CV. |
 | JX-CMP | Compressor | 14 HP | Stereo compressor: threshold, ratio, attack, release, makeup, mix; sidechain input with low cut, needle meter for the gain reduction. |
+| JX-EQ | Equalizer | 20 HP | Stereo equalizer: low shelf or cut, two bells, high shelf or cut; the curve is dragged on the display over the live spectrum, CV for every gain and frequency. |
 | JX-GRN | Grains | 20 HP | Granular texture from a sample or live sound: position, size, density, spray, pitch, detune, reverse, width; freeze, V/OCT, gate. |
 | JX-MACRO | Macro | 18 HP | Eight named knobs, each moves up to four knobs of other modules over their own ranges; CV in and out. |
 | JX-FLD | Folder | 6 HP | Wavefolder: fold up to 10x, symmetry, fold CV amount. Polyphonic. |

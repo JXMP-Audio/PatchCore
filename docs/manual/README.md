@@ -63,6 +63,7 @@ just happened; PatchCore checks your patch as you go. **View → Language** swit
 | <img src="img/jx-rev-front.png" height="90"> | [JX-REV](jx-rev.md) · Reverb | Stereo reverb: plate, hall, room. |
 | <img src="img/jx-chr-front.png" height="90"> | [JX-CHR](jx-chr.md) · Chorus | Stereo chorus and ensemble. |
 | <img src="img/jx-cmp-front.png" height="90"> | [JX-CMP](jx-cmp.md) · Compressor | Stereo compressor with sidechain and a needle meter. |
+| <img src="img/jx-eq-front.png" height="90"> | [JX-EQ](jx-eq.md) · Equalizer | Four bands, a curve to drag and the sound behind it. |
 | <img src="img/jx-grn-front.png" height="90"> | [JX-GRN](jx-grn.md) · Grains | Granular texture from a sample or live sound, with freeze. |
 
 ## Mixing and routing

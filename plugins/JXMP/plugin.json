@@ -308,6 +308,16 @@
       "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-cmp.md"
     },
     {
+      "slug": "Equalizer",
+      "name": "Equalizer",
+      "description": "JX-EQ: stereo equalizer with four bands, a curve to drag and the sound behind it",
+      "tags": [
+        "Equalizer",
+        "Effect"
+      ],
+      "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-eq.md"
+    },
+    {
       "slug": "Grains",
       "name": "Grains",
       "description": "JX-GRN: granular texture from a sample or live sound, with freeze",
