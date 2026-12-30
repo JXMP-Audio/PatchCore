@@ -13,11 +13,14 @@
 #include <patchcore/Editor.hpp>
 #include <string.hpp>
 #include <system.hpp>
+#include <ui/MenuOverlay.hpp>
+#include <ui/TextField.hpp>
 #include <widget/OpaqueWidget.hpp>
 
 #include "../CardinalCommon.hpp"
 #include "../CardinalPluginContext.hpp"
 #include "../patchcore/PatchCore.hpp"
+#include "../patchcore/TransportEntry.hpp"
 #include "../patchcore/TransportLayout.hpp"
 #include "DistrhoPluginUtils.hpp"
 #include "DistrhoStandaloneUtils.hpp"
@@ -90,6 +93,82 @@ enum TransportIcon {
 };
 
 
+/** TEMPO or SIG while it is typed over, in the look of the display under it. Enter or a click elsewhere takes the
+value, Escape leaves the old one. */
+struct LcdField : ui::TextField {
+	bool tempo;
+	float size;
+	const std::string before;
+	bool done = false;
+
+	LcdField(bool tempo, float size, const std::string& now) : tempo(tempo), size(size), before(now) {
+		text = now;
+		selectAll();
+	}
+
+	~LcdField() {
+		if (APP)
+			apply();
+	}
+
+	void apply() {
+		if (done)
+			return;
+		done = true;
+		CardinalPluginContext* const context = pluginContext();
+		if (text == before || !context->internalTransportActive)
+			return;
+		double bpm = 0.0;
+		int beats = context->internalTransportBeatsPerBar, unit = context->internalTransportBeatType;
+		if (tempo && ::patchcore::parseTempo(text, &bpm))
+			context->internalTransportBeatsPerMinute = bpm;
+		else if (!tempo && ::patchcore::parseSignature(text, &beats, &unit)) {
+			context->internalTransportBeatsPerBar = beats;
+			context->internalTransportBeatType = unit;
+		}
+	}
+
+	void step() override {
+		APP->event->setSelectedWidget(this);
+		TextField::step();
+	}
+
+	void onSelectKey(const SelectKeyEvent& e) override {
+		const bool enter = e.key == GLFW_KEY_ENTER || e.key == GLFW_KEY_KP_ENTER;
+		if (e.action == GLFW_PRESS && (enter || e.key == GLFW_KEY_ESCAPE)) {
+			if (enter)
+				apply();
+			done = true;
+			if (ui::MenuOverlay* const overlay = getAncestorOfType<ui::MenuOverlay>())
+				overlay->requestDelete();
+			e.consume(this);
+			return;
+		}
+		TextField::onSelectKey(e);
+	}
+
+	void draw(const DrawArgs& args) override {
+		NVGcontext* const vg = args.vg;
+		const Theme& t = theme();
+		draw::insetBox(vg, box.zeroPos(), 4.f, t.lcdBg);
+		nvgBeginPath(vg);
+		nvgRoundedRect(vg, 0.5f, 0.5f, box.size.x - 1.f, box.size.y - 1.f, 4.f);
+		nvgStrokeWidth(vg, 1.f);
+		nvgStrokeColor(vg, t.lcdFg);
+		nvgStroke(vg);
+		const float right = box.size.x - 10.f, mid = box.size.y * 0.5f, high = size * 0.5f + 1.f;
+		const float left = right - textWidth(monoFont(), size, text, 0.f);
+		const auto at = [&](int i) { return left + textWidth(monoFont(), size, text.substr(0, i), 0.f); };
+		const float from = at(std::min(cursor, selection)), to = at(std::max(cursor, selection));
+		nvgBeginPath(vg);
+		nvgRect(vg, from, mid - high, std::max(to - from, 1.2f), 2.f * high);
+		nvgFillColor(vg, to > from ? color::alpha(t.lcdFg, 0.3f) : t.lcdFg);
+		nvgFill(vg);
+		draw::lcdText(vg, size, math::Vec(right, mid + 1.f), NVG_ALIGN_RIGHT | NVG_ALIGN_MIDDLE, text, t.lcdFg);
+	}
+};
+
+
 struct TransportBar : widget::OpaqueWidget {
 	/** Rolling as the user sees it: a pause (Space) shows as stopped, although the modules see no stop */
 	static bool shownPlaying() {
@@ -106,6 +185,9 @@ struct TransportBar : widget::OpaqueWidget {
 	bool pressedPlay = false;
 	bool pressedPosition = false;
 	bool draggingTempo = false;
+	bool pressedSig = false;
+	double sigTime = -1.0;
+	int sigBefore = 4;  // before the first of two quick clicks
 	bool showDsp = true, showMaster = true;
 
 	/** Master peak meter in dBFS: instant attack, falls 20 dB in 1.7 s, peak held 1.5 s, CLIP lit 2 s */
@@ -220,7 +302,7 @@ struct TransportBar : widget::OpaqueWidget {
 			return;
 
 		CardinalPluginContext* const context = pluginContext();
-		draggingTempo = false;
+		draggingTempo = pressedSig = false;
 
 		if (!context->internalTransportActive) {
 			e.consume(this);
@@ -243,8 +325,15 @@ struct TransportBar : widget::OpaqueWidget {
 			context->internalTransportBeatsPerMinute = std::max(20.0, (double)context->internalTransportBeatsPerMinute - 1.0);
 		else if (tempoRect.contains(e.pos))
 			draggingTempo = true;
-		else if (sigRect.contains(e.pos))
+		else if (sigRect.contains(e.pos)) {
+			// One click: one beat more. The second of two quick ones opens the field, see onDoubleClick.
+			const double now = system::getTime();
+			if (now - sigTime > 0.3)
+				sigBefore = context->internalTransportBeatsPerBar;
+			sigTime = now;
+			pressedSig = true;
 			context->internalTransportBeatsPerBar = context->internalTransportBeatsPerBar % 16 + 1;
+		}
 
 		e.consume(this);
 	}
@@ -257,10 +346,24 @@ struct TransportBar : widget::OpaqueWidget {
 		context->internalTransportBeatsPerMinute = std::max(20.0, std::min(999.0, bpm));
 	}
 
+	/** Lays `field` over the display `r` */
+	void type(const math::Rect& r, LcdField* field) {
+		draggingTempo = pressedSig = false;
+		field->box = math::Rect(getAbsoluteOffset(r.pos), r.size);
+		ui::MenuOverlay* const overlay = new ui::MenuOverlay;
+		overlay->addChild(field);
+		APP->scene->addChild(overlay);
+	}
+
 	void onDoubleClick(const DoubleClickEvent& e) override {
 		CardinalPluginContext* const context = pluginContext();
+		// A double click on TEMPO or SIG: type it
 		if (draggingTempo && context->internalTransportActive)
-			context->internalTransportBeatsPerMinute = 120.0;
+			type(tempoRect, new LcdField(true, 22.f, string::f("%g", std::round((double) context->internalTransportBeatsPerMinute * 1000.0) / 1000.0)));
+		if (pressedSig && context->internalTransportActive) {
+			context->internalTransportBeatsPerBar = sigBefore;
+			type(sigRect, new LcdField(false, 15.f, string::f("%d/%d", sigBefore, (int) context->internalTransportBeatType)));
+		}
 		// A double click on PLAY stops and goes back to the start (the two clicks before it played and paused)
 		if (pressedPlay && layout.buttons)
 			transportStop();
