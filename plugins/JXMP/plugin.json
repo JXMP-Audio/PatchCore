@@ -350,6 +350,47 @@
       "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-grn.md"
     },
     {
+      "slug": "Vocoder",
+      "name": "Vocoder",
+      "description": "JX-VOX: vocoder: a voice makes a synth speak, with built-in saws",
+      "tags": [
+        "Vocoder",
+        "Effect"
+      ],
+      "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-vox.md"
+    },
+    {
+      "slug": "Tape",
+      "name": "Tape",
+      "description": "JX-TAPE: old tape machine: warm drive, swaying speed, worn top and a motor to stop",
+      "tags": [
+        "Distortion",
+        "Effect"
+      ],
+      "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-tape.md"
+    },
+    {
+      "slug": "Phaser",
+      "name": "Phaser",
+      "description": "JX-PHASE: phaser with 4 or 8 stages and flanger, stereo",
+      "tags": [
+        "Phaser",
+        "Flanger",
+        "Effect"
+      ],
+      "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-phase.md"
+    },
+    {
+      "slug": "Glitch",
+      "name": "Glitch",
+      "description": "JX-GLITCH: slices the sound on the beat: stutter, reverse, half speed, cut",
+      "tags": [
+        "Effect",
+        "Sampler"
+      ],
+      "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-glitch.md"
+    },
+    {
       "slug": "Loop",
       "name": "Loop",
       "description": "JX-LOOP: stereo looper with layers, undo, half speed and reverse that stays on the bar",
@@ -378,6 +419,27 @@
         "Polyphonic"
       ],
       "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-str.md"
+    },
+    {
+      "slug": "Wavetable",
+      "name": "Wavetable",
+      "description": "JX-WAVE: wavetable oscillator with seven tables that never alias",
+      "tags": [
+        "Oscillator",
+        "Polyphonic"
+      ],
+      "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-wave.md"
+    },
+    {
+      "slug": "Bell",
+      "name": "Bell",
+      "description": "JX-BELL: struck wood, vibes, kalimba, glass, bells and bowls",
+      "tags": [
+        "Physical modeling",
+        "Percussion",
+        "Polyphonic"
+      ],
+      "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-bell.md"
     },
     {
       "slug": "Ring",

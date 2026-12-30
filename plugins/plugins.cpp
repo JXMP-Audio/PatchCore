@@ -1263,6 +1263,12 @@ static void initStatic__JXMP()
         p->addModel(modelJXMPCompressor);
         p->addModel(modelJXMPGrains);
         p->addModel(modelJXMPMacro);
+        p->addModel(modelJXMPBell);
+        p->addModel(modelJXMPWavetable);
+        p->addModel(modelJXMPGlitch);
+        p->addModel(modelJXMPPhaser);
+        p->addModel(modelJXMPTape);
+        p->addModel(modelJXMPVocoder);
         p->addModel(modelJXMPLoop);
         p->addModel(modelJXMPChord);
         p->addModel(modelJXMPArpeggiator);
