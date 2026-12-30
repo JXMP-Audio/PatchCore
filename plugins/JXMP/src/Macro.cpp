@@ -11,6 +11,7 @@
 #include "dsp/Macro.hpp"
 
 #include <atomic>
+#include <memory>
 
 namespace {
 
@@ -184,6 +185,28 @@ private:
 	dsp::ClockDivider divider;
 };
 
+/** One step of the undo history: the module before and after what happens while it lives */
+struct Change {
+	Macro* const module;
+	const std::string name;
+	json_t* const before;
+	Change(Macro* const module, const std::string& name) : module(module), name(name), before(APP->engine->moduleToJson(module)) {}
+	~Change() {
+		json_t* const after = APP->engine->moduleToJson(module);
+		if (json_equal(before, after)) {
+			json_decref(before);
+			json_decref(after);
+			return;
+		}
+		history::ModuleChange* const h = new history::ModuleChange;
+		h->name = name;
+		h->moduleId = module->id;
+		h->oldModuleJ = before;
+		h->newModuleJ = after;
+		APP->history->push(h);
+	}
+};
+
 /** One end of a knob's range, shown in the knob's own unit */
 struct RangeQuantity : Quantity {
 	Macro* module;
@@ -205,21 +228,73 @@ struct RangeQuantity : Quantity {
 };
 
 struct RangeSlider : ui::Slider {
-	RangeSlider(Macro* module, int m, int k, bool top) {
+	Macro* const module;
+	std::unique_ptr<Change> change;
+	RangeSlider(Macro* module, int m, int k, bool top) : module(module) {
 		quantity = new RangeQuantity(module, m, k, top);
 		box.size.x = 220.f;
 	}
-	~RangeSlider() { delete quantity; }
+	~RangeSlider() {
+		change.reset();
+		delete quantity;
+	}
+	void onDragStart(const DragStartEvent& e) override {
+		change.reset(new Change(module, "set macro range"));
+		Slider::onDragStart(e);
+	}
+	void onDragEnd(const DragEndEvent& e) override {
+		Slider::onDragEnd(e);
+		change.reset();
+	}
+	void onDoubleClick(const DoubleClickEvent& e) override {
+		const Change step(module, "reset macro range");
+		Slider::onDoubleClick(e);
+	}
+};
+
+struct NameChange : history::ModuleAction {
+	int m;
+	std::string before, after;
+	void set(const std::string& to) {
+		if (Macro* const module = dynamic_cast<Macro*>(APP->engine->getModule(moduleId))) {
+			module->names[m] = to;
+			module->label(m);
+		}
+	}
+	void undo() override { set(before); }
+	void redo() override { set(after); }
 };
 
 struct NameField : ui::TextField {
 	Macro* module;
 	int m;
-	NameField(Macro* module, int m) : module(module), m(m) {
+	const int64_t id;
+	const std::string before;
+	bool ready = false;
+	NameField(Macro* module, int m) : module(module), m(m), id(module->id), before(module->names[m]) {
 		box.size.x = 220.f;
 		placeholder = "Name";
 		text = module->names[m];
 		selectAll();
+	}
+	/** Takes the keyboard once the click that opened the menu is over (that one gives it to the clicked widget) */
+	void step() override {
+		if (!ready)
+			APP->event->setSelectedWidget(this);
+		ready = true;
+		TextField::step();
+	}
+	/** The menu closes: all the typing is one step. The knobs have steps of their own. */
+	~NameField() {
+		if (!APP || !APP->engine || !APP->history || APP->engine->getModule(id) != module || module->names[m] == before)
+			return;
+		NameChange* const h = new NameChange;
+		h->name = "name macro";
+		h->moduleId = id;
+		h->m = m;
+		h->before = before;
+		h->after = module->names[m];
+		APP->history->push(h);
 	}
 	void onChange(const ChangeEvent& e) override {
 		module->names[m] = string::uppercase(text).substr(0, 14);
@@ -239,9 +314,7 @@ struct NameField : ui::TextField {
 void openMenu(Macro* module, int m) {
 	ui::Menu* const menu = createMenu();
 	menu->addChild(createMenuLabel(string::f("Macro %d", m + 1)));
-	NameField* const field = new NameField(module, m);
-	menu->addChild(field);
-	APP->event->setSelectedWidget(field);
+	menu->addChild(new NameField(module, m));
 	menu->addChild(new ui::MenuSeparator);
 	const bool full = module->count(m) == kKnobs;
 	menu->addChild(createMenuItem(full ? "Four knobs are assigned" : "Assign a knob: click here, then the knob", "", [=]() {
@@ -258,13 +331,17 @@ void openMenu(Macro* module, int m) {
 			sub->addChild(new RangeSlider(module, m, k, false));
 			sub->addChild(new RangeSlider(module, m, k, true));
 			sub->addChild(createMenuItem("Turn the range round", "", [=]() {
+				const Change step(module, "turn macro range round");
 				Macro::Map& t = module->maps[m][k];
 				const float lo = t.lo;
 				t.lo = t.hi.load();
 				t.hi = lo;
 				module->again[m] = true;
 			}));
-			sub->addChild(createMenuItem("Let the knob go", "", [=]() { module->release(m, k); }));
+			sub->addChild(createMenuItem("Let the knob go", "", [=]() {
+				const Change step(module, "let knob go");
+				module->release(m, k);
+			}));
 		}));
 	}
 }
@@ -365,6 +442,7 @@ struct MacroWidget : JXMPModuleWidget {
 		APP->scene->rack->touchedParam = nullptr;
 		if (touched->module == m)
 			return;  // a macro does not move this module's own knobs
+		const Change step(m, "assign knob to macro");
 		m->assign(m->learning, touched->module->id, touched->paramId);
 		m->learning = -1;
 	}

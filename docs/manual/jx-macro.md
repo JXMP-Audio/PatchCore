@@ -67,6 +67,7 @@ Settings of an assigned knob:
 ## Good to know
 
 - One knob can be held by one macro only. Assigning it again moves it to the new one, also from the MIDI map.
+- `Ctrl+Z` takes back an assigned knob, a range and a name.
 - Switches and stepped knobs can be assigned too; they click from step to step.
 
 ## See also
