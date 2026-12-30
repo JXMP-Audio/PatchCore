@@ -25,7 +25,7 @@ Channel 2 of JX-AMP multiplies the filter envelope by velocity before it reaches
 
 ## Quick start
 
-1. **File → Open demo / example project**, choose **JXMP - Synth-Brass**.
+1. Press `F5` (Presets) and click **Synth Brass**.
 2. Play a MIDI keyboard, or a MIDI track in your DAW.
 
 ## Playing

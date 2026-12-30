@@ -25,7 +25,7 @@ The wheel passes JX-SLW and moves the CUTOFF of each JX-FLT by a different amoun
 
 ## Quick start
 
-1. **File → Open demo / example project**, choose **JXMP - Voice-Pad**.
+1. Press `F5` (Presets) and click **Voice Pad**.
 2. Play a MIDI keyboard, or a MIDI track in your DAW.
 
 ## Playing

@@ -284,6 +284,8 @@ struct FileButton : MenuButton {
 
 		if (!demoPatches.empty())
 		{
+			if (patchcore::enabled())
+				menu->addChild(createMenuItem("Presets...", "F5", []() { patchcore::showPresets(true); }));
 			menu->addChild(createSubmenuItem("Open demo / example project", "", [=](ui::Menu* const menu) {
 				for (std::string path : demoPatches) {
 					std::string label = system::getStem(path);
@@ -913,7 +915,7 @@ struct ShortcutsButton : MenuButton {
 			{"Stop, back to the start", "Space twice"},
 			{"Back to the start, keep playing", "Double-click POSITION / TIME"},
 			{"Rack front / back", "F1 / F2 (Tab flips)"},
-			{"Mixer / Editor", "F3 / F4"},
+			{"Mixer / Editor / Presets", "F3 / F4 / F5"},
 			{"New / open / save / save as", "Ctrl+N / O / S / Shift+S"},
 		});
 	}

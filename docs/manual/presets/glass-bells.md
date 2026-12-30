@@ -26,7 +26,7 @@ JX-OSC 1 (3.5 × the note) bends JX-OSC 2 through its own envelope and velocity.
 
 ## Quick start
 
-1. **File → Open demo / example project**, choose **JXMP - Glass-Bells**.
+1. Press `F5` (Presets) and click **Glass Bells**.
 2. Play a MIDI keyboard, or a MIDI track in your DAW.
 
 ## Playing

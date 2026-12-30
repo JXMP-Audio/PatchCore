@@ -11,7 +11,7 @@ together, or change it into your own.
 
 ## Quick start
 
-1. **File → Open demo / example project**, choose **JXMP - Demo-Song**.
+1. Press `F5` (Presets) and click **Demo Song**.
 2. Press `Space`.
 
 ## Controls

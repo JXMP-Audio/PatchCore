@@ -1,0 +1,114 @@
+[
+ {
+  "file": "JXMP_-_Acid-Bass.vcv",
+  "name": "Acid Bass",
+  "category": "Bass",
+  "text": "One saw into a squelchy filter, with accents and slides.",
+  "play": "One note at a time · Mod wheel: opens the filter, up to 2.5 octaves · Velocity: accents, brighter and louder",
+  "manual": "acid-bass.md"
+ },
+ {
+  "file": "JXMP_-_Analog-Bass.vcv",
+  "name": "Analog Bass",
+  "category": "Bass",
+  "text": "Classic synth bass with a clean low end.",
+  "play": "One note at a time · Mod wheel: opens the filter, up to two octaves · Velocity: brightness",
+  "manual": "analog-bass.md"
+ },
+ {
+  "file": "JXMP_-_Demo-Song.vcv",
+  "name": "Demo Song",
+  "category": "Songs",
+  "text": "A three-minute song made of the presets.",
+  "play": "Plays by itself: press play (Space).",
+  "manual": "demo-song.md"
+ },
+ {
+  "file": "JXMP_-_E-Piano.vcv",
+  "name": "E-Piano",
+  "category": "Keys",
+  "text": "FM electric piano, soft to barking.",
+  "play": "Up to 10 notes at once · Mod wheel: deeper chorus · Velocity: brightness and loudness",
+  "manual": "e-piano.md"
+ },
+ {
+  "file": "JXMP_-_Echo-Pluck.vcv",
+  "name": "Echo Pluck",
+  "category": "Plucked",
+  "text": "Short plucks with two echoes in time.",
+  "play": "Up to 8 notes at once · Mod wheel: opens the filter, 1.2 octaves · Velocity: brightness and loudness",
+  "manual": "echo-pluck.md"
+ },
+ {
+  "file": "JXMP_-_Glass-Bells.vcv",
+  "name": "Glass Bells",
+  "category": "Bells",
+  "text": "Clear bells with a long, pure tail.",
+  "play": "Up to 12 notes at once · Mod wheel: deeper chorus · Velocity: brightness and loudness",
+  "manual": "glass-bells.md"
+ },
+ {
+  "file": "JXMP_-_Guitar.vcv",
+  "name": "Guitar",
+  "category": "Plucked",
+  "text": "Plucked guitar without any oscillator.",
+  "play": "Up to 8 notes at once · Velocity: loudness and brightness",
+  "manual": "guitar.md"
+ },
+ {
+  "file": "JXMP_-_Harp.vcv",
+  "name": "Harp",
+  "category": "Plucked",
+  "text": "Concert harp that rings on.",
+  "play": "Up to 16 notes at once · Velocity: loudness and brightness",
+  "manual": "harp.md"
+ },
+ {
+  "file": "JXMP_-_Mono-Lead.vcv",
+  "name": "Mono Lead",
+  "category": "Lead",
+  "text": "Singing solo voice with glide, vibrato and echo.",
+  "play": "One note at a time · Mod wheel: vibrato, up to about 18 cents · Velocity: loudness",
+  "manual": "mono-lead.md"
+ },
+ {
+  "file": "JXMP_-_Organ.vcv",
+  "name": "Organ",
+  "category": "Keys",
+  "text": "Drawbar organ with percussion and a rotating speaker.",
+  "play": "Up to 10 notes at once · Mod wheel: rotating speaker: slow → fast",
+  "manual": "organ.md"
+ },
+ {
+  "file": "JXMP_-_String-Machine.vcv",
+  "name": "String Machine",
+  "category": "Strings",
+  "text": "The 1970s string keyboard.",
+  "play": "Up to 10 notes at once · Mod wheel: opens the filter, 1.5 octaves",
+  "manual": "string-machine.md"
+ },
+ {
+  "file": "JXMP_-_Synth-Brass.vcv",
+  "name": "Synth Brass",
+  "category": "Brass",
+  "text": "1980s brass stabs and fanfares.",
+  "play": "Up to 8 notes at once · Mod wheel: opens the filter, 1.2 octaves · Velocity: brightness",
+  "manual": "synth-brass.md"
+ },
+ {
+  "file": "JXMP_-_Voice-Pad.vcv",
+  "name": "Voice Pad",
+  "category": "Pad",
+  "text": "Synthetic choir that sings from \"ooo\" to \"aaa\".",
+  "play": "Up to 8 notes at once · Mod wheel: the mouth: \"ooo\" → \"aaa\"",
+  "manual": "voice-pad.md"
+ },
+ {
+  "file": "JXMP_-_Warm-Pad.vcv",
+  "name": "Warm Pad",
+  "category": "Pad",
+  "text": "Soft, slowly breathing chords.",
+  "play": "Up to 10 notes at once · Mod wheel: opens the filter, almost two octaves",
+  "manual": "warm-pad.md"
+ }
+]

@@ -62,6 +62,8 @@ struct Settings {
 	int wheelSensitivity = 0;
 	/** Ids of finished tutorial lessons */
 	std::vector<std::string> tutorialsDone;
+	/** Presets with a star (file names, "mine/" before the user's own) */
+	std::vector<std::string> favouritePresets;
 	/** The "New to modular?" offer was shown once */
 	bool tutorialOffered = false;
 	/** Language of the PatchCore UI: "en" or the code of a file in the JXMP plugin's res/lang */
@@ -193,6 +195,11 @@ bool panelColorAt(app::ModuleWidget* mw, math::Vec point, float minArea, NVGcolo
 widget::Widget* createMixerView();
 /** Editor view over the rack area (EditorView.cpp); visible while patchcore::editorShown(). */
 widget::Widget* createEditorView();
+
+/** Preset browser over everything (Presets.cpp), hidden until showPresets(true) */
+widget::Widget* createPresetBrowser();
+bool presetsShown();
+void showPresets(bool shown);
 
 /** Compact module finder opened at the mouse (QuickSearch.cpp). */
 widget::Widget* createQuickSearch();

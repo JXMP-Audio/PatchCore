@@ -28,7 +28,7 @@ JX-OSC 1 runs at the played pitch, JX-OSC 2 at 14 × that. Each has its own enve
 
 ## Quick start
 
-1. **File → Open demo / example project**, choose **JXMP - E-Piano**.
+1. Press `F5` (Presets) and click **E-Piano**.
 2. Play a MIDI keyboard, or a MIDI track in your DAW.
 
 ## Playing

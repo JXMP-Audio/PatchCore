@@ -183,6 +183,12 @@ void loadSettings() {
 			if (json_is_string(json_array_get(j, i)))
 				settings.tutorialsDone.push_back(json_string_value(json_array_get(j, i)));
 	}
+	if (json_t* const j = json_object_get(rootJ, "favouritePresets")) {
+		settings.favouritePresets.clear();
+		for (size_t i = 0; i < json_array_size(j); ++i)
+			if (json_is_string(json_array_get(j, i)))
+				settings.favouritePresets.push_back(json_string_value(json_array_get(j, i)));
+	}
 	if (json_t* const j = json_object_get(rootJ, "tutorialOffered"))
 		settings.tutorialOffered = json_boolean_value(j);
 	if (json_t* const j = json_object_get(rootJ, "language"))
@@ -205,6 +211,10 @@ void saveSettings() {
 	for (const std::string& id : settings.tutorialsDone)
 		json_array_append_new(doneJ, json_string(id.c_str()));
 	json_object_set_new(rootJ, "tutorialsDone", doneJ);
+	json_t* const favouritesJ = json_array();
+	for (const std::string& key : settings.favouritePresets)
+		json_array_append_new(favouritesJ, json_string(key.c_str()));
+	json_object_set_new(rootJ, "favouritePresets", favouritesJ);
 	json_object_set_new(rootJ, "tutorialOffered", json_boolean(settings.tutorialOffered));
 	json_object_set_new(rootJ, "language", json_string(settings.language.c_str()));
 

@@ -5,7 +5,7 @@ changes what, and how the sound is made.
 
 [Modules](../README.md) | **Presets**
 
-**Open one:** File → Open demo / example project, the names that start with **JXMP**. Then play a MIDI keyboard, or a MIDI track in your DAW.
+**Open one:** press `F5` (or **Presets** in the top bar) and click a picture. The star keeps favourites, *Save this patch* puts your own rack there. Then play a MIDI keyboard, or a MIDI track in your DAW.
 
 | Preset | What it is | Notes at once | Mod wheel | Velocity |
 |---|---|---|---|---|

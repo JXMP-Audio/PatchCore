@@ -213,6 +213,7 @@ struct QuickSearch : widget::OpaqueWidget {
 	int selected = 0;
 	int scroll = 0;
 	int hovered = -1;
+	bool wantsKeyboard = false;
 
 	QuickSearch() {
 		panel = new widget::OpaqueWidget;
@@ -382,7 +383,7 @@ struct QuickSearch : widget::OpaqueWidget {
 		collect();
 		field->setText("");
 		refresh();
-		APP->event->setSelectedWidget(field);
+		wantsKeyboard = true;
 	}
 
 	// However it closes (Esc, a click or right-click outside, adding a module), the hidden search field must not keep
@@ -399,6 +400,10 @@ struct QuickSearch : widget::OpaqueWidget {
 	void step() override {
 		if (parent)
 			box.size = parent->box.size;
+		// Only now: a click on Search in the top bar gives the keyboard to the clicked button first
+		if (visible && wantsKeyboard)
+			APP->event->setSelectedWidget(field);
+		wantsKeyboard = false;
 		OpaqueWidget::step();
 	}
 

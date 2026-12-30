@@ -27,7 +27,7 @@ JX-LFO moves the pulse width of the second oscillator and, together with the whe
 
 ## Quick start
 
-1. **File → Open demo / example project**, choose **JXMP - Warm-Pad**.
+1. Press `F5` (Presets) and click **Warm Pad**.
 2. Play a MIDI keyboard, or a MIDI track in your DAW.
 
 ## Playing

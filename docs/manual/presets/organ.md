@@ -27,7 +27,7 @@ The mod wheel goes through JX-SLW to RATE of JX-CHR (pitch sway) and to both JX-
 
 ## Quick start
 
-1. **File → Open demo / example project**, choose **JXMP - Organ**.
+1. Press `F5` (Presets) and click **Organ**.
 2. Play a MIDI keyboard, or a MIDI track in your DAW.
 
 ## Playing

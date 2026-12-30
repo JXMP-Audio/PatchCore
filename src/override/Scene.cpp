@@ -177,6 +177,7 @@ Scene::Scene() {
 		internal->quickSearch = patchcore::createQuickSearch();
 		internal->quickSearch->hide();
 		addChild(internal->quickSearch);
+		addChild(patchcore::createPresetBrowser());
 	}
 
 	if (isStandalone() || isMini())
@@ -661,7 +662,7 @@ void Scene::onHoverKey(const HoverKeyEvent& e) {
 		if (patchcore::enabled() && (e.mods & RACK_MOD_MASK) == 0) {
 			// Tab, F1, F3 and F4 toggle or open something: only a fresh press counts, a held key's repeat does not
 			const bool fresh = e.action == GLFW_PRESS;
-			if (!fresh && (e.key == GLFW_KEY_TAB || e.key == GLFW_KEY_F1 || e.key == GLFW_KEY_F3 || e.key == GLFW_KEY_F4)) {
+			if (!fresh && (e.key == GLFW_KEY_TAB || e.key == GLFW_KEY_F1 || e.key == GLFW_KEY_F3 || e.key == GLFW_KEY_F4 || e.key == GLFW_KEY_F5)) {
 				e.consume(this);
 				return;
 			}
@@ -694,7 +695,7 @@ void Scene::onHoverKey(const HoverKeyEvent& e) {
 				}
 				e.consume(this);
 			}
-			// F1 Rack, F2 Back, F3 Mixer, F4 Editor. A module's manual is in its right-click menu (Info > User manual).
+			// F1 Rack, F2 Back, F3 Mixer, F4 Editor, F5 Presets. A module's manual is in its right-click menu (Info > User manual).
 			if (e.key == GLFW_KEY_F1) {
 				patchcore::showMixer(false);
 				patchcore::showEditor(false);
@@ -715,6 +716,10 @@ void Scene::onHoverKey(const HoverKeyEvent& e) {
 			if (e.key == GLFW_KEY_F4) {
 				if (patchcore::editorAvailable())
 					patchcore::showEditor(!patchcore::editorShown());
+				e.consume(this);
+			}
+			if (e.key == GLFW_KEY_F5) {
+				patchcore::showPresets(true);
 				e.consume(this);
 			}
 		}

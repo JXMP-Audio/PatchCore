@@ -26,7 +26,7 @@ V/OCT passes JX-SLW, so the pitch glides. JX-LFO × mod wheel (the JX-AMP below)
 
 ## Quick start
 
-1. **File → Open demo / example project**, choose **JXMP - Mono-Lead**.
+1. Press `F5` (Presets) and click **Mono Lead**.
 2. Play a MIDI keyboard, or a MIDI track in your DAW.
 
 ## Playing

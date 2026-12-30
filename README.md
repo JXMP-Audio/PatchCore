@@ -40,6 +40,7 @@ It comes as a **standalone app** and as two **VST3 plugins**, **PatchCore** (ins
 | `F1` | the rack (front) |
 | `F2` / `F3` | the back / the Mixer view |
 | `F4` | the Editor (piano roll); `Esc` goes back to the rack |
+| `F5` | the presets: search, categories, favourites, your own; a click opens one |
 | `Enter`, right-click | find and add a module |
 | `Space` | play / pause (standalone): a pause freezes everything where it is; Space twice quickly (or ■) stops and goes back to the start |
 | double-click POSITION or TIME | back to the start, playing goes on |
@@ -91,7 +92,7 @@ module and choose **Info › User manual**.
 ## Presets
 
 Thirteen ready-made instruments (basses, lead, electric piano, organ, bells, guitar, harp, brass, strings, pads, pluck) and a
-three-minute demo song, all built from the JXMP modules: **File → Open demo / example project**. Each has a manual page:
+three-minute demo song, all built from the JXMP modules: press `F5`. Each has a manual page:
 [docs/manual/presets/](docs/manual/presets/README.md).
 
 ## Building

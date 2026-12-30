@@ -21,7 +21,7 @@ V/OCT, GATE and velocity go straight to JX-STR and from there to JX-REV.
 
 ## Quick start
 
-1. **File → Open demo / example project**, choose **JXMP - Guitar**.
+1. Press `F5` (Presets) and click **Guitar**.
 2. Play a MIDI keyboard, or a MIDI track in your DAW.
 
 ## Playing

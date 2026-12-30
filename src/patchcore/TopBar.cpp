@@ -118,7 +118,7 @@ struct Logo : widget::Widget {
 };
 
 
-/** Segmented view switch: Rack | Back | Browser | Mixer, and Learn (the tutorial list) */
+/** Segmented view switch: Rack | Back | Search | Mixer | Editor, the presets and Learn (the tutorial list) */
 struct ViewSegment : widget::OpaqueWidget {
 	struct Item {
 		std::string label;
@@ -133,6 +133,7 @@ struct ViewSegment : widget::OpaqueWidget {
 		{"Search", "Enter", 0.f, 0.f},
 		{"Mixer", "F3", 0.f, 0.f},
 		{"Editor", "F4", 0.f, 0.f},
+		{"Presets", "F5", 0.f, 0.f},
 		{"Learn", "", 0.f, 0.f},
 	};
 
@@ -143,6 +144,7 @@ struct ViewSegment : widget::OpaqueWidget {
 			case 2: return APP->scene->browser->isVisible();
 			case 3: return mixerShown();
 			case 4: return editorShown();
+			case 5: return presetsShown();
 			default: return tutorialRunning();
 		}
 	}
@@ -198,10 +200,11 @@ struct ViewSegment : widget::OpaqueWidget {
 			case 2: APP->scene->browser->show(); break;
 			case 3: showMixer(!mixerShown()); break;
 			case 4: showEditor(!editorShown()); break;
-			case 5: {
+			case 5: showPresets(true); break;
+			case 6: {
 				// The lesson list, under the button
 				ui::Menu* const menu = createMenu();
-				menu->box.pos = getAbsoluteOffset(math::Vec(items[5].x, box.size.y));
+				menu->box.pos = getAbsoluteOffset(math::Vec(items[6].x, box.size.y));
 				menu->addChild(createMenuLabel("Tutorials"));
 				appendTutorialItems(menu);
 				break;

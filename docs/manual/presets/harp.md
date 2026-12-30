@@ -21,7 +21,7 @@ The same module as in Guitar, only set differently: longer DAMP, POSITION near t
 
 ## Quick start
 
-1. **File → Open demo / example project**, choose **JXMP - Harp**.
+1. Press `F5` (Presets) and click **Harp**.
 2. Play a MIDI keyboard, or a MIDI track in your DAW.
 
 ## Playing

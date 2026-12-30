@@ -26,7 +26,7 @@ The first JX-ENV below stays up while keys overlap. It switches JX-SLW on only f
 
 ## Quick start
 
-1. **File → Open demo / example project**, choose **JXMP - Acid-Bass**.
+1. Press `F5` (Presets) and click **Acid Bass**.
 2. Play a MIDI keyboard, or a MIDI track in your DAW.
 
 ## Playing

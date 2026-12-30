@@ -54,6 +54,7 @@ RACK_FILES += override/RackScrollWidget.cpp
 RACK_FILES += override/Scene.cpp
 RACK_FILES += patchcore/PatchCore.cpp
 RACK_FILES += patchcore/BackPanel.cpp
+RACK_FILES += patchcore/Presets.cpp
 RACK_FILES += patchcore/QuickSearch.cpp
 RACK_FILES += patchcore/MixerView.cpp
 RACK_FILES += patchcore/EditorView.cpp
