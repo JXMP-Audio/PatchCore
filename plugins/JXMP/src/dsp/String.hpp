@@ -40,6 +40,7 @@ struct StringVoice {
 		lastHz = -1.f;
 		quiet = 0;
 		grip = 1.f;
+		fade = 0.f;
 	}
 
 	bool idle() const {
@@ -81,6 +82,8 @@ struct StringVoice {
 		gain = kLevel * velocity * (0.25f + 0.75f * velocity) / std::sqrt(std::max((float) power, 1e-9f));
 		left = n;
 		quiet = 0;
+		fade = 0.f;
+		lastHz = -1.f;  // the new length at once: a fade would eat the pluck
 	}
 
 	/** One sample. `held` = the key is down, `in` = a sound that drives the string (V) */
@@ -96,11 +99,21 @@ struct StringVoice {
 		const bool moving = grip != want;
 		if (moving)
 			grip = held ? 0.f : std::min(1.f, grip + 50.f / fs);
-		if (hz != lastHz || moving || set.decay != last.decay || set.bright != last.bright || set.damp != last.damp)
+		if (hz != lastHz || moving || set.decay != last.decay || set.bright != last.bright || set.damp != last.damp) {
+			// Another note on a ringing string: the old length fades into the new one in 8 ms, a jump would click
+			if (lastHz > 0.f && std::fabs(hz - lastHz) > 0.003f * lastHz) {
+				std::copy(c, c + 4, was);
+				wasWhole = whole;
+				fade = 1.f;
+			}
 			tune(hz, set);
+		}
 
-		const float ym = tap(whole - 1), y0 = tap(whole), y1 = tap(whole + 1), y2 = tap(whole + 2);
-		const float out = c[0] * ym + c[1] * y0 + c[2] * y1 + c[3] * y2;
+		float out = read(whole, c);
+		if (fade > 0.f) {
+			out += (read(wasWhole, was) - out) * fade * fade * (3.f - 2.f * fade);
+			fade -= 125.f / fs;
+		}
 		low = out * (1.f - a) + low * a;
 		float e = in * drive;
 		float back = feedback;
@@ -133,6 +146,9 @@ private:
 	float grip = 1.f;  // 0 = the key is down, 1 = damped
 	float a = 0.f, feedback = 0.f, drive = 0.f, c[4] = {};
 	int whole = 2;
+	// The length before the last change of note, fading out
+	float was[4] = {}, fade = 0.f;
+	int wasWhole = 2;
 
 	static float pick(float v, float lo, float hi, float normal) {
 		return std::isfinite(v) ? std::min(std::max(v, lo), hi) : normal;
@@ -151,6 +167,10 @@ private:
 	}
 	float tap(int k) const {
 		return loop[w >= (size_t) k ? w - k : w + loop.size() - k];
+	}
+	/** The loop between its samples, `k` samples and a bit ago (third-order Lagrange) */
+	float read(int k, const float* g) const {
+		return g[0] * tap(k - 1) + g[1] * tap(k) + g[2] * tap(k + 1) + g[3] * tap(k + 2);
 	}
 	/** Linear up to ±8 V, never over ±12 */
 	static float limit(float x) {
