@@ -198,7 +198,27 @@ START_NAMESPACE_DGL
 #  pragma GCC diagnostic push
 #  pragma GCC diagnostic ignored "-Wsign-conversion"
 # endif
+// A paste with an empty clipboard answers with the property None. Reading it is a BadAtom error, and Xlib ends the whole
+// program on errors: such a read just fails here instead.
+static int safeGetWindowProperty(Display* const display, const Window window, const Atom property, const long offset,
+                                 const long length, const Bool del, const Atom type, Atom* const actualType,
+                                 int* const actualFormat, unsigned long* const numItems, unsigned long* const bytesAfter,
+                                 unsigned char** const value)
+{
+    if (property == None)
+    {
+        *actualType = None;
+        *actualFormat = 0;
+        *numItems = *bytesAfter = 0;
+        *value = NULL;
+        return BadAtom;
+    }
+    return XGetWindowProperty(display, window, property, offset, length, del, type,
+                              actualType, actualFormat, numItems, bytesAfter, value);
+}
+# define XGetWindowProperty safeGetWindowProperty
 # include "pugl-upstream/src/x11.c"
+# undef XGetWindowProperty
 # if defined(__GNUC__) && (__GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ >= 6))
 #  pragma GCC diagnostic pop
 # endif
@@ -598,6 +618,15 @@ PuglStatus puglX11UpdateWithoutExposures(PuglWorld* const world)
 
     world->state = startState;
     return st;
+}
+
+// --------------------------------------------------------------------------------------------------------------------
+// X11 specific, whether any program offers something to paste
+
+bool puglX11ClipboardHasOwner(const PuglView* const view)
+{
+    const PuglWorldInternals* const impl = view->world->impl;
+    return XGetSelectionOwner(impl->display, impl->atoms.CLIPBOARD) != None;
 }
 
 // --------------------------------------------------------------------------------------------------------------------

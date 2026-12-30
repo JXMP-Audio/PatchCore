@@ -118,6 +118,9 @@ void puglWin32ShowCentered(PuglView* view);
 // X11 specific, update world without triggering exposure events
 PuglStatus puglX11UpdateWithoutExposures(PuglWorld* world);
 
+// X11 specific, whether any program offers something to paste
+bool puglX11ClipboardHasOwner(const PuglView* view);
+
 // X11 specific, set dialog window type
 void puglX11SetWindowType(const PuglView* view, bool isStandalone);
 

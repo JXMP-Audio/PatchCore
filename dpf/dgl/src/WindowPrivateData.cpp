@@ -865,6 +865,15 @@ void Window::PrivateData::onPuglScroll(const Widget::ScrollEvent& ev)
 
 const void* Window::PrivateData::getClipboard(size_t& dataSize)
 {
+   #ifdef DGL_USING_X11
+    // empty clipboard: nobody would answer, do not wait for it
+    if (! puglX11ClipboardHasOwner(view))
+    {
+        dataSize = 0;
+        return nullptr;
+    }
+   #endif
+
     clipboardTypeId = 0;
     waitingForClipboardData = true,
     waitingForClipboardEvents = true;
