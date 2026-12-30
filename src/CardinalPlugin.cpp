@@ -33,6 +33,7 @@
 #include "CardinalCommon.hpp"
 #include "DistrhoPluginUtils.hpp"
 #include "CardinalPluginContext.hpp"
+#include <patchcore/UniqueDir.hpp>
 #include "extra/Base64.hpp"
 #include "extra/ScopedDenormalDisable.hpp"
 #include "extra/ScopedSafeLocale.hpp"
@@ -270,20 +271,7 @@ public:
 
         // create unique temporary path for this instance
         try {
-            char uidBuf[24];
-            const std::string tmp = rack::system::getTempDirectory();
-
-            for (int i=1;; ++i)
-            {
-                std::snprintf(uidBuf, sizeof(uidBuf), "PatchCore.%04d", i);
-                const std::string trypath = rack::system::join(tmp, uidBuf);
-
-                if (! rack::system::exists(trypath))
-                {
-                    if (rack::system::createDirectories(trypath))
-                        fAutosavePath = trypath;
-                    break;
-                }
+            fAutosavePath = patchcore::createUniqueDir(rack::system::getTempDirectory());
             }
         } DISTRHO_SAFE_EXCEPTION("create unique temporary path");
 
