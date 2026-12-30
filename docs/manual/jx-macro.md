@@ -57,6 +57,17 @@ Settings of an assigned knob:
 | CV 1 … 8 | CV | Adds to the macro, 10 % per volt. |
 | OUT 1 … 8 | CV 0–10 V | Where the macro is, for sockets instead of knobs. |
 
+## Turn a macro from a MIDI controller
+
+The module **Host MIDI CC Map** (Cardinal) turns any knob with a MIDI CC, also the big knobs of JX-MACRO.
+
+1. Add *Host MIDI CC Map* to the patch (`Enter`, then type `map`).
+2. Click an empty line in it.
+3. Touch the big knob on JX-MACRO, then turn the knob on your controller.
+
+From then on the controller turns the macro, and the macro its knobs. CC 1 is the mod wheel, which most presets already
+use: take another number, or one move will do two things.
+
 ## Patch ideas
 
 - **One knob for a pad:** cutoff of [JX-FLT](jx-flt.md) 30 to 80 %, MIX of [JX-REV](jx-rev.md) 20 to 50 %, attack of
