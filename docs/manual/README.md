@@ -55,6 +55,7 @@ just happened; PatchCore checks your patch as you go. **View → Language** swit
 | <img src="img/jx-seq-front.png" height="90"> | [JX-SEQ](jx-seq.md) · SEQ | Eight-step sequencer. |
 | <img src="img/jx-euc-front.png" height="90"> | [JX-EUC](jx-euc.md) · Euclid | Four Euclidean rhythm tracks. |
 | <img src="img/jx-qnt-front.png" height="90"> | [JX-QNT](jx-qnt.md) · Quantizer | Pitch to the nearest note of a scale. |
+| <img src="img/jx-chord-front.png" height="90"> | [JX-CHORD](jx-chord.md) · Chord | One note becomes a chord of the chosen key, with its name in the window. |
 
 ## Effects
 

@@ -138,6 +138,16 @@
       "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-qnt.md"
     },
     {
+      "slug": "Chord",
+      "name": "Chord",
+      "description": "JX-CHORD: one note becomes a chord of the chosen key, with smooth inversions and a strum",
+      "tags": [
+        "Quantizer",
+        "Polyphonic"
+      ],
+      "manualUrl": "https://github.com/JXMP-Audio/PatchCore/blob/main/docs/manual/jx-chord.md"
+    },
+    {
       "slug": "Random",
       "name": "Random",
       "description": "JX-RND: sample & hold and smooth random voltages at an internal rate or on a clock",

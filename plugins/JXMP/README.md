@@ -13,6 +13,7 @@ Built-in modules by JXMP Audio for PatchCore. Their sockets are on the back of t
 | JX-SEQ | SEQ | 18 HP | 8-step CV (0–10 V) and gate sequencer: gate button per step, internal tempo 30–300 BPM or external clock, length 1–8, run (button or gate input), reset. |
 | JX-DLY | Delay | 10 HP | Mono delay 1 ms–10 s with feedback, tone (dark ↔ thin) in the repeats, dry/wet mix, CV for all four, OUT and WET outputs; turning TIME glides like tape. |
 | JX-QNT | Quantizer | 8 HP | Quantizes V/oct to ten scales (chromatic, major, minor, modes, pentatonics, blues, whole tone) on any root (knob or 1 V/oct CV), octave shift, trigger on every note change, note LEDs on a little keyboard. Polyphonic. |
+| JX-CHORD | Chord | 14 HP | One note becomes a chord: nine scales, eight chord types, inversions with smooth voice leading, open voicings, strum, bass output; the window shows the name and the keys. |
 | JX-RND | Random | 8 HP | Random voltages: sample & hold of noise or of the IN socket, a smooth output gliding between values, internal rate 0.03–256 Hz with CV or a clock input, level, unipolar/bipolar, trigger out. |
 | JX-SLW | Slew | 8 HP | Slew limiter / glide: separate rise and fall times (0 or 1 ms–10 s) with CV, linear or exponential, rise/fall LEDs. Polyphonic. |
 | JX-ATT | Attenuverter | 10 HP | Four attenuverters (gain ±2×) with offsets (±10 V); an unpatched input takes the row above, the first a 10 V constant, so empty rows are manual voltage sources. Polarity LEDs. Polyphonic. |

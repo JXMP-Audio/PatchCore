@@ -44,6 +44,7 @@ extern Model* modelJXMPChorus;
 extern Model* modelJXMPCompressor;
 extern Model* modelJXMPGrains;
 extern Model* modelJXMPMacro;
+extern Model* modelJXMPChord;
 extern Model* modelJXMPArpeggiator;
 extern Model* modelJXMPEqualizer;
 extern Model* modelJXMPFolder;
