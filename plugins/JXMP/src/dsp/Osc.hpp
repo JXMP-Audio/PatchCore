@@ -59,6 +59,59 @@ struct FmCoupling {
 	}
 };
 
+/** SOFT sync: the wave restarts like with HARD, but the jump this makes is taken back as an offset that fades to 0 over
+ * kSeconds, so there is no click. One lane, the four waves of the oscillator. */
+struct SyncFade {
+	static constexpr float kSeconds = 0.002f;
+	float jump[4] = {};
+	float t = 1.f;  // 0 at the restart, 1 = faded
+
+	bool active() const {
+		return t < 1.f;
+	}
+	float offset(int w) const {
+		return t < 1.f ? jump[w] * (1.f - t * t * (3.f - 2.f * t)) : 0.f;
+	}
+	/** The waves as they would be without / with the restart */
+	void start(const float* before, const float* after) {
+		for (int w = 0; w < 4; ++w)
+			jump[w] = before[w] + offset(w) - after[w];
+		t = 0.f;
+	}
+	/** One sample on, `inc` = its share of the fade */
+	void step(float inc) {
+		t = std::min(1.f, t + inc);
+	}
+};
+
+/** Two samples at twice the rate into one: a half-band filter of two allpass chains (about 70 dB down above 25 kHz at
+ * 48 kHz, flat to 20 kHz). Only 1.4 samples late, so FM chains and feedback keep their sound. */
+template <typename T>
+struct HalfBand {
+	T xa = T(0.f), xb = T(0.f);
+	T ya[4] = {T(0.f), T(0.f), T(0.f), T(0.f)}, yb[4] = {T(0.f), T(0.f), T(0.f), T(0.f)};
+
+	/** `earlier`, `later`: the two samples in their order */
+	T process(T earlier, T later) {
+		static const float a[4] = {0.0771150798f, 0.4820706251f, 0.7968204713f, 0.9412514277f};
+		static const float b[4] = {0.2659685265f, 0.6651041533f, 0.8841015086f, 0.9820054142f};
+		return (chain(a, later, xa, ya) + chain(b, earlier, xb, yb)) * T(0.5f);
+	}
+
+private:
+	static T chain(const float* c, T x, T& last, T* y) {
+		T before = last;
+		last = x;
+		for (int k = 0; k < 4; ++k) {
+			const T out = T(c[k]) * (x - y[k]) + before;
+			before = y[k];
+			y[k] = out;
+			x = out;
+		}
+		return x;
+	}
+};
+
 /** Square sub-oscillator from the main phase: flips on every main phase wrap (÷2), every second wrap for ÷4.
  * A wrap backwards (through-zero FM, soft sync) undoes one, so the sub stays in step with the main phase. */
 struct SubDivider {

@@ -65,6 +65,19 @@ struct Adsr : engine::Module {
 		return MIN_TIME * std::pow(LAMBDA_BASE, knob01);
 	}
 
+	/** The last knob position and its time: worked out again only when the knob or its CV moves */
+	struct Time {
+		float knob = -1.f, value = 0.f;
+		float operator()(float k) {
+			if (k != knob) {
+				knob = k;
+				value = seconds(k);
+			}
+			return value;
+		}
+	};
+	Time times[16][3];
+
 	void process(const ProcessArgs& args) override {
 		const int channels = std::max(1, inputs[GATE_INPUT].getChannels());
 		const bool push = params[PUSH_PARAM].getValue() > 0.f;
@@ -72,14 +85,20 @@ struct Adsr : engine::Module {
 		const jxmp::Envelope::Mode mode = (jxmp::Envelope::Mode) (int) std::round(params[MODE_PARAM].getValue());
 		const bool gateConnected = inputs[GATE_INPUT].isConnected() || push;
 
+		// Without a CV cable every channel has the same times: read the knobs once
+		const bool cv = inputs[ATTACK_INPUT].isConnected() || inputs[DECAY_INPUT].isConnected() || inputs[SUSTAIN_INPUT].isConnected()
+		                || inputs[RELEASE_INPUT].isConnected();
+		float a = 0.f, d = 0.f, s = 0.f, r = 0.f;
 		for (int c = 0; c < channels; ++c) {
+			if (c == 0 || cv) {
+				a = times[c][0](knob(ATTACK_PARAM, ATTACK_CV_PARAM, ATTACK_INPUT, c));
+				d = times[c][1](knob(DECAY_PARAM, DECAY_CV_PARAM, DECAY_INPUT, c));
+				s = knob(SUSTAIN_PARAM, SUSTAIN_CV_PARAM, SUSTAIN_INPUT, c);
+				r = times[c][2](knob(RELEASE_PARAM, RELEASE_CV_PARAM, RELEASE_INPUT, c));
+			}
 			const bool gate = push || inputs[GATE_INPUT].getVoltage(c) >= 1.f;
 			const bool trig = retrig[c].process(inputs[RETRIG_INPUT].getPolyVoltage(c), 0.1f, 1.f);
-			const float v = env[c].process(args.sampleTime, gate, trig, gateConnected,
-			                               seconds(knob(ATTACK_PARAM, ATTACK_CV_PARAM, ATTACK_INPUT, c)),
-			                               seconds(knob(DECAY_PARAM, DECAY_CV_PARAM, DECAY_INPUT, c)),
-			                               knob(SUSTAIN_PARAM, SUSTAIN_CV_PARAM, SUSTAIN_INPUT, c),
-			                               seconds(knob(RELEASE_PARAM, RELEASE_CV_PARAM, RELEASE_INPUT, c)), shape, mode);
+			const float v = env[c].process(args.sampleTime, gate, trig, gateConnected, a, d, s, r, shape, mode);
 			if (env[c].eoc)
 				eoc[c].trigger(1e-3f);
 			outputs[ENV_OUTPUT].setVoltage(10.f * v, c);

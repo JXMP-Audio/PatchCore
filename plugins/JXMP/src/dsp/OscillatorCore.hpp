@@ -4,10 +4,13 @@
  *
  * Based on VCV Fundamental (GPL-3.0-or-later), src/VCO.cpp, Copyright (C) VCV and contributors.
  * Band-limited oscillator core. Changes: namespace; the analogue saw centred on 0 V (no DC); through-zero frequency
- * (a negative freq runs the phase backwards, for linear FM per the FM equation); a pure sine (FM needs one).
+ * (a negative freq runs the phase backwards, for linear FM per the FM equation); a pure sine (FM needs one); SOFT sync is a
+ * restart without the click (it reversed the direction).
  */
 
 #pragma once
+
+#include <algorithm>
 
 #include "../plugin.hpp"
 #include "Osc.hpp"
@@ -40,6 +43,8 @@ struct VoltageControlledOscillator {
 	bool analog = false;
 	bool soft = false;
 	bool syncEnabled = false;
+	/** The waves somebody listens to, a bit each: 1 sin, 2 tri, 4 saw, 8 sqr. The others are not worked out. */
+	int waves = 15;
 	// For optimizing in serial code
 	int channels = 0;
 
@@ -47,7 +52,7 @@ struct VoltageControlledOscillator {
 	T phase = 0.f;
 	T freq = 0.f;
 	T pulseWidth = 0.5f;
-	T syncDirection = 1.f;
+	SyncFade syncFade[4];  // SOFT sync, one per lane
 
 	dsp::TRCFilter<T> sqrFilter;
 
@@ -61,6 +66,18 @@ struct VoltageControlledOscillator {
 	T triValue = 0.f;
 	T sinValue = 0.f;
 
+	/** Chooses the waves; one that starts again starts without the rest of an old edge */
+	void setWaves(int w) {
+		const int fresh = w & ~waves;
+		waves = w;
+		if (!fresh)
+			return;
+		dsp::MinBlepGenerator<QUALITY, OVERSAMPLE, T>* const blep[4] = {&sinMinBlep, &triMinBlep, &sawMinBlep, &sqrMinBlep};
+		for (int k = 0; k < 4; ++k)
+			if (fresh & (1 << k))
+				std::fill(blep[k]->buf, blep[k]->buf + 2 * QUALITY, T(0.f));
+	}
+
 	void setPulseWidth(T pulseWidth) {
 		const float pwMin = 0.01f;
 		this->pulseWidth = simd::clamp(pulseWidth, pwMin, 1.f - pwMin);
@@ -69,14 +86,6 @@ struct VoltageControlledOscillator {
 	void process(float deltaTime, T syncValue) {
 		// Advance phase; a negative freq (through-zero linear FM) runs it backwards
 		T deltaPhase = simd::clamp(freq * deltaTime, -0.35f, 0.35f);
-		if (soft) {
-			// Reverse direction
-			deltaPhase *= syncDirection;
-		}
-		else {
-			// Reset back to forward
-			syncDirection = 1.f;
-		}
 		phase += deltaPhase;
 		// Wrap phase
 		phase -= simd::floor(phase);
@@ -84,51 +93,59 @@ struct VoltageControlledOscillator {
 		// crossing test below (no minBLEP, a click)
 		const T backwards = deltaPhase < 0.f;
 		phase = simd::ifelse(backwards & (phase == 0.f), 1.f, phase);
-		// The real direction of travel: soft sync and negative frequencies both reverse it
+		// The direction of travel
 		const T dir = simd::ifelse(backwards, -1.f, 1.f);
 
-		// Jump sqr when crossing 0, or 1 if backwards
-		T wrapPhase = backwards & 1.f;
-		T wrapCrossing = (wrapPhase - (phase - deltaPhase)) / deltaPhase;
-		int wrapMask = simd::movemask((0 < wrapCrossing) & (wrapCrossing <= 1.f));
-		if (wrapMask) {
-			for (int i = 0; i < channels; i++) {
-				if (wrapMask & (1 << i)) {
-					T mask = simd::movemaskInverse<T>(1 << i);
-					float p = wrapCrossing[i] - 1.f;
-					T x = mask & (2.f * dir);
-					sqrMinBlep.insertDiscontinuity(p, x);
+		if (waves & 8) {
+			// Jump sqr when crossing 0, or 1 if backwards
+			T wrapPhase = backwards & 1.f;
+			T wrapCrossing = (wrapPhase - (phase - deltaPhase)) / deltaPhase;
+			int wrapMask = simd::movemask((0 < wrapCrossing) & (wrapCrossing <= 1.f));
+			if (wrapMask) {
+				for (int i = 0; i < channels; i++) {
+					if (wrapMask & (1 << i)) {
+						T mask = simd::movemaskInverse<T>(1 << i);
+						float p = wrapCrossing[i] - 1.f;
+						T x = mask & (2.f * dir);
+						sqrMinBlep.insertDiscontinuity(p, x);
+					}
+				}
+			}
+
+			// Jump sqr when crossing `pulseWidth`
+			T pulseCrossing = (pulseWidth - (phase - deltaPhase)) / deltaPhase;
+			int pulseMask = simd::movemask((0 < pulseCrossing) & (pulseCrossing <= 1.f));
+			if (pulseMask) {
+				for (int i = 0; i < channels; i++) {
+					if (pulseMask & (1 << i)) {
+						T mask = simd::movemaskInverse<T>(1 << i);
+						float p = pulseCrossing[i] - 1.f;
+						T x = mask & (-2.f * dir);
+						sqrMinBlep.insertDiscontinuity(p, x);
+					}
 				}
 			}
 		}
 
-		// Jump sqr when crossing `pulseWidth`
-		T pulseCrossing = (pulseWidth - (phase - deltaPhase)) / deltaPhase;
-		int pulseMask = simd::movemask((0 < pulseCrossing) & (pulseCrossing <= 1.f));
-		if (pulseMask) {
-			for (int i = 0; i < channels; i++) {
-				if (pulseMask & (1 << i)) {
-					T mask = simd::movemaskInverse<T>(1 << i);
-					float p = pulseCrossing[i] - 1.f;
-					T x = mask & (-2.f * dir);
-					sqrMinBlep.insertDiscontinuity(p, x);
+		if (waves & 4) {
+			// Jump saw when crossing 0.5
+			T halfCrossing = (0.5f - (phase - deltaPhase)) / deltaPhase;
+			int halfMask = simd::movemask((0 < halfCrossing) & (halfCrossing <= 1.f));
+			if (halfMask) {
+				for (int i = 0; i < channels; i++) {
+					if (halfMask & (1 << i)) {
+						T mask = simd::movemaskInverse<T>(1 << i);
+						float p = halfCrossing[i] - 1.f;
+						T x = mask & (-2.f * dir);
+						sawMinBlep.insertDiscontinuity(p, x);
+					}
 				}
 			}
 		}
 
-		// Jump saw when crossing 0.5
-		T halfCrossing = (0.5f - (phase - deltaPhase)) / deltaPhase;
-		int halfMask = simd::movemask((0 < halfCrossing) & (halfCrossing <= 1.f));
-		if (halfMask) {
-			for (int i = 0; i < channels; i++) {
-				if (halfMask & (1 << i)) {
-					T mask = simd::movemaskInverse<T>(1 << i);
-					float p = halfCrossing[i] - 1.f;
-					T x = mask & (-2.f * dir);
-					sawMinBlep.insertDiscontinuity(p, x);
-				}
-			}
-		}
+		for (int i = 0; i < channels; i++)
+			if (syncFade[i].active())
+				syncFade[i].step(deltaTime / SyncFade::kSeconds);
 
 		// Detect sync
 		// Might be NAN or outside of [0, 1) range
@@ -139,13 +156,22 @@ struct VoltageControlledOscillator {
 			T sync = (0.f < syncCrossing) & (syncCrossing <= 1.f) & (syncValue >= 0.f);
 			int syncMask = simd::movemask(sync);
 			if (syncMask) {
+				T newPhase = simd::ifelse(sync, (1.f - syncCrossing) * deltaPhase, phase);
+				// Restarting while running backwards lands just below 1, not below 0
+				newPhase -= simd::floor(newPhase);
 				if (soft) {
-					syncDirection = simd::ifelse(sync, -syncDirection, syncDirection);
+					// The same restart, its jump faded out (see SyncFade)
+					const T before[4] = {sin(phase), tri(phase), saw(phase), sqr(phase)};
+					const T after[4] = {sin(newPhase), tri(newPhase), saw(newPhase), sqr(newPhase)};
+					for (int i = 0; i < channels; i++) {
+						if (syncMask & (1 << i)) {
+							const float b[4] = {before[0][i], before[1][i], before[2][i], before[3][i]};
+							const float a[4] = {after[0][i], after[1][i], after[2][i], after[3][i]};
+							syncFade[i].start(b, a);
+						}
+					}
 				}
 				else {
-					T newPhase = simd::ifelse(sync, (1.f - syncCrossing) * deltaPhase, phase);
-					// Restarting while running backwards lands just below 1, not below 0
-					newPhase -= simd::floor(newPhase);
 					// Insert minBLEP for sync
 					for (int i = 0; i < channels; i++) {
 						if (syncMask & (1 << i)) {
@@ -162,32 +188,33 @@ struct VoltageControlledOscillator {
 							sinMinBlep.insertDiscontinuity(p, x);
 						}
 					}
-					phase = newPhase;
 				}
+				phase = newPhase;
 			}
 		}
 
-		// Square
-		sqrValue = sqr(phase);
-		sqrValue += sqrMinBlep.process();
+		T fade[4] = {T(0.f), T(0.f), T(0.f), T(0.f)};
+		for (int i = 0; i < channels; i++)
+			if (syncFade[i].active())
+				for (int w = 0; w < 4; w++)
+					fade[w][i] = syncFade[i].offset(w);
 
-		if (analog) {
-			sqrFilter.setCutoffFreq(20.f * deltaTime);
-			sqrFilter.process(sqrValue);
-			sqrValue = sqrFilter.highpass() * 0.95f;
+		if (waves & 8) {
+			sqrValue = sqr(phase) + fade[3];
+			sqrValue += sqrMinBlep.process();
+
+			if (analog) {
+				sqrFilter.setCutoffFreq(20.f * deltaTime);
+				sqrFilter.process(sqrValue);
+				sqrValue = sqrFilter.highpass() * 0.95f;
+			}
 		}
-
-		// Saw
-		sawValue = saw(phase);
-		sawValue += sawMinBlep.process();
-
-		// Tri
-		triValue = tri(phase);
-		triValue += triMinBlep.process();
-
-		// Sin
-		sinValue = sin(phase);
-		sinValue += sinMinBlep.process();
+		if (waves & 4)
+			sawValue = saw(phase) + fade[2] + sawMinBlep.process();
+		if (waves & 2)
+			triValue = tri(phase) + fade[1] + triMinBlep.process();
+		if (waves & 1)
+			sinValue = sin(phase) + fade[0] + sinMinBlep.process();
 	}
 
 	T sin(T phase) {

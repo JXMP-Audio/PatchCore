@@ -18,12 +18,27 @@ inline float curve(float x, float shape) {
 	return (1.f - std::exp(-k * x)) / (1.f - std::exp(-k));
 }
 
+/** The same curve, with the parts that depend only on the shape kept from the last call */
+struct Curve {
+	float shape = 2.f, k = 0.f, scale = 1.f;
+	float operator()(float x, float newShape) {
+		if (newShape != shape) {
+			shape = newShape;
+			k = 4.f * (1.f + std::min(std::max(shape, -1.f), 1.f));
+			scale = k < 0.01f ? 1.f : 1.f / (1.f - std::exp(-k));
+		}
+		x = std::min(std::max(x, 0.f), 1.f);
+		return k < 0.01f ? x : (1.f - std::exp(-k * x)) * scale;
+	}
+};
+
 struct Envelope {
 	enum Mode { ADSR, AD, LOOP };
 	enum Stage { IDLE, ATTACK, DECAY, SUSTAIN, RELEASE };
 
 	Stage stage = IDLE;
 	float value = 0.f;
+	Curve curve;
 	bool eoc = false;
 
 	float process(float dt, bool gate, bool retrig, bool gateConnected, float a, float d, float s, float r, float shape, Mode mode) {

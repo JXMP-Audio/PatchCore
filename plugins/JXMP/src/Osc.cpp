@@ -8,12 +8,11 @@
 
 #include "JXMPWidget.hpp"
 #include "dsp/Osc.hpp"
-#include "dsp/OscillatorCore.hpp"
+#include "dsp/OscVoices.hpp"
 
 namespace {
 
 using simd::float_4;
-typedef jxmp::VoltageControlledOscillator<16, 16, float_4> Oscillator;
 
 struct Osc : engine::Module {
 	enum ParamIds {
@@ -25,10 +24,7 @@ struct Osc : engine::Module {
 	enum OutputIds { SIN_OUTPUT, TRI_OUTPUT, SAW_OUTPUT, SQR_OUTPUT, SUB_OUTPUT, MIX_OUTPUT, NUM_OUTPUTS };
 	enum LightIds { NUM_LIGHTS };
 
-	/** Up to 7 unison voices per channel, 4 per SIMD oscillator */
-	Oscillator osc[16][2];
-	jxmp::SubDivider sub[16];
-	jxmp::FmCoupling fmCoupling[16];
+	jxmp::OscVoices voices;
 
 	Osc() {
 		config(NUM_PARAMS, NUM_INPUTS, NUM_OUTPUTS, NUM_LIGHTS);
@@ -47,7 +43,7 @@ struct Osc : engine::Module {
 		configParam(DETUNE_PARAM, 0.f, 50.f, 15.f, "Unison detune", " cents");
 		configInput(PITCH_INPUT, "V/Oct")->description = "Pitch, 1 V per octave (0 V = C4). Polyphonic: one oscillator per channel.";
 		configInput(FM_INPUT, "FM")->description = "Frequency modulation, amount set by the FM knob. EXP: in octaves per volt, LIN: linear through-zero FM for audio-rate modulators, stays in tune at any depth, also with chained modulators and feedback (bells, metal), same timbre on every key. LIN ignores constant and very slow voltages (below about 10 Hz): use EXP for vibrato and pitch sweeps.";
-		configInput(SYNC_INPUT, "Sync")->description = "Sync: a rising signal restarts the cycle (HARD) or reverses it (SOFT).";
+		configInput(SYNC_INPUT, "Sync")->description = "Sync: a rising signal restarts the cycle, at once (HARD) or with a 2 ms fade and no click (SOFT).";
 		configInput(PW_INPUT, "PWM")->description = "Pulse width CV for the square, amount set by the PWM knob.";
 		configInput(MORPH_INPUT, "Morph")->description = "Morph CV: moves the MIX output through sine, triangle, saw and square, amount set by MORPH CV.";
 		configOutput(SIN_OUTPUT, "Sin")->description = "Sine wave, ±5 V (all unison voices summed).";
@@ -59,93 +55,45 @@ struct Osc : engine::Module {
 	}
 
 	void process(const ProcessArgs& args) override {
-		const float freqParam = params[FREQ_PARAM].getValue() / 12.f + params[OCTAVE_PARAM].getValue();
-		const float fmParam = params[FM_PARAM].getValue();
-		const float pwParam = params[PW_PARAM].getValue();
-		const float pwCvParam = params[PW_CV_PARAM].getValue();
-		const bool linear = params[LINEAR_PARAM].getValue() > 0.f;
-		const bool soft = params[SYNC_PARAM].getValue() <= 0.f;
-		const int subOct = params[SUB_OCT_PARAM].getValue() > 0.5f ? 2 : 1;
-		const float subLevel = params[SUB_LEVEL_PARAM].getValue();
-
-		float offsets[8];
-		const int voices = jxmp::unisonOffsets((int) params[VOICES_PARAM].getValue(), params[DETUNE_PARAM].getValue(), offsets);
-		const float norm = 1.f / std::sqrt((float) voices);
+		using V = jxmp::OscVoices;
+		static_assert(int(V::MIX) == int(MIX_OUTPUT) && int(V::SUB) == int(SUB_OUTPUT) && int(V::SQR) == int(SQR_OUTPUT), "outputs in the same order");
 		const int channels = std::max(inputs[PITCH_INPUT].getChannels(), 1);
-
-		for (int c = 0; c < channels; ++c) {
-			const float pitchIn = inputs[PITCH_INPUT].getVoltage(c);
-			float fmIn = inputs[FM_INPUT].getPolyVoltage(c);
-			if (linear)
-				fmIn = fmCoupling[c].process(fmIn, args.sampleTime);
-			const float pw = pwParam + inputs[PW_INPUT].getPolyVoltage(c) / 10.f * pwCvParam;
-			const float_4 sync(inputs[SYNC_INPUT].getPolyVoltage(c));
-			float sum[4] = {};
-
-			for (int g = 0; g * 4 < voices; ++g) {
-				Oscillator& o = osc[c][g];
-				const int lanes = std::min(4, voices - g * 4);
-				o.channels = lanes;
-				o.analog = true;
-				o.soft = soft;
-
-				float_4 detune;
-				for (int l = 0; l < 4; ++l)
-					detune[l] = l < lanes ? offsets[g * 4 + l] / 1200.f : 0.f;
-				float_4 pitch = freqParam + pitchIn + detune;
-				float_4 freq;
-				if (!linear) {
-					pitch += fmIn * fmParam;
-					freq = dsp::FREQ_C4 * dsp::approxExp2_taylor5(pitch + 30.f) / std::pow(2.f, 30.f);
-				}
-				else {
-					// Through-zero, deviation proportional to the carrier (see linearFm)
-					freq = dsp::FREQ_C4 * dsp::approxExp2_taylor5(pitch + 30.f) / std::pow(2.f, 30.f);
-					freq = jxmp::linearFm(freq, float_4(fmIn * fmParam));
-				}
-				o.freq = simd::clamp(freq, -args.sampleRate / 2.f, args.sampleRate / 2.f);
-				o.setPulseWidth(float_4(pw));
-				o.syncEnabled = inputs[SYNC_INPUT].isConnected();
-				o.process(args.sampleTime, sync);
-
-				const float_4 s = o.sin(), t = o.tri(), w = o.saw(), q = o.sqr();
-				for (int l = 0; l < lanes; ++l) {
-					sum[0] += s[l];
-					sum[1] += t[l];
-					sum[2] += w[l];
-					sum[3] += q[l];
-				}
-			}
-
-			// The sub follows the least detuned voice (the middle one for an odd count), so it stays in tune
-			int centre = 0;
-			for (int k = 1; k < voices; ++k)
-				if (std::fabs(offsets[k]) < std::fabs(offsets[centre]))
-					centre = k;
-			const float subV = sub[c].process(osc[c][centre / 4].phase[centre % 4], subOct);
-			const float morph = params[MORPH_PARAM].getValue() + inputs[MORPH_INPUT].getPolyVoltage(c) / 10.f * 3.f * params[MORPH_CV_PARAM].getValue();
-			float out[6];
-			for (int i = 0; i < 4; ++i)
-				out[i] = 5.f * sum[i] * norm;
-			out[4] = 5.f * subV;
-			out[5] = jxmp::morph(out[0], out[1], out[2], out[3], morph) + subLevel * out[4];
-
-			bool finite = true;
-			for (int i = 0; i < 6; ++i) {
-				finite = finite && std::isfinite(out[i]);
-				outputs[SIN_OUTPUT + i].setVoltage(math::clamp(out[i], -12.f, 12.f), c);
-			}
-			if (!finite) {
-				// Never let a bad state stick: restart this channel's oscillators
-				osc[c][0] = Oscillator();
-				osc[c][1] = Oscillator();
-				fmCoupling[c] = jxmp::FmCoupling();
-				for (int i = 0; i < 6; ++i)
-					outputs[SIN_OUTPUT + i].setVoltage(0.f, c);
-			}
-		}
+		V::Settings s;
+		s.channels = channels;
+		s.voices = (int) params[VOICES_PARAM].getValue();
+		s.detune = params[DETUNE_PARAM].getValue();
+		s.freq = params[FREQ_PARAM].getValue() / 12.f + params[OCTAVE_PARAM].getValue();
+		s.fm = params[FM_PARAM].getValue();
+		s.linear = params[LINEAR_PARAM].getValue() > 0.f;
+		s.soft = params[SYNC_PARAM].getValue() <= 0.f;
+		s.morph = params[MORPH_PARAM].getValue();
+		s.morphCv = inputs[MORPH_INPUT].isConnected() ? params[MORPH_CV_PARAM].getValue() : 0.f;
+		s.subLevel = params[SUB_LEVEL_PARAM].getValue();
+		s.subOct = params[SUB_OCT_PARAM].getValue() > 0.5f ? 2 : 1;
+		s.fmConnected = inputs[FM_INPUT].isConnected();
+		s.syncConnected = inputs[SYNC_INPUT].isConnected();
+		s.used = 0;
 		for (int i = 0; i < NUM_OUTPUTS; ++i)
+			if (outputs[i].isConnected())
+				s.used |= 1 << i;
+
+		const float pwParam = params[PW_PARAM].getValue(), pwCvParam = params[PW_CV_PARAM].getValue();
+		for (int c = 0; c < channels; c += 4) {
+			inputs[PITCH_INPUT].getVoltageSimd<float_4>(c).store(voices.pitch + c);
+			inputs[FM_INPUT].getPolyVoltageSimd<float_4>(c).store(voices.fmIn + c);
+			inputs[SYNC_INPUT].getPolyVoltageSimd<float_4>(c).store(voices.sync + c);
+			inputs[MORPH_INPUT].getPolyVoltageSimd<float_4>(c).store(voices.morphIn + c);
+			(pwParam + inputs[PW_INPUT].getPolyVoltageSimd<float_4>(c) / 10.f * pwCvParam).store(voices.pw + c);
+		}
+		if (s.used)
+			voices.process(s, args.sampleTime);
+		for (int i = 0; i < NUM_OUTPUTS; ++i) {
+			if (!(s.used & (1 << i)))
+				continue;
+			for (int c = 0; c < channels; c += 4)
+				outputs[i].setVoltageSimd(float_4::load(voices.out[i] + c), c);
 			outputs[i].setChannels(channels);
+		}
 	}
 };
 

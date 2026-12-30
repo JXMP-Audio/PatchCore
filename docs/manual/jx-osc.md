@@ -35,6 +35,41 @@ flowchart LR
 - The sub oscillator is a square locked to the first voice, one or two octaves down.
 - Every channel of the V/OCT cable gets its own oscillator (polyphony); the outputs carry as many channels.
 
+### FM: EXP and LIN
+
+FM MODE decides how the voltage at the FM socket changes the frequency. Below, `f0` is the pitch without FM, `k` the FM
+knob (100 % = 1) and `V` the voltage at the socket.
+
+| | EXP | LIN |
+|---|---|---|
+| Formula | `f = f0 · 2^(k·V)` | `f = f0 · (1 + k·V)` |
+| Unit | octaves per volt | a fraction of `f0` per volt (linear in Hz) |
+| ±1 octave / ±50 % around 440 Hz | 220 … 880 Hz | 220 … 660 Hz |
+| Average frequency | rises with depth | stays at `f0` |
+| Constant and slow voltages | move the pitch | filtered out (10 Hz high-pass) |
+| Use it for | vibrato, pitch envelopes, sweeps, effects | bells, metal, electric pianos, FM basses |
+
+**Why EXP goes out of tune at audio rate.** The swing is equal in octaves, not in Hz: one octave up from 440 Hz is
++440 Hz, one octave down only −220 Hz. With a fast modulator the ear hears the average frequency, and that is above
+`f0`. A ±5 V sine raises it by about 50 cents at FM 10 %, 200 cents at 20 % and 440 cents at 30 %. A slow vibrato has
+no such problem: the ear follows the pitch, and equal steps in octaves sound even.
+
+**Why LIN stays in tune.** The swing is equal in Hz, so the average stays at `f0`. The modulator adds sidebands at
+`f0 ± n·fm` (`fm` = the modulator's frequency, n = 1, 2, 3 …):
+
+- The **ratio** `fm : f0` sets where they are. Whole-number ratios (1:1, 2:1, 3:1) give a harmonic tone, others (1.41:1)
+  a bell or metal.
+- The **modulation index** `I = Δf / fm` sets how strong they are, so how bright the tone is. Here `Δf = k·Vpeak·f0`: a
+  ±5 V sine at FM 30 % and ratio 1:1 gives I = 1.5. As `Δf` follows the pitch, the timbre is the same on every key when
+  the modulator follows the keyboard too.
+- **Through-zero:** when `k·V` goes below −1 (with ±5 V: FM above 20 %) the frequency is negative and the cycle runs
+  backwards. Without that the frequency would stop at 0 Hz and the average would rise.
+- **10 Hz high-pass:** a modulator that is itself modulated, or feedback, contains a constant voltage (DC) that would shift
+  the pitch. LIN removes it, so the note settles in tune within a few tens of ms. That is also why an LFO or a pitch
+  envelope does little here: use EXP for those.
+
+To shape an FM sound over time, put the envelope on the depth: modulator → [JX-AMP](jx-amp.md) → FM socket.
+
 ## Quick start
 
 1. Patch a [Host MIDI](https://github.com/DISTRHO/Cardinal/blob/main/docs/CARDINAL-MODULES.md) V/OCT (through a [JX-PB](jx-pb.md)) into **V/OCT**.
@@ -48,8 +83,8 @@ flowchart LR
 | FREQ | C4 ±54 semitones (≈ 12 Hz – 5.9 kHz) | Base pitch; the centre is C4 (262 Hz). |
 | OCTAVE | −2 … +2 | Shifts the pitch in whole octaves. |
 | FM | −100 … +100 % | How much the FM socket moves the pitch; negative inverts it. |
-| FM MODE (LIN / EXP) | EXP default | EXP: octaves per volt (vibrato, sweeps; the pitch drifts up with depth, as on analogue synths). LIN: true linear FM, through-zero (the cycle runs backwards below 0 Hz), so it stays in tune at any depth, also with chained modulators and feedback; it ignores constant and very slow voltages (below about 10 Hz), so use EXP for vibrato and pitch envelopes; the deviation follows the pitch, so a bell keeps its timbre on every key. |
-| SYNC (HARD / SOFT) | HARD default | HARD restarts the cycle on each rising edge at SYNC; SOFT reverses it (gentler). |
+| FM MODE (LIN / EXP) | EXP default | EXP: octaves per volt, for vibrato and sweeps. LIN: linear through-zero FM, stays in tune at audio rate, for bells and metal. See [FM: EXP and LIN](#fm-exp-and-lin). |
+| SYNC (HARD / SOFT) | HARD default | A rising edge at SYNC restarts the cycle. HARD: at once, with the sharp edge of the classic sync sound. SOFT: the jump is faded out over 2 ms, so a restart at the start of a note does not click. |
 | PW | 1 … 99 % | Pulse width of the square; 50 % is a true square, narrow is nasal. |
 | PWM | −100 … +100 % | How much the PWM socket moves PW. |
 | MORPH | sine → triangle → saw → square | Shape on MIX, blending smoothly between neighbours. |
@@ -97,6 +132,8 @@ flowchart LR
 ## Good to know
 
 - Without anything in V/OCT the oscillator plays FREQ (C4 at the centre).
+- With a cable in **FM** the oscillators run at twice the sample rate, so high notes and deep FM stay clean (less aliasing);
+  this takes about twice the CPU of this module.
 - More unison voices cost more CPU: 7 voices × 16 channels is the heaviest case.
 - Everything is saved in the patch through the knob positions; there is no hidden state.
 
