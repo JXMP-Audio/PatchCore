@@ -160,7 +160,7 @@ struct TapeWindow : JXMPWindow {
 		}
 		// The head
 		nvgBeginPath(vg);
-		nvgRoundedRect(vg, w / 2 - 6.f, low - 7.5f, 12.f, 6.5f, 1.2f);
+		nvgRoundedRect(vg, w * 0.515f - 5.f, low - 10.f, 10.f, 5.5f, 1.2f);  // under the meter, clear of the marks
 		fill(0.9f);
 		for (int k = 0; k < 7; ++k) {
 			nvgBeginPath(vg);

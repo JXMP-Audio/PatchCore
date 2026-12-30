@@ -56,7 +56,7 @@ struct Machine {
 				fade = 0.f;
 			}
 		}
-		extra = std::min(extra + (1. - run), size - kBase * rate - 200.);
+		extra = std::min(extra + (1. - run), size - (kBase + 0.02) * rate - 200.);
 		fade = std::min(1.f, fade + dt / 0.04f);
 		// The speed sways: two slow waves and a random walk, and a fast one. Kept as the place on the tape, in seconds
 		wowPhase += 0.55f * dt;
@@ -70,23 +70,25 @@ struct Machine {
 		walk1 += (walkTo - walk1) * dt * 4.f;
 		walk2 += (walk1 - walk2) * dt * 4.f;
 		const float tau = 2.f * float(M_PI);
-		const float sway = set.wow * set.wow * 0.0016f * (0.75f * std::sin(tau * wowPhase) + 0.9f * walk2)
-		                 + set.flutter * set.flutter * 0.00006f * (std::sin(tau * flutterPhase) + 0.5f * std::sin(tau * 2.f * flutterPhase + 1.f));
-		smooth += (sway - smooth) * std::min(1.f, dt * 60.f);
+		const float sway = std::pow(set.wow, 1.5f) * 0.0062f * (0.75f * std::sin(tau * wowPhase) + 0.9f * walk2)
+		                 + std::pow(set.flutter, 1.5f) * 0.0002f * (std::sin(tau * flutterPhase) + 0.5f * std::sin(tau * 2.f * flutterPhase + 1.f));
+		// More wow needs more room behind the head; without it the delay stays at 4 ms
+		const float room = std::pow(set.wow, 1.5f) * 0.0062f * 1.65f;
+		smooth += (sway + room - smooth) * std::min(1.f, dt * 60.f);
 		const double delay = (kBase + smooth) * rate + extra;
 
 		if (set.age != age || set.drive != drive) {
 			age = set.age;
 			drive = set.drive;
-			top = 1.f - std::exp(-tau * 19000.f * std::pow(0.12f, age) * dt);
+			top = 1.f - std::exp(-tau * 19000.f * std::pow(0.07f, age) * dt);
 			low = 1.f - std::exp(-tau * (12.f + 70.f * age * age) * dt);
 			bump = 1.f - std::exp(-tau * 95.f * dt);
-			push = 0.25f * std::pow(16.f, drive);  // into the curve
-			back = (1.f + 0.25f * drive) / (push * (0.35f + 0.65f / (1.f + 0.9f * push)));  // about as loud as before
+			push = 0.25f * std::pow(32.f, drive);  // into the curve
+			back = (1.f + 0.85f * drive) / (push * (0.35f + 0.65f / (1.f + 0.9f * push)));  // about as loud as before
 		}
 		const float in[2] = {inL, inR};
 		float out[2];
-		const float loud = std::min(1.f, run * 8.f), hiss = set.hiss * set.hiss * 0.35f * run;
+		const float loud = std::min(1.f, run * 8.f), hiss = set.hiss * set.hiss * 0.8f * run;
 		for (int c = 0; c < 2; ++c) {
 			Side& s = sides[c];
 			const float x = std::isfinite(in[c]) ? std::max(-24.f, std::min(24.f, in[c])) : 0.f;

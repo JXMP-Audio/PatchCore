@@ -34,7 +34,7 @@ flowchart LR
 
 | Control | Range | What it does |
 |---|---|---|
-| DRIVE | 0 … 100 % (35) | Warm in the middle, thick at the top. The loudness stays about the same. |
+| DRIVE | 0 … 100 % (35) | Warm in the middle, thick at the top. Quiet sounds come up, loud ones are held. |
 | WOW | 0 … 100 % (25) | Slow swaying of the pitch. |
 | FLUTTER | 0 … 100 % (20) | Fast trembling of the pitch. |
 | AGE | NEW … OLD (30 %) | Wears off the high end, thickens the bass. |
@@ -66,7 +66,7 @@ flowchart LR
 
 ## Good to know
 
-- The tape adds a delay of 4 ms. Do not mix its output with the dry sound: it would sound hollow.
+- The tape adds a delay of 4 ms, up to 14 ms with WOW at 100 %. Do not mix its output with the dry sound: it would sound hollow.
 
 ## See also
 
