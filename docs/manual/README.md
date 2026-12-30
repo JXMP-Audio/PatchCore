@@ -125,6 +125,7 @@ Ready-made instruments, effects and self-playing patches built from these module
 | <img src="presets/img/night-drive.jpg" width="180"> | [Night Drive](presets/night-drive.md) | Drums, bass and arpeggio that find their own chords. |
 | <img src="presets/img/falling-rain.jpg" width="180"> | [Falling Rain](presets/falling-rain.md) | Two strings plucked by chance. |
 | <img src="presets/img/demo-song.jpg" width="180"> | [Demo Song](presets/demo-song.md) | A three-minute song made of the presets. |
+| <img src="presets/img/wurli-jam.jpg" width="180"> | [Wurli Jam](presets/wurli-jam.md) | A soul-jazz song with a Wurli solo that lets go. |
 
 ## A first voice
 

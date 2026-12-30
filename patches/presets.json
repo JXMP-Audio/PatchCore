@@ -166,5 +166,13 @@
   "text": "Reed electric piano of the early 1970s, with bark and tremolo.",
   "play": "Up to 10 notes at once · Mod wheel: deeper tremolo · Velocity: bark and loudness",
   "manual": "wurli.md"
+ },
+ {
+  "file": "JXMP_-_Wurli-Jam.vcv",
+  "name": "Wurli Jam",
+  "category": "Songs",
+  "text": "A soul-jazz song with a Wurli solo that lets go.",
+  "play": "Plays by itself: press play (Space).",
+  "manual": "wurli-jam.md"
  }
 ]

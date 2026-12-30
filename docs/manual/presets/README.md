@@ -24,6 +24,7 @@ changes what and how the sound is made.
 | [Voice Pad](voice-pad.md) | Synthetic choir that sings from "ooo" to "aaa". | 8 | The mouth: "ooo" → "aaa" | Not used |
 | [Echo Pluck](echo-pluck.md) | Short plucks with two echoes in time. | 8 | Opens the filter, 1.2 octaves | Brightness and loudness |
 | [Demo Song](demo-song.md) | A three-minute song made of the presets. | – | – | – |
+| [Wurli Jam](wurli-jam.md) | A soul-jazz song with a Wurli solo that lets go. | – | – | – |
 
 ## Effects
 
@@ -47,7 +48,7 @@ They play by themselves, never twice the same, and always in their scale.
 
 ## In every preset
 
-- **Quick changes:** the named knobs of JX-MACRO (all but the Demo Song).
+- **Quick changes:** the named knobs of JX-MACRO (all but Wurli Jam).
 - **Volume:** LEVEL on Host Audio, at the right end.
 - **Your own version:** change what you like and save it under a new name (File → Save as / Export).
 - **Number of notes:** right-click Host MIDI → Polyphony channels.
