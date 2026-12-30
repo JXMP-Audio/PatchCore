@@ -1,0 +1,64 @@
+# E-Piano
+
+FM electric piano, soft to barking.
+
+Preset · Keys · Up to 10 notes at once · [all presets](README.md)
+
+<img src="img/e-piano.jpg" alt="E-Piano: the patch" width="100%">
+
+## What it does
+
+A pure sine bent by two others: one for the warm body, one for the short metallic "ting" of the hammer.
+
+## How it works
+
+```mermaid
+flowchart LR
+  O1[JX-OSC 1: body] --> A1[JX-AMP] --> M[JX-MIX × velocity]
+  O2[JX-OSC 2: ting] --> A1
+  E1[JX-ENV 1] --> A1
+  E2[JX-ENV 2] --> A1
+  M -->|FM| O3[JX-OSC 3 sine] --> A2[JX-AMP] --> C[JX-CHR] --> R[JX-REV]
+  E3[JX-ENV 3] --> A2
+  V[velocity] --> A2
+  W[mod wheel] --> C
+```
+
+JX-OSC 1 runs at the played pitch, JX-OSC 2 at 14 × that. Each has its own envelope, velocity opens both in JX-MIX, and the sum goes to FM (LIN) of JX-OSC 3, which is what you hear.
+
+## Quick start
+
+1. **File → Open demo / example project**, choose **JXMP - E-Piano**.
+2. Play a MIDI keyboard, or a MIDI track in your DAW.
+
+## Playing
+
+| On the keyboard | What it does |
+|---|---|
+| Mod wheel | Deeper chorus. |
+| Velocity | Brightness and loudness. |
+
+- Play softly for a round tone and hard for the bark; this preset lives from velocity.
+- The mod wheel makes the chorus wider.
+
+## Controls
+
+| To change | Module | Control | What it does |
+|---|---|---|---|
+| Bark | 3rd JX-OSC | FM | How much the two modulators bend the tone. 0 = plain sine. |
+| Body | JX-MIX | CH1 | Warm overtones. |
+| Ting | JX-MIX | CH2 | The metallic hammer; 0 = soft, no clink. |
+| Length of the ting | Lower row, 2nd JX-ENV | DECAY | Shorter = a dry tick. |
+| Length of the note | Lower row, 3rd JX-ENV | DECAY, RELEASE | While the key is held / after it. |
+| Chorus | JX-CHR | RATE, DEPTH, MIX | Speed, width and amount. |
+| Room | JX-REV | MIX | Amount of reverb. |
+
+## Good to know
+
+- With more than 10 notes the oldest one gives way.
+- The cables are on the back of the rack: `Tab` turns it round.
+- Volume of the whole preset: **Level** on Host Audio, at the right end.
+
+## See also
+
+[JX-OSC](../jx-osc.md) · [JX-ENV](../jx-env.md) · [JX-MIX](../jx-mix.md) · [JX-CHR](../jx-chr.md)

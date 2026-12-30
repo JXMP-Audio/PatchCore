@@ -1,0 +1,60 @@
+# String Machine
+
+The 1970s string keyboard.
+
+Preset · Strings · Up to 10 notes at once · [all presets](README.md)
+
+<img src="img/string-machine.jpg" alt="String Machine: the patch" width="100%">
+
+## What it does
+
+One saw per note, a quieter one an octave up, and an ensemble effect that turns them into an orchestra.
+
+## How it works
+
+```mermaid
+flowchart LR
+  O1[JX-OSC 1 saw] --> M[JX-MIX] --> F[JX-FLT 12 dB] --> A[JX-AMP] --> C[JX-CHR ensemble] --> R[JX-REV]
+  O2[JX-OSC 2 saw, +1 octave] --> M
+  E[JX-ENV] --> F & A
+  W[mod wheel] --> F
+```
+
+Both saws → JX-FLT at 12 dB → JX-AMP → JX-CHR in ENSMBL mode, which is where the character comes from.
+
+## Quick start
+
+1. **File → Open demo / example project**, choose **JXMP - String-Machine**.
+2. Play a MIDI keyboard, or a MIDI track in your DAW.
+
+## Playing
+
+| On the keyboard | What it does |
+|---|---|
+| Mod wheel | Opens the filter, 1.5 octaves. |
+| Velocity | Not used. |
+
+- Play wide chords, or a slow line in octaves.
+- Every key is equally loud, as on the original.
+
+## Controls
+
+| To change | Module | Control | What it does |
+|---|---|---|---|
+| Orchestra | JX-CHR | MIX, DEPTH | MIX left = a plain organ-like tone, right = many players. |
+| Violins | JX-MIX | CH2 | The octave above. |
+| Cellos | JX-MIX | CH1 | The played octave. |
+| Brightness | JX-FLT | CUTOFF | Right = more bow. |
+| Bow speed | JX-ENV | ATTACK | Short = stabs, long = swells. |
+| Fade out | JX-ENV | RELEASE | 0.55 s now. |
+| Hall | JX-REV | MIX | Amount. |
+
+## Good to know
+
+- With more than 10 notes the oldest one gives way.
+- The cables are on the back of the rack: `Tab` turns it round.
+- Volume of the whole preset: **Level** on Host Audio, at the right end.
+
+## See also
+
+[JX-OSC](../jx-osc.md) · [JX-CHR](../jx-chr.md) · [JX-FLT](../jx-flt.md)

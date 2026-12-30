@@ -76,6 +76,7 @@ module and choose **Info › User manual**.
 | JX-EUC | Euclid | [jx-euc](docs/manual/jx-euc.md) |
 | JX-SMPL | Sampler | [jx-smpl](docs/manual/jx-smpl.md) |
 | JX-NEST | Plugin host (VST3 / CLAP / LV2) | [jx-nest](docs/manual/jx-nest.md) |
+| JX-STR | String (plucked, physical model) | [jx-str](docs/manual/jx-str.md) |
 | JX-EDIT | Editor (piano roll, F4) | [jx-edit](docs/manual/jx-edit.md) |
 | JX-DRM | Drums | [jx-drm](docs/manual/jx-drm.md) |
 | JX-REV | Reverb | [jx-rev](docs/manual/jx-rev.md) |
@@ -86,6 +87,12 @@ module and choose **Info › User manual**.
 | JX-SW | Switch | [jx-sw](docs/manual/jx-sw.md) |
 | JX-PLY | Poly | [jx-ply](docs/manual/jx-ply.md) |
 | JX-PB4 / PB8 / PB16 | Patchbay 4 / 8 / 16 | [jx-pb](docs/manual/jx-pb.md) |
+
+## Presets
+
+Thirteen ready-made instruments (basses, lead, electric piano, organ, bells, guitar, harp, brass, strings, pads, pluck) and a
+three-minute demo song, all built from the JXMP modules: **File → Open demo / example project**. Each has a manual page:
+[docs/manual/presets/](docs/manual/presets/README.md).
 
 ## Building
 

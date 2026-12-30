@@ -1,5 +1,7 @@
 # JXMP modules — manual
 
+**Modules** | [Presets](presets/README.md)
+
 One page per module. In PatchCore, right-click a module and choose **Info › User manual**: its page opens here.
 
 Every page has the same parts: *What it does*, *How it works* (with a signal-flow picture), *Quick start*, the
@@ -20,6 +22,7 @@ just happened; PatchCore checks your patch as you go. **View → Language** swit
 | | Module | What it is |
 |---|---|---|
 | <img src="img/jx-osc-front.png" height="90"> | [JX-OSC](jx-osc.md) · VCO | Oscillator: four shapes, morph, sub, unison up to 7 voices. |
+| <img src="img/jx-str-front.png" height="90"> | [JX-STR](jx-str.md) · String | A plucked string without an oscillator; any sound can make it ring. |
 | <img src="img/jx-nse-front.png" height="90"> | [JX-NSE](jx-nse.md) · Noise | Seven colours of noise. |
 | <img src="img/jx-drm-front.png" height="90"> | [JX-DRM](jx-drm.md) · Drums | Kick, snare, hi-hat, clap. |
 | <img src="img/jx-smpl-front.png" height="90"> | [JX-SMPL](jx-smpl.md) · Sampler | 16 sample slots with editing, loops, envelopes and recording. |
@@ -78,6 +81,27 @@ just happened; PatchCore checks your patch as you go. **View → Language** swit
 | <img src="img/jx-lgc-front.png" height="90"> | [JX-LGC](jx-lgc.md) · Logic | AND, OR, XOR, NOT and a comparator. |
 | <img src="img/jx-ply-front.png" height="90"> | [JX-PLY](jx-ply.md) · Poly | Split, merge, count voices, mult. |
 | <img src="img/jx-scp-front.png" height="90"> | [JX-SCP](jx-scp.md) · Scope | Two-channel oscilloscope. |
+
+## Presets
+
+Ready-made instruments built from these modules, each with its own page: [all presets](presets/README.md).
+
+| | Preset | What it is |
+|---|---|---|
+| <img src="presets/img/analog-bass.jpg" width="180"> | [Analog Bass](presets/analog-bass.md) | Classic synth bass with a clean low end. |
+| <img src="presets/img/acid-bass.jpg" width="180"> | [Acid Bass](presets/acid-bass.md) | One saw into a squelchy filter, with accents and slides. |
+| <img src="presets/img/mono-lead.jpg" width="180"> | [Mono Lead](presets/mono-lead.md) | Singing solo voice with glide, vibrato and echo. |
+| <img src="presets/img/e-piano.jpg" width="180"> | [E-Piano](presets/e-piano.md) | FM electric piano, soft to barking. |
+| <img src="presets/img/organ.jpg" width="180"> | [Organ](presets/organ.md) | Drawbar organ with percussion and a rotating speaker. |
+| <img src="presets/img/glass-bells.jpg" width="180"> | [Glass Bells](presets/glass-bells.md) | Clear bells with a long, pure tail. |
+| <img src="presets/img/guitar.jpg" width="180"> | [Guitar](presets/guitar.md) | Plucked guitar without any oscillator. |
+| <img src="presets/img/harp.jpg" width="180"> | [Harp](presets/harp.md) | Concert harp that rings on. |
+| <img src="presets/img/synth-brass.jpg" width="180"> | [Synth Brass](presets/synth-brass.md) | 1980s brass stabs and fanfares. |
+| <img src="presets/img/string-machine.jpg" width="180"> | [String Machine](presets/string-machine.md) | The 1970s string keyboard. |
+| <img src="presets/img/warm-pad.jpg" width="180"> | [Warm Pad](presets/warm-pad.md) | Soft, slowly breathing chords. |
+| <img src="presets/img/voice-pad.jpg" width="180"> | [Voice Pad](presets/voice-pad.md) | Synthetic choir that sings from "ooo" to "aaa". |
+| <img src="presets/img/echo-pluck.jpg" width="180"> | [Echo Pluck](presets/echo-pluck.md) | Short plucks with two echoes in time. |
+| <img src="presets/img/demo-song.jpg" width="180"> | [Demo Song](presets/demo-song.md) | A three-minute song made of the presets. |
 
 ## A first voice
 
