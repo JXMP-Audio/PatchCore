@@ -53,6 +53,7 @@ RACK_FILES += override/ModuleWidget.cpp
 RACK_FILES += override/OpenGlWidget.cpp
 RACK_FILES += override/RackScrollWidget.cpp
 RACK_FILES += override/Scene.cpp
+RACK_FILES += override/system.cpp
 ifeq ($(WINDOWS),true)
 RACK_FILES += override/winmath.cpp
 endif
@@ -95,6 +96,7 @@ IGNORED_FILES += Rack/src/network.cpp
 IGNORED_FILES += Rack/src/plugin.cpp
 IGNORED_FILES += Rack/src/rtaudio.cpp
 IGNORED_FILES += Rack/src/rtmidi.cpp
+IGNORED_FILES += Rack/src/system.cpp
 IGNORED_FILES += Rack/src/app/AudioDisplay.cpp
 IGNORED_FILES += Rack/src/app/Browser.cpp
 IGNORED_FILES += Rack/src/app/CableWidget.cpp

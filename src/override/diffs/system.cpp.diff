@@ -1,0 +1,50 @@
+--- ../Rack/src/system.cpp
++++ system.cpp
+@@ -1,3 +1,18 @@
++/*
++ * PatchCore, based on DISTRHO Cardinal
++ * SPDX-License-Identifier: GPL-3.0-or-later
++ */
++
++/**
++ * This file is an edited version of VCVRack's system.cpp
++ * Copyright (C) 2016-2023 VCV.
++ *
++ * This program is free software: you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 3 of
++ * the License, or (at your option) any later version.
++ */
++
+ #include <thread>
+ #include <regex>
+ #include <chrono>
+@@ -36,6 +51,7 @@
+ 	#include <locale.h>
+ #endif
+ 
++#include <logger.hpp>
+ #include <system.hpp>
+ #include <string.hpp>
+ 
+@@ -574,8 +590,19 @@
+ 		// Convert relative pathname to absolute based on dirPath
+ 		fs::path entryPath = fs::u8path(archive_entry_pathname(entry));
+ 		// DEBUG("entryPath: %s", entryPath.generic_u8string().c_str());
+-		if (!entryPath.is_relative())
++		// PatchCore: nothing may land outside the folder, whatever a patch from elsewhere says. On Windows "C:x" and
++		// "\\x" count as relative, so any root is refused, not only absolute paths
++		if (!entryPath.is_relative() || entryPath.has_root_path())
+ 			throw Exception("Unarchiver does not support absolute tar paths: %s", entryPath.u8string().c_str());
++		for (const fs::path& part : entryPath) {
++			if (part == "..")
++				throw Exception("Unarchiver does not support tar paths that leave the folder: %s", entryPath.u8string().c_str());
++		}
++		// Links could lead a later entry out of the folder; Rack never needs them
++		if (archive_entry_hardlink(entry) || archive_entry_symlink(entry) || (archive_entry_filetype(entry) != AE_IFREG && archive_entry_filetype(entry) != AE_IFDIR)) {
++			WARN("Unarchiver skips %s: not a file or a folder", entryPath.u8string().c_str());
++			continue;
++		}
+ 
+ 		entryPath = dirPath / entryPath;
+ #if defined ARCH_WIN
