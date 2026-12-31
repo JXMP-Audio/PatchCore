@@ -46,12 +46,17 @@ struct Chr : engine::Module {
 		chorus.setSampleRate(e.sampleRate);
 	}
 
+	float rateAt = NAN, rate = 1.f;
+
 	void process(const ProcessArgs& args) override {
 		chorus.setSampleRate(args.sampleRate);
 		const float inL = inputs[IN_L_INPUT].getVoltageSum();
 		const float inR = inputs[IN_R_INPUT].isConnected() ? inputs[IN_R_INPUT].getVoltageSum() : inL;
 		const float rateKnob = math::clamp(params[RATE_PARAM].getValue() + inputs[RATE_CV_INPUT].getVoltage() / 10.f, 0.f, 1.f);
-		const float rate = 0.05f * std::pow(100.f, rateKnob);
+		if (rateKnob != rateAt) {
+			rateAt = rateKnob;
+			rate = 0.05f * std::pow(100.f, rateKnob);
+		}
 		const float depth = math::clamp(params[DEPTH_PARAM].getValue() + inputs[DEPTH_CV_INPUT].getVoltage() / 10.f, 0.f, 1.f);
 		float wl, wr;
 		chorus.process(inL, inR, rate, depth, params[MODE_PARAM].getValue() < 0.5f, &wl, &wr);
@@ -60,7 +65,8 @@ struct Chr : engine::Module {
 		ch::mix(inR, wr, params[MIX_PARAM].getValue(), &r);
 		outputs[OUT_L_OUTPUT].setVoltage(l);
 		outputs[OUT_R_OUTPUT].setVoltage(r);
-		lights[RATE_LIGHT].setBrightness(0.5f + 0.5f * std::sin(2.f * float(M_PI) * chorus.phase));
+		if (args.frame % 32 == 0)
+			lights[RATE_LIGHT].setBrightness(0.5f + 0.5f * std::sin(2.f * float(M_PI) * chorus.phase));
 	}
 };
 

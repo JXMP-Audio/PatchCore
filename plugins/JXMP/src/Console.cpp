@@ -88,6 +88,8 @@ struct Console : engine::Module {
 	/** Blinks the MUTE LEDs of the channels silenced by another channel's solo */
 	float blinkPhase = 0.f;
 	cs::Biquad eq[kMaxChannels][3];
+	cs::KeptFader fader[kMaxChannels], masterFader;
+	cs::KeptPan pan[kMaxChannels];
 	/** Set in the Mixer view (UI thread): a name on the channel's tape (empty = "CH n") and its colour
 	 * (index into kChannelColours, 0 = the console's) */
 	std::string names[kMaxChannels];
@@ -268,18 +270,18 @@ struct Console : engine::Module {
 				eq[i][1].setPeak(args.sampleRate, cs::midFreq(param(ch(i, CH_FREQ))), qOf(param(qParam(i))), param(ch(i, CH_MID)));
 				eq[i][2].setHighShelf(args.sampleRate, 8000.f, param(ch(i, CH_HIGH)));
 			}
-			float post = 0.f, pl = 0.f, pr = 0.f;
+			float post = 0.f;
 			if (inputs[i].isConnected()) {
 				float x = inputs[i].getVoltageSum();
 				for (int b = 0; b < 3; ++b)
 					x = eq[i][b].process(x);
 				const float pre = cs::audible(mute, solo, anySolo) ? x : 0.f;
-				post = pre * cs::faderGain(param(ch(i, CH_FADER)));
+				post = pre * fader[i].gain(param(ch(i, CH_FADER)));
 				sendA += param(ch(i, CH_SEND_A)) * (preA ? pre : post);
 				sendB += param(ch(i, CH_SEND_B)) * (preB ? pre : post);
-				cs::panGains(param(ch(i, CH_PAN)), &pl, &pr);
-				left += post * pl;
-				right += post * pr;
+				pan[i].set(param(ch(i, CH_PAN)));
+				left += post * pan[i].left;
+				right += post * pan[i].right;
 			}
 			channelPeak[i].process(post, dt);
 			flagClip(clip[i], post);
@@ -305,7 +307,7 @@ struct Console : engine::Module {
 
 		const bool masterMute = param(global(G_MASTER_MUTE)) > 0.5f;
 		lights[masterMuteLight()].setBrightness(masterMute);
-		const float mg = masterMute ? 0.f : cs::faderGain(param(global(G_MASTER)));
+		const float mg = masterMute ? 0.f : masterFader.gain(param(global(G_MASTER)));
 		flagClip(clipL, left * mg);
 		flagClip(clipR, right * mg);
 		const float outL = math::clamp(left * mg, -12.f, 12.f), outR = math::clamp(right * mg, -12.f, 12.f);

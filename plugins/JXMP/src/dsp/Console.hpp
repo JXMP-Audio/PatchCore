@@ -49,6 +49,27 @@ inline void panGains(float pan, float* left, float* right) {
 	*right = std::sin(a);
 }
 
+/** faderGain() and panGains() for the sound: worked out again only when the knob has moved */
+struct KeptFader {
+	float at = NAN, kept = 0.f;
+	float gain(float pos) {
+		if (pos != at) {
+			at = pos;
+			kept = faderGain(pos);
+		}
+		return kept;
+	}
+};
+struct KeptPan {
+	float at = NAN, left = 0.f, right = 0.f;
+	void set(float pan) {
+		if (pan != at) {
+			at = pan;
+			panGains(pan, &left, &right);
+		}
+	}
+};
+
 /** A muted channel is silent; when any channel is soloed, only the soloed ones play. */
 inline bool audible(bool mute, bool solo, bool anySolo) {
 	return !mute && (!anySolo || solo);
