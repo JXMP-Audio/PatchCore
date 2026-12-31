@@ -432,6 +432,92 @@ int fuzz(plugin::Model* model, engine::Module* module, const unsigned seed, cons
 }
 
 
+/** PATCHCORE_DEV_CHECK_SOUND=1: a clean sine into each input in turn (default knobs), and nothing at all; every output that
+sounds gets a line: level, harmonics, everything that is neither (aliases, noise, beating) and the DC offset, in dB of the tone */
+void soundOf(plugin::Model* model) {
+	const int N = 1 << 16;
+	const float fs = 48000.f;
+	std::vector<double> re(N), im(N);
+	auto spectrum = [&](const std::vector<float>& x) {
+		for (int n = 0; n < N; ++n) {
+			const double p = 2.0 * M_PI * n / N;
+			re[n] = x[n] * (0.35875 - 0.48829 * std::cos(p) + 0.14128 * std::cos(2 * p) - 0.01168 * std::cos(3 * p));
+			im[n] = 0.0;
+		}
+		for (int i = 1, j = 0; i < N; ++i) {
+			int b = N >> 1;
+			for (; j & b; b >>= 1)
+				j ^= b;
+			j ^= b;
+			if (i < j)
+				std::swap(re[i], re[j]);
+		}
+		for (int len = 2; len <= N; len <<= 1)
+			for (int k = 0; k < len / 2; ++k) {
+				const double wr = std::cos(-2 * M_PI * k / len), wi = std::sin(-2 * M_PI * k / len);
+				for (int i = k; i < N; i += len) {
+					const int q = i + len / 2;
+					const double vr = re[q] * wr - im[q] * wi, vi = re[q] * wi + im[q] * wr;
+					re[q] = re[i] - vr;
+					im[q] = im[i] - vi;
+					re[i] += vr;
+					im[i] += vi;
+				}
+			}
+	};
+	const int inputs = (int) model->createModule()->inputs.size();
+	for (int in = -1; in < inputs; ++in)
+		for (const int bin : {1361, 6827}) {  // 996.8 Hz and 5000.2 Hz: whole periods, no window leakage into the harmonics
+			if (in < 0 && bin != 1361)
+				continue;
+			engine::Module* const m = model->createModule();
+			engine::Module::SampleRateChangeEvent src;
+			src.sampleRate = fs;
+			src.sampleTime = 1.f / fs;
+			m->onSampleRateChange(src);
+			engine::Module::ProcessArgs args;
+			args.sampleRate = fs;
+			args.sampleTime = 1.f / fs;
+			for (engine::Output& o : m->outputs)
+				o.channels = 1;
+			if (in >= 0)
+				m->inputs[in].channels = 1;
+			std::vector<std::vector<float>> rec(m->outputs.size(), std::vector<float>(N));
+			for (int n = -48000; n < N; ++n) {
+				args.frame = n + 48000;
+				if (in >= 0)
+					m->inputs[in].voltages[0] = (float) (5.0 * std::sin(2 * M_PI * bin * ((n + 2 * N) % N) / (double) N));
+				m->process(args);
+				if (n >= 0)
+					for (size_t o = 0; o < rec.size(); ++o)
+						rec[o][n] = m->outputs[o].voltages[0];
+			}
+			for (size_t o = 0; o < rec.size(); ++o) {
+				spectrum(rec[o]);
+				double tone = 0, harm = 0, rest = 0, dc = 0;
+				for (float v : rec[o])
+					dc += v / N;
+				for (int k = 5; k < N / 2; ++k) {
+					const double e = re[k] * re[k] + im[k] * im[k];
+					const int h = (k + bin / 2) / bin;
+					if (h >= 1 && std::abs(k - h * bin) <= 4)
+						(h == 1 ? tone : harm) += e;
+					else
+						rest += e;
+				}
+				const double full = 5.0 * N / 2 * 0.35875 * 5.0 * N / 2 * 0.35875 * 2.0;  // a 5 V sine, all its bins
+				auto db = [](double x) { return 10.0 * std::log10(x + 1e-20); };
+				if (tone + harm + rest < full * 1e-12 && std::fabs(dc) < 1e-3)
+					continue;
+				INFO("SOUND %-11s %-14s %5s -> %-14s level %7.1f  harm %7.1f  rest %7.1f  dc %+.3f V", model->slug.c_str(),
+				     in < 0 ? "(nothing)" : m->inputInfos[in]->name.c_str(), in < 0 ? "" : bin == 1361 ? "1k" : "5k",
+				     m->outputInfos[o]->name.c_str(), db(tone / full), db(harm / std::max(tone, full * 1e-9)), db(rest / std::max(tone, full * 1e-9)), dc);
+			}
+			delete m;
+		}
+}
+
+
 int checkModel(plugin::Model* model) {
 	int problems = 0;
 	auto report = [&](const std::string& msg) {
@@ -523,6 +609,15 @@ void devCheck() {
 	plugin::Plugin* const p = plugin::getPlugin("JXMP");
 	if (p == nullptr) {
 		WARN("DEV CHECK: no JXMP plugin");
+		return;
+	}
+	if (std::getenv("PATCHCORE_DEV_CHECK_SOUND")) {
+		const char* const one = std::getenv("PATCHCORE_DEV_CHECK_ONLY");
+		for (plugin::Model* model : p->models)
+			if (!one || model->slug == one)
+				soundOf(model);
+		INFO("DEV CHECK DONE: measured");
+		APP->window->close();
 		return;
 	}
 	int total = checkPatches();
