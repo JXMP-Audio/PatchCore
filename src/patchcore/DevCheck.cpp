@@ -308,7 +308,7 @@ int fuzz(plugin::Model* model, engine::Module* module, const unsigned seed, cons
 				module->inputs[i].setVoltage(nan && unit(rng) < 0.5f ? NAN : volts(rng), c);
 		}
 	};
-	int maxVoices = 1;
+	int maxVoices = 1, lastVoices = 1, voicesNow = 1;
 	const auto t0 = std::chrono::steady_clock::now();
 	const int total = (int) fs * 2;
 	for (int n = 0; n < total; ++n) {
@@ -321,6 +321,7 @@ int fuzz(plugin::Model* model, engine::Module* module, const unsigned seed, cons
 					pq->setScaledValue(unit(rng));
 			}
 			randomize(false);
+			lastVoices = voicesNow;
 		}
 		else if (n % 7 == 0) {
 			for (int i = 0; i < nIn; ++i)
@@ -334,7 +335,9 @@ int fuzz(plugin::Model* model, engine::Module* module, const unsigned seed, cons
 		for (int i = 0; i < nIn; ++i)
 			voices = std::max(voices, module->inputs[i].getChannels());
 		maxVoices = std::max(maxVoices, voices);
-		const float limit = 20.5f * voices;
+		voicesNow = voices;
+		// A delay line still holds what more voices played a moment ago
+		const float limit = 20.5f * std::max(voices, lastVoices);
 		for (int o = 0; o < nOut; ++o) {
 			for (int c = 0; c < module->outputs[o].getChannels(); ++c) {
 				const float v = module->outputs[o].getVoltage(c);
