@@ -412,6 +412,8 @@ struct Nest : engine::Module {
 	std::atomic<uint32_t> cvWrites{0};
 	std::thread cvThread;
 	nest::DryDelay dryDelay;
+	double hostRate = 0.0;                // the sample rate Carla has
+	std::atomic<double> graphTime{0.0};  // when its graph changed last
 	std::vector<nest::NoteEvent> notes;
 	struct HostEv {
 		uint64_t at;
@@ -575,11 +577,22 @@ struct Nest : engine::Module {
 		carla_set_engine_option(host, ENGINE_OPTION_PREFER_PLUGIN_BRIDGES, 0, nullptr);
 		carla_set_engine_option(host, ENGINE_OPTION_PREFER_UI_BRIDGES, 0, nullptr);
 		desc->activate(handle);
+		hostRate = hGetSampleRate(this);
+		graphTouched();
 	}
 
+	/** Carla sorts its graph on a thread of its own, at once and then every 100 ms, and setting the sample rate frees the
+	 * buffers under its hands (a crash). So: no change when the rate is the one it has (every new module gets one), and
+	 * a real change waits until the thread is surely done with the last change of the graph. */
+	void graphTouched() { graphTime = system::getTime(); }
+
 	void onSampleRateChange(const SampleRateChangeEvent& e) override {
-		if (!handle)
+		if (!handle || e.sampleRate == hostRate)
 			return;
+		const double left = graphTime + 0.3 - system::getTime();
+		if (left > 0.0)
+			std::this_thread::sleep_for(std::chrono::duration<double>(std::min(left, 0.3)));
+		hostRate = e.sampleRate;
 		desc->deactivate(handle);
 		desc->dispatcher(handle, NATIVE_PLUGIN_OPCODE_SAMPLE_RATE_CHANGED, 0, 0, nullptr, e.sampleRate);
 		desc->activate(handle);
@@ -720,8 +733,10 @@ struct Nest : engine::Module {
 		closeUi();
 		hasPlugin = false;
 		post(false);
-		if (host && carlaPlugin())
+		if (host && carlaPlugin()) {
 			removeAllPumped();
+			graphTouched();
+		}
 		ports = nest::PortInfo();
 		params_.clear();
 		++pluginGen;
@@ -858,6 +873,7 @@ struct Nest : engine::Module {
 			loadState(state);
 		hasPlugin = true;
 		wire();
+		graphTouched();
 		readParams();
 		nest::renamePorts(io, ports);
 		slotsCleared = 0;

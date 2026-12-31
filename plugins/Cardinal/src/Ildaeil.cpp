@@ -407,6 +407,7 @@ struct IldaeilModule : Module {
 
     const NativePluginDescriptor* fCarlaPluginDescriptor = nullptr;
     NativePluginHandle fCarlaPluginHandle = nullptr;
+    double fCarlaSampleRate = 0.0;
 
     NativeHostDescriptor fCarlaHostDescriptor = {};
     CarlaHostHandle fCarlaHostHandle = nullptr;
@@ -472,6 +473,7 @@ struct IldaeilModule : Module {
         fCarlaHostDescriptor.dispatcher = host_dispatcher;
 
         fCarlaPluginHandle = fCarlaPluginDescriptor->instantiate(&fCarlaHostDescriptor);
+        fCarlaSampleRate = pcontext->sampleRate;
         DISTRHO_SAFE_ASSERT_RETURN(fCarlaPluginHandle != nullptr,);
 
         fCarlaHostHandle = carla_create_native_plugin_host_handle(fCarlaPluginDescriptor, fCarlaPluginHandle);
@@ -764,6 +766,11 @@ struct IldaeilModule : Module {
 
         resetMeterIn = resetMeterOut = true;
         midiOutExpander = nullptr;
+
+        // The rate Carla started with: nothing to do. Setting it again frees buffers its own thread may be using (a crash)
+        if (e.sampleRate == fCarlaSampleRate)
+            return;
+        fCarlaSampleRate = e.sampleRate;
 
         fCarlaPluginDescriptor->deactivate(fCarlaPluginHandle);
         fCarlaPluginDescriptor->dispatcher(fCarlaPluginHandle, NATIVE_PLUGIN_OPCODE_SAMPLE_RATE_CHANGED,
