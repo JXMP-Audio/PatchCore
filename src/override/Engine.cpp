@@ -64,6 +64,19 @@ struct Engine::Internal {
 	std::vector<Cable*> cables;
 	std::set<ParamHandle*> paramHandles;
 
+	/** What stepping needs to know of the connected cables, in one piece of memory in the order of stepping: first those of
+	`modules`, then those of `terminalModules`. Going through every output of every module for each sample, connected or
+	not, took a quarter of the time of a big patch. Made by Engine_listWires() after each change of modules or cables. */
+	struct Wire {
+		Module* outputModule;
+		Module* inputModule;
+		int outputId;
+		int inputId;
+	};
+	std::vector<Wire> wires;
+	/** For each module, then each terminal module: where its wires end in `wires` */
+	std::vector<uint32_t> wireEnds;
+
 	// moduleId
 	std::map<int64_t, Module*> modulesCache;
 	// cableId
@@ -141,9 +154,9 @@ static void Engine_updateExpander_NoLock(Engine* that, Module* module, bool side
 }
 
 
-static void Cable_step(Cable* that) {
-	Output* output = &that->outputModule->outputs[that->outputId];
-	Input* input = &that->inputModule->inputs[that->inputId];
+static void Wire_step(const Engine::Internal::Wire& that) {
+	const Output* const output = &that.outputModule->outputs[that.outputId];
+	Input* const input = &that.inputModule->inputs[that.inputId];
 	// Match number of polyphonic channels to output port
 	const int channels = output->channels;
 	// Copy all voltages from output to input
@@ -184,14 +197,13 @@ static void Port_step(Port* that, float deltaTime) {
 #endif
 
 
-static void TerminalModule__doProcess(TerminalModule* const terminalModule, const Module::ProcessArgs& args, bool input) {
+static void TerminalModule__doProcess(TerminalModule* const terminalModule, const Module::ProcessArgs& args, bool input,
+                                      const Engine::Internal::Wire* wire = nullptr, const Engine::Internal::Wire* wireEnd = nullptr) {
 	// Step module
 	if (input) {
 		terminalModule->processTerminalInput(args);
-		for (Output& output : terminalModule->outputs) {
-			for (Cable* cable : output.cables)
-				Cable_step(cable);
-		}
+		for (; wire != wireEnd; ++wire)
+			Wire_step(*wire);
 	} else {
 		terminalModule->processTerminalOutput(args);
 	}
@@ -323,17 +335,22 @@ static void Engine_stepFrame(Engine* that) {
 	processArgs.frame = internal->frame;
 
 	// Process terminal inputs first
-	for (TerminalModule* terminalModule : internal->terminalModules) {
-		TerminalModule__doProcess(terminalModule, processArgs, true);
+	const Engine::Internal::Wire* const wires = internal->wires.data();
+	const uint32_t* const wireEnds = internal->wireEnds.data();
+	const size_t moduleCount = internal->modules.size();
+	uint32_t wire = moduleCount ? wireEnds[moduleCount - 1] : 0;
+	for (size_t i = 0; i < internal->terminalModules.size(); ++i) {
+		const uint32_t end = wireEnds[moduleCount + i];
+		TerminalModule__doProcess(internal->terminalModules[i], processArgs, true, wires + wire, wires + end);
+		wire = end;
 	}
 
 	// Step each module and cables
-	for (Module* module : internal->modules) {
-		Module__doProcess(module, processArgs);
-		for (Output& output : module->outputs) {
-			for (Cable* cable : output.cables)
-				Cable_step(cable);
-		}
+	wire = 0;
+	for (size_t i = 0; i < moduleCount; ++i) {
+		Module__doProcess(internal->modules[i], processArgs);
+		for (const uint32_t end = wireEnds[i]; wire < end; ++wire)
+			Wire_step(wires[wire]);
 	}
 
 	// Process terminal outputs last
@@ -429,6 +446,25 @@ static void Engine_orderModules(Engine* that) {
 }
 
 
+/** To be called with the mutex locked, after each change of the modules, their order or the cables */
+static void Engine_listWires(Engine* that) {
+	Engine::Internal* internal = that->internal;
+	internal->wires.clear();
+	internal->wireEnds.clear();
+	auto add = [internal](Module* module) {
+		for (Output& output : module->outputs) {
+			for (Cable* cable : output.cables)
+				internal->wires.push_back({cable->outputModule, cable->inputModule, cable->outputId, cable->inputId});
+		}
+		internal->wireEnds.push_back((uint32_t) internal->wires.size());
+	};
+	for (Module* module : internal->modules)
+		add(module);
+	for (TerminalModule* terminalModule : internal->terminalModules)
+		add(terminalModule);
+}
+
+
 static void Engine_updateConnected(Engine* that) {
 	// Find disconnected ports
 	std::set<Input*> disconnectedInputs;
@@ -473,6 +509,7 @@ static void Engine_updateConnected(Engine* that) {
 	}
 	// Order the modules according to their connections
 	Engine_orderModules(that);
+	Engine_listWires(that);
 }
 
 
@@ -753,6 +790,7 @@ void Engine::addModule(Module* module) {
 		internal->terminalModules.push_back(terminalModule);
 	else
 		internal->modules.push_back(module);
+	Engine_listWires(this);
 	internal->modulesCache[module->id] = module;
 	// Dispatch AddEvent
 	Module::AddEvent eAdd;
@@ -830,12 +868,14 @@ void Engine::removeModule_NoLock(Module* module) {
 		DISTRHO_SAFE_ASSERT_RETURN(tit != internal->terminalModules.end(),);
 		removeModule_NoLock_common(internal, module);
 		internal->terminalModules.erase(tit);
+		Engine_listWires(this);
 	}
 	else {
 		auto it = std::find(internal->modules.begin(), internal->modules.end(), module);
 		DISTRHO_SAFE_ASSERT_RETURN(it != internal->modules.end(),);
 		removeModule_NoLock_common(internal, module);
 		internal->modules.erase(it);
+		Engine_listWires(this);
 	}
 }
 
