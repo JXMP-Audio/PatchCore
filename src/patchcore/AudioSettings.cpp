@@ -36,6 +36,7 @@
 #include "../CardinalPluginContext.hpp"
 #include "../patchcore/PatchCore.hpp"
 #include "DistrhoStandaloneUtils.hpp"
+#include <patchcore/OpenFile.hpp>
 
 namespace rack {
 namespace patchcore {
@@ -61,6 +62,15 @@ std::string audioNotice() {
 void showNotice(const std::string& text) {
 	sNotice = text;
 	sNoticeDismissed = false;
+}
+
+
+std::string startPatch() {
+	// In a plugin the command line belongs to the host
+	if (!isStandalone())
+		return "";
+	const std::string path = ::patchcore::patchArgument(::patchcore::commandLine());
+	return path.empty() ? "" : system::getAbsolute(path);
 }
 
 

@@ -336,6 +336,23 @@ void devStep() {
 					showNotice(std::string("The patch could not be reopened after the restart; it is kept in ") + path);
 			}
 		}
+		else {
+			const std::string path = startPatch();
+			if (!path.empty()) {
+				try {
+					APP->patch->load(path);
+					APP->patch->path = path;
+					APP->history->setSaved();
+					APP->patch->pushRecentPath(path);
+				}
+				catch (Exception& e) {
+					WARN("PatchCore: could not load %s: %s", path.c_str(), e.what());
+					APP->patch->loadTemplate();
+					APP->scene->rackScroll->reset();
+					showNotice("Could not open " + system::getFilename(path) + ": " + e.what());
+				}
+			}
+		}
 		// After restartApp(): the patch came from a temporary file; give it back its own path and unsaved state.
 		// Only when it loaded: otherwise the temporary file is the user's work and stays where it is.
 		const char* const original = std::getenv("PATCHCORE_RESTORE_PATH");

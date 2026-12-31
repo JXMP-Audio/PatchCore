@@ -230,6 +230,8 @@ void showAudioSettings();
 void showNotice(const std::string& text);
 /** The text of the notice strip: a message from showNotice() or the audio start-up notice, "" if none. */
 std::string audioNotice();
+/** Standalone: the patch the app was started with (a double-clicked .vcv file), "" if none. */
+std::string startPatch();
 /** Restarts the standalone with the current patch (its path and unsaved state are kept). */
 void restartApp();
 /** The amber notice strip under the top bar. */

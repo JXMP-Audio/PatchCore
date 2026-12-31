@@ -28,6 +28,7 @@ It comes as a **standalone app** and as two **VST3 plugins**, **PatchCore** (ins
   playing notes) to synthesis, rhythm, effects, the Editor and advanced topics (polyphony, the sampler, FM, deeper
   modulation, plugins in JX-NEST); every step explains why and what just happened
 - Quick search (right-click on the rack or `Enter`): `@jxmp` filters by brand, `#filter` by purpose
+- Standalone: a double-click on a `.vcv` file opens it, once the file type is set to open with PatchCore
 - Standalone: sound card settings in **Engine → Audio Settings…** (PipeWire/JACK or ALSA on Linux, WASAPI or ASIO
   on Windows), its own transport and a master meter
 - VST3: a thin read-only bar with the host's tempo and position; MIDI goes through the Host MIDI modules
