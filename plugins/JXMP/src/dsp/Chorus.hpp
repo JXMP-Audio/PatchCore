@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * JX-CHR: chorus (two voices, one per side, a quarter of a cycle apart) and ensemble (three voices per side a
- * third apart plus a little fast vibrato, as string machines did). Modulated delay lines with linear
- * interpolation. No Rack dependency, tested in tests/test_chorus.cpp.
+ * third apart plus a little fast vibrato, as string machines did). Modulated delay lines, read with a
+ * curve between the samples. No Rack dependency, tested in tests/test_chorus.cpp.
  */
 
 #pragma once
@@ -12,6 +12,8 @@
 #include <algorithm>
 #include <cmath>
 #include <vector>
+
+#include "Interpolate.hpp"
 
 namespace jxmp {
 namespace chorus {
@@ -33,11 +35,13 @@ struct DelayLine {
 		const int n = (int) buf.size();
 		delay = std::min(std::max(delay, 1.f), (float) (n - 2));
 		// the sample just written is 0 samples ago, at pos - 1
-		const float p = pos - 1 - delay;
-		const int i = (int) std::floor(p);
+		float p = pos - 1 - delay;
+		if (p < 0.f)
+			p += n;
+		const int i = (int) p;  // 0..n: p itself may round up to n
 		const float f = p - i;
-		const float a = buf[(i % n + n) % n], b = buf[((i + 1) % n + n) % n];
-		return a + (b - a) * f;
+		auto at = [&](int k) { return buf[k >= n ? k - n : k]; };
+		return cubic(at(i > 0 ? i - 1 : n - 1), at(i), at(i + 1), at(i + 2), f);
 	}
 };
 

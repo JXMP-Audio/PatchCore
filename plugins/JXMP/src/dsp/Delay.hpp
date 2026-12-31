@@ -9,6 +9,8 @@
 #include <cmath>
 #include <vector>
 
+#include "Interpolate.hpp"
+
 namespace jxmp {
 
 /** Delay time in seconds for a 0..1 knob: 1 ms .. 10 s, 100 ms in the middle. */
@@ -48,14 +50,18 @@ struct DelayCore {
 	}
 
 	float read(float delaySamples) const {
-		const float maxDelay = (float) buf.size() - 2.f;
+		const size_t n = buf.size();
+		const float maxDelay = (float) n - 2.f;
 		const float d = std::min(std::max(delaySamples, 1.f), maxDelay);
 		// Whole samples and the fraction apart: a position near the end of a 10 s buffer has no room for a fraction in a float
 		const size_t whole = (size_t) d;
 		const float frac = d - (float) whole;
-		const size_t i0 = (w + buf.size() - whole) % buf.size();
-		const size_t i1 = (i0 + buf.size() - 1) % buf.size();
-		return buf[i0] + (buf[i1] - buf[i0]) * frac;
+		const size_t i0 = w >= whole ? w - whole : w + n - whole;
+		const size_t i1 = i0 > 0 ? i0 - 1 : n - 1, i2 = i1 > 0 ? i1 - 1 : n - 1;
+		const float a = buf[i0], b = buf[i1];
+		// Under two samples there is no newer one yet: the straight line goes on
+		const float newer = whole >= 2 ? buf[i0 + 1 < n ? i0 + 1 : 0] : 2.f * a - b;
+		return cubic(newer, a, b, buf[i2], frac);
 	}
 
 	/** `tone` −1 (dark, lowpass) .. 0 (neutral) .. +1 (thin, highpass). `mix` 0 = dry, 1 = wet. */
