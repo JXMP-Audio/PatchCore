@@ -39,6 +39,9 @@
 # include <winsock2.h>
 # include <windows.h>
 # include <commdlg.h>
+# include <shlobj.h>
+# include <cwchar>
+# include <string>
 # include <vector>
 #else
 # include <unistd.h>
@@ -217,6 +220,8 @@ struct FileBrowserData {
     std::vector<WCHAR> fileNameW;
     std::vector<WCHAR> startDirW;
     std::vector<WCHAR> titleW;
+    std::vector<WCHAR> filterW;
+    std::vector<WCHAR> extensionW;
     const bool saving;
     bool isEmbed;
 
@@ -250,7 +255,8 @@ struct FileBrowserData {
 
         ofn.hwndOwner = (HWND)winId;
 
-        ofn.Flags = OFN_EXPLORER | OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR;
+        ofn.Flags = OFN_EXPLORER | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+        ofn.Flags |= saving ? OFN_OVERWRITEPROMPT : OFN_FILEMUSTEXIST;
         if (options.buttons.showHidden == FileBrowserOptions::kButtonVisibleChecked)
             ofn.Flags |= OFN_FORCESHOWHIDDEN;
 
@@ -260,7 +266,16 @@ struct FileBrowserData {
 
         startDirW.resize(std::strlen(startDir) + 1);
         if (MultiByteToWideChar(CP_UTF8, 0, startDir, -1, startDirW.data(), static_cast<int>(startDirW.size())))
+        {
+            // a folder with forward slashes would be ignored
+            for (WCHAR& c : startDirW)
+                if (c == L'/')
+                    c = L'\\';
             ofn.lpstrInitialDir = startDirW.data();
+        }
+
+        if (saving && options.defaultName != nullptr)
+            setDefaultName(options.defaultName);
 
         titleW.resize(std::strlen(windowTitle) + 1);
         if (MultiByteToWideChar(CP_UTF8, 0, windowTitle, -1, titleW.data(), static_cast<int>(titleW.size())))
@@ -269,6 +284,34 @@ struct FileBrowserData {
         uint threadId;
         threadCancelled = false;
         threadHandle = _beginthreadex(nullptr, 0, _run, this, 0, &threadId);
+    }
+
+    // Name in the file name field; its extension is added when left out, so that the question about replacing fits
+    void setDefaultName(const char* const defaultName)
+    {
+        if (! MultiByteToWideChar(CP_UTF8, 0, defaultName, -1, fileNameW.data(), static_cast<int>(fileNameW.size())))
+        {
+            fileNameW[0] = 0;
+            return;
+        }
+
+        const WCHAR* const dot = std::wcsrchr(fileNameW.data(), L'.');
+        if (dot == nullptr || dot[1] == 0)
+            return;
+
+        extensionW.assign(dot + 1, dot + 1 + std::wcslen(dot + 1) + 1);
+        ofn.lpstrDefExt = extensionW.data();
+
+        // "MID (*.mid)", "*.mid", "All files (*.*)", "*.*", each ends with a zero, one more at the end
+        const std::wstring ext(extensionW.data());
+        std::wstring upper(ext);
+        CharUpperW(&upper[0]);
+        const std::wstring parts[4] = { upper + L" (*." + ext + L")", L"*." + ext, L"All files (*.*)", L"*.*" };
+        for (const std::wstring& part : parts)
+            filterW.insert(filterW.end(), part.c_str(), part.c_str() + part.size() + 1);
+        filterW.push_back(0);
+        ofn.lpstrFilter = filterW.data();
+        ofn.nFilterIndex = 1;
     }
 
     bool cancelAndStop()
@@ -453,7 +496,13 @@ FileBrowserHandle fileBrowserCreate(const bool isEmbed,
     if (startDir.isEmpty())
     {
 #ifdef DISTRHO_OS_WINDOWS
-        if (char* const cwd = _getcwd(nullptr, 0))
+        // Documents: the current folder is often the program's own, not writable and emptied by updates
+        WCHAR documentsW[MAX_PATH] = {};
+        char documents[4 * MAX_PATH] = {};
+        if (SUCCEEDED(SHGetFolderPathW(nullptr, CSIDL_PERSONAL, nullptr, 0, documentsW)) && documentsW[0] != 0 &&
+            WideCharToMultiByte(CP_UTF8, 0, documentsW, -1, documents, sizeof(documents), nullptr, nullptr))
+            startDir = documents;
+        else if (char* const cwd = _getcwd(nullptr, 0))
 #else
         if (char* const cwd = getcwd(nullptr, 0))
 #endif
