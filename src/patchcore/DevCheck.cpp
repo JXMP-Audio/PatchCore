@@ -7,11 +7,14 @@
 // the log lists params and ports without a widget or without a name / description, widgets for ids that do not
 // exist, and controls that overlap each other or stick out of the panel (front and back checked separately).
 // Then the app closes. Nothing is added to the rack.
+// PATCHCORE_DEV_CHECK_SEED and _RATE: another run of the random part, at another sample rate;
+// _ONLY=<slug>: one model.
 
 #include <app/ModuleWidget.hpp>
 #include <app/ParamWidget.hpp>
 #include <app/PortWidget.hpp>
 #include <context.hpp>
+#include <engine/Engine.hpp>
 #include <logger.hpp>
 #include <asset.hpp>
 #include <plugin.hpp>
@@ -183,15 +186,100 @@ void loadOf(plugin::Model* model) {
 }
 
 
+/** One value somewhere in `j` turned into nonsense: what a damaged or hand-edited patch may hold */
+json_t* spoil(json_t* const j, std::mt19937& rng, const float chance) {
+	std::uniform_real_distribution<float> unit(0.f, 1.f);
+	if (unit(rng) < chance) {
+		switch (rng() % 9) {
+			case 0: return json_null();
+			case 1: return json_string("nonsense");
+			case 2: return json_integer(-1);
+			case 3: return json_integer(2147483647);
+			case 4: return json_integer(-9000000000000000000LL);
+			case 5: return json_real(1e300);
+			case 6: return json_real(-1e-300);
+			case 7: return json_array();
+			default: return json_object();
+		}
+	}
+	if (json_is_object(j)) {
+		json_t* const out = json_object();
+		const char* key;
+		json_t* v;
+		json_object_foreach(j, key, v) json_object_set_new(out, key, spoil(v, rng, chance));
+		return out;
+	}
+	if (json_is_array(j)) {
+		json_t* const out = json_array();
+		for (size_t i = 0; i < json_array_size(j); ++i) {
+			json_array_append_new(out, spoil(json_array_get(j, i), rng, chance));
+			if (unit(rng) < chance)
+				for (int k = 0; k < 70; ++k)  // far more than there should be
+					json_array_append_new(out, json_deep_copy(json_array_get(j, i)));
+		}
+		return out;
+	}
+	return json_deep_copy(j);
+}
+
+/** Loading damaged data: the module neither crashes nor gives NaN afterwards */
+int damagedData(plugin::Model* model, engine::Module* module, const unsigned seed, const float fs) {
+	json_t* const good = module->dataToJson();
+	if (!good)
+		return 0;
+	std::mt19937 rng(seed);
+	int problems = 0;
+	for (int round = 0; round < 60; ++round) {
+		// PATCHCORE_DEV_CHECK_GOOD: the same with undamaged data (is it the data, or making and deleting modules?)
+		json_t* const bad = spoil(good, rng, std::getenv("PATCHCORE_DEV_CHECK_GOOD") ? 0.f : round % 3 == 0 ? 0.02f : round % 3 == 1 ? 0.1f : 0.4f);
+		engine::Module* const m = model->createModule();
+		engine::Module::SampleRateChangeEvent src;
+		src.sampleRate = fs;
+		src.sampleTime = 1.f / fs;
+		m->onSampleRateChange(src);
+		if (json_is_object(bad))
+			m->dataFromJson(bad);
+		engine::Module::ProcessArgs args;
+		args.sampleRate = fs;
+		args.sampleTime = 1.f / fs;
+		for (engine::Input& in : m->inputs)
+			in.channels = 1;
+		for (engine::Output& out : m->outputs)
+			out.channels = 1;
+		bool finite = true;
+		for (int n = 0; n < 2000; ++n) {
+			args.frame = n;
+			for (engine::Input& in : m->inputs)
+				in.voltages[0] = n / 100 % 2 ? 5.f : 0.f;
+			m->process(args);
+			for (engine::Output& out : m->outputs)
+				for (int c = 0; c < out.getChannels(); ++c)
+					finite = finite && std::isfinite(out.voltages[c]);
+		}
+		json_t* const again = m->dataToJson();
+		if (!finite) {
+			char* const text = json_dumps(bad, JSON_COMPACT | JSON_ENCODE_ANY);
+			WARN("DEV CHECK %s: NaN after loading damaged data %.600s", model->slug.c_str(), text ? text : "?");
+			std::free(text);
+			++problems;
+		}
+		json_decref(again);
+		delete m;
+		json_decref(bad);
+	}
+	json_decref(good);
+	return problems;
+}
+
+
 /** The DSP under random inputs and knob positions: outputs finite and below 20 V, a NaN burst at the inputs does not
 stick, and the CPU time per sample. The module is not in the engine: process() is called directly. */
-int fuzz(plugin::Model* model, engine::Module* module) {
+int fuzz(plugin::Model* model, engine::Module* module, const unsigned seed, const float fs) {
 	int problems = 0;
 	auto report = [&](const std::string& msg) {
 		WARN("DEV CHECK %s: DSP: %s", model->slug.c_str(), msg.c_str());
 		++problems;
 	};
-	const float fs = 48000.f;
 	engine::Module::SampleRateChangeEvent src;
 	src.sampleRate = fs;
 	src.sampleTime = 1.f / fs;
@@ -199,7 +287,7 @@ int fuzz(plugin::Model* model, engine::Module* module) {
 	engine::Module::ProcessArgs args;
 	args.sampleRate = fs;
 	args.sampleTime = 1.f / fs;
-	std::mt19937 rng(1234);
+	std::mt19937 rng(seed);
 	std::uniform_real_distribution<float> volts(-10.f, 10.f), unit(0.f, 1.f);
 	const int nIn = (int) module->inputs.size(), nOut = (int) module->outputs.size();
 	std::vector<bool> badOut(nOut, false), hugeOut(nOut, false);
@@ -269,7 +357,7 @@ int fuzz(plugin::Model* model, engine::Module* module) {
 	const double load = seconds / 2.0 * 100.0;
 	INFO("DEV CHECK %s: DSP load %.2f %% of a core (random polyphony)", model->slug.c_str(), load);
 	// About 1 % of a core per voice of random input is fine (oversampled shapers, 7-voice unison VCO)
-	if (load > 2.0 + 1.0 * maxVoices)
+	if (fs == 48000.f && load > 2.0 + 1.0 * maxVoices)
 		report(string::f("heavy: %.1f %% of a core", load));
 
 	// A NaN burst, then finite inputs again, with the default and four random knob settings. After a second the outputs must be finite, and
@@ -417,7 +505,12 @@ int checkModel(plugin::Model* model) {
 		}
 	}
 	problems += roundTrip(model, module);
-	problems += fuzz(model, module);
+	const char* const seedEnv = std::getenv("PATCHCORE_DEV_CHECK_SEED");
+	const char* const rateEnv = std::getenv("PATCHCORE_DEV_CHECK_RATE");
+	const unsigned seed = seedEnv ? (unsigned) std::atoi(seedEnv) : 1234u;
+	const float fs = rateEnv ? std::max(8000.f, (float) std::atof(rateEnv)) : 48000.f;
+	problems += fuzz(model, module, seed, fs);
+	problems += damagedData(model, module, seed, fs);
 	// The module and its widget are left to the closing app (they were never added to the engine or the rack)
 	INFO("DEV CHECK %s: %d problem(s)", model->slug.c_str(), problems);
 	return problems;
@@ -433,10 +526,40 @@ void devCheck() {
 		return;
 	}
 	int total = checkPatches();
+	const char* const only = std::getenv("PATCHCORE_DEV_CHECK_ONLY");
+	// _LIVES=<n>: only makes and deletes modules, n rounds of eight, each told the sample rate at once (as the engine does)
+	if (const char* const lives = std::getenv("PATCHCORE_DEV_CHECK_LIVES")) {
+		for (int round = 0; round < std::atoi(lives); ++round)
+			for (plugin::Model* model : p->models) {
+				if (only && model->slug != only)
+					continue;
+				engine::Module* m[8];
+				for (engine::Module*& x : m) {
+					x = model->createModule();
+					engine::Module::SampleRateChangeEvent src;
+					src.sampleRate = APP->engine->getSampleRate();
+					src.sampleTime = 1.f / src.sampleRate;
+					x->onSampleRateChange(src);
+					// With _PLAY also plays at once
+					engine::Module::ProcessArgs args;
+					args.sampleRate = src.sampleRate;
+					args.sampleTime = src.sampleTime;
+					for (args.frame = 0; std::getenv("PATCHCORE_DEV_CHECK_PLAY") && args.frame < 2000; ++args.frame)
+						x->process(args);
+				}
+				for (engine::Module* x : m)
+					delete x;
+			}
+		INFO("DEV CHECK DONE: lived");
+		APP->window->close();
+		return;
+	}
 	for (plugin::Model* model : p->models)
-		total += checkModel(model);
-	for (plugin::Model* model : p->models)
-		loadOf(model);
+		if (!only || model->slug == only)
+			total += checkModel(model);
+	if (!std::getenv("PATCHCORE_DEV_CHECK_SEED"))
+		for (plugin::Model* model : p->models)
+			loadOf(model);
 	INFO("DEV CHECK DONE: %d model(s), %d problem(s)", (int) p->models.size(), total);
 	APP->window->close();
 }
