@@ -21,6 +21,7 @@ changes what and how the sound is made.
 | [Nylon Guitar](nylon-guitar.md) | Soft fingerpicked guitar that rings on. | 12 | Brighter | Loudness and brightness |
 | [Synth Brass](synth-brass.md) | 1980s brass stabs and fanfares. | 8 | Opens the filter, 1.2 octaves | Brightness |
 | [String Machine](string-machine.md) | The 1970s string keyboard. | 10 | Opens the filter, 1.5 octaves | Not used |
+| [Soft Strings](soft-strings.md) | Slow, dark strings for quiet songs. | 10 | Opens the filter, 1.5 octaves | Not used |
 | [Warm Pad](warm-pad.md) | Soft, slowly breathing chords. | 10 | Opens the filter, almost two octaves | Not used |
 | [Voice Pad](voice-pad.md) | Synthetic choir that sings from "ooo" to "aaa". | 8 | The mouth: "ooo" → "aaa" | Not used |
 | [Echo Pluck](echo-pluck.md) | Short plucks with two echoes in time. | 8 | Opens the filter, 1.2 octaves | Brightness and loudness |

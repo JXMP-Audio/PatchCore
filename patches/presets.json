@@ -144,6 +144,14 @@
   "manual": "slow-garden.md"
  },
  {
+  "file": "JXMP_-_Soft-Strings.vcv",
+  "name": "Soft Strings",
+  "category": "Strings",
+  "text": "Slow, dark strings for quiet songs.",
+  "play": "Up to 10 notes at once · Mod wheel: opens the filter, 1.5 octaves",
+  "manual": "soft-strings.md"
+ },
+ {
   "file": "JXMP_-_String-Machine.vcv",
   "name": "String Machine",
   "category": "Strings",

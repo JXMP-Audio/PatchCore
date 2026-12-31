@@ -104,7 +104,7 @@ module and choose **Info › User manual**.
 
 ## Presets
 
-Fifteen instruments (basses, lead, two electric pianos, organ, bells, two guitars, harp, brass, strings, pads, pluck), three effects
+Sixteen instruments (basses, lead, two electric pianos, organ, bells, two guitars, harp, brass, two kinds of strings, pads, pluck), three effects
 (guitar, drums, master), three patches that play by themselves and three three-minute demo songs, all
 built from the JXMP modules: press `F5`. The main knobs of each are named on a JX-MACRO. Each has a manual page:
 [docs/manual/presets/](docs/manual/presets/README.md).

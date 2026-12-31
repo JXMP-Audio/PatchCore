@@ -116,6 +116,7 @@ Ready-made instruments, effects and self-playing patches built from these module
 | <img src="presets/img/nylon-guitar.jpg" width="180"> | [Nylon Guitar](presets/nylon-guitar.md) | Soft fingerpicked guitar that rings on. |
 | <img src="presets/img/synth-brass.jpg" width="180"> | [Synth Brass](presets/synth-brass.md) | 1980s brass stabs and fanfares. |
 | <img src="presets/img/string-machine.jpg" width="180"> | [String Machine](presets/string-machine.md) | The 1970s string keyboard. |
+| <img src="presets/img/soft-strings.jpg" width="180"> | [Soft Strings](presets/soft-strings.md) | Slow, dark strings for quiet songs. |
 | <img src="presets/img/warm-pad.jpg" width="180"> | [Warm Pad](presets/warm-pad.md) | Soft, slowly breathing chords. |
 | <img src="presets/img/voice-pad.jpg" width="180"> | [Voice Pad](presets/voice-pad.md) | Synthetic choir that sings from "ooo" to "aaa". |
 | <img src="presets/img/echo-pluck.jpg" width="180"> | [Echo Pluck](presets/echo-pluck.md) | Short plucks with two echoes in time. |
