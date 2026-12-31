@@ -106,6 +106,13 @@ struct Glitch {
 		}
 		else {
 			const double t = (double) (w - start);
+			// The clock has stopped (or become much slower): back to the live sound, or a stutter would go on for ten seconds
+			if (now != PLAIN && t >= length * 1.25) {
+				now = PLAIN;
+				Reader r;
+				r.at = (double) w;
+				go(r);
+			}
 			if (now == REPEAT && t >= piece * (round + 1)) {
 				++round;
 				Reader r;
