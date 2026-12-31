@@ -32,6 +32,14 @@ inline double savedTempo(bool present, double saved, double current) {
 	return saved < kMinBpm ? kMinBpm : saved > kMaxBpm ? kMaxBpm : saved;
 }
 
+/** The time signature after loading a song: the saved one, or 4/4 when the patch has none (saved before it was stored)
+ *  or a broken one */
+inline void savedSignature(int savedBeats, int savedUnit, int* beats, int* unit) {
+	const bool ok = savedBeats >= 1 && savedBeats <= 16 && (savedUnit == 2 || savedUnit == 4 || savedUnit == 8 || savedUnit == 16);
+	*beats = ok ? savedBeats : 4;
+	*unit = ok ? savedUnit : 4;
+}
+
 struct Note {
 	int64_t start;   // ticks from the song start
 	int64_t length;  // ticks, at least 1

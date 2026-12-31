@@ -32,10 +32,12 @@ struct Edit : engine::Module {
 	int selected = 0;
 	sg::Recorder recorder;
 	bool wasRecording = false;
-	/** A state of the song to go back to; `bpm` = the tempo it had, only where the step changed it (a .mid import), else 0 */
+	/** A state of the song to go back to; `bpm` and `beats` = the tempo and the beats
+	 * of a bar it had, only where the step changed them (a .mid import), else 0 */
 	struct Step {
 		sg::Song song;
 		double bpm;
+		int beats;
 	};
 	std::deque<Step> undo;
 	/** Steps undone, for Ctrl+Shift+Z; a new change empties it */
@@ -94,9 +96,14 @@ struct Edit : engine::Module {
 	bool importMidiFile(const std::string& path, std::string* message);
 	std::unique_ptr<sg::Song> pending;
 	double pendingBpm = 0.0;  // Step::bpm of the pending step
+	int pendingBeats = 0;     // Step::beats of the pending step
 	/** The current tempo / set it, for a step that has one (`bpm` > 0) */
 	double tempo() const;
 	void setTempo(double bpm);
+	int beats() const;
+	void setBeats(int beats);
+	/** The song as it is now, to come back to from `step` */
+	Step stepBack(const Step& step) const;
 	/** The transport position in ticks */
 	double playTick() const;
 	double sampleRate() const;

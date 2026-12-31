@@ -168,6 +168,7 @@ struct Imported {
 	std::string error;
 	Song song;
 	double bpm = 0.0;  // the file's first tempo, 0 = none
+	int beatsPerBar = 0;  // quarters in a bar of its first time signature, 0 = none or not a whole number of them
 	int dropped = 0;   // MIDI tracks / channels with notes beyond the eighth Editor track
 };
 
@@ -213,6 +214,7 @@ struct Reader {
 
 inline Imported read(const std::vector<uint8_t>& data) {
 	Imported r;
+	bool signature = false;  // seen one
 	Reader rd(data);
 	if (data.size() < 14 || std::string(data.begin(), data.begin() + 4) != "MThd") {
 		r.error = "not a MIDI file";
@@ -281,6 +283,12 @@ inline Imported read(const std::vector<uint8_t>& data) {
 					const uint32_t us = ((uint32_t) data[rd.pos] << 16) | ((uint32_t) data[rd.pos + 1] << 8) | data[rd.pos + 2];
 					if (us > 0)
 						r.bpm = 60000000.0 / us;
+				}
+				if (type == 0x58 && n >= 2 && !signature) {
+					signature = true;
+					const int num = data[rd.pos], den = data[rd.pos + 1];
+					if (den <= 5 && num * 4 % (1 << den) == 0 && num * 4 / (1 << den) <= 16)
+						r.beatsPerBar = num * 4 / (1 << den);
 				}
 				rd.pos += n;
 				if (type == 0x2f)
