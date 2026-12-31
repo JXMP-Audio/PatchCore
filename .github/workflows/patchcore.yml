@@ -2,7 +2,8 @@ name: patchcore
 
 # PatchCore builds: the standalone app and the VST3 plugins (PatchCore, PatchCore FX) for Linux x86_64 and
 # Windows 64-bit. Started by hand only (Actions tab → patchcore → Run workflow, or `gh workflow run patchcore`):
-# the user decides when a build runs. Every successful build is published as a GitHub release.
+# the user decides when a build runs. Every successful build becomes a draft release, seen by nobody else until it is
+# tried and published (`gh release edit <tag> --draft=false --latest`).
 on:
   workflow_dispatch:
 
@@ -161,11 +162,11 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - name: Publish the release
+      - name: Make the draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           SHA8=$(echo ${{ github.sha }} | cut -c1-8)
           TAG="v$(date -u +%Y.%m.%d)-${SHA8}"
-          gh release create "$TAG" dist/* --repo ${{ github.repository }} --target ${{ github.sha }} --title "PatchCore $TAG" \
+          gh release create "$TAG" --draft dist/* --repo ${{ github.repository }} --target ${{ github.sha }} --title "PatchCore $TAG" \
             --notes "PatchCore build of ${{ github.sha }}. Linux x86_64 (.tar.xz) and Windows 64-bit (.zip): the PatchCore app, PatchCore.vst3 (instrument) and PatchCoreFX.vst3 (effect)."
