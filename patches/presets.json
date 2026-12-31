@@ -88,6 +88,14 @@
   "manual": "harp.md"
  },
  {
+  "file": "JXMP_-_Lullaby.vcv",
+  "name": "Lullaby",
+  "category": "Songs",
+  "text": "A slow song to fall asleep to, with a pad, a nylon guitar and a kalimba.",
+  "play": "Plays by itself: press play (Space).",
+  "manual": "lullaby.md"
+ },
+ {
   "file": "JXMP_-_Master-Glue.vcv",
   "name": "Master Glue",
   "category": "Effects",
@@ -110,6 +118,14 @@
   "text": "Drums, bass and arpeggio that find their own chords.",
   "play": "Plays by itself. Always in A minor.",
   "manual": "night-drive.md"
+ },
+ {
+  "file": "JXMP_-_Nylon-Guitar.vcv",
+  "name": "Nylon Guitar",
+  "category": "Plucked",
+  "text": "Soft fingerpicked guitar that rings on.",
+  "play": "Up to 12 notes at once · Mod wheel: brighter · Velocity: loudness and brightness",
+  "manual": "nylon-guitar.md"
  },
  {
   "file": "JXMP_-_Organ.vcv",
@@ -160,19 +176,19 @@
   "manual": "warm-pad.md"
  },
  {
-  "file": "JXMP_-_Wurli.vcv",
-  "name": "Wurli",
-  "category": "Keys",
-  "text": "Reed electric piano of the early 1970s, with bark and tremolo.",
-  "play": "Up to 10 notes at once · Mod wheel: deeper tremolo · Velocity: bark and loudness",
-  "manual": "wurli.md"
- },
- {
   "file": "JXMP_-_Wurli-Jam.vcv",
   "name": "Wurli Jam",
   "category": "Songs",
   "text": "A soul-jazz song with a Wurli solo that lets go.",
   "play": "Plays by itself: press play (Space).",
   "manual": "wurli-jam.md"
+ },
+ {
+  "file": "JXMP_-_Wurli.vcv",
+  "name": "Wurli",
+  "category": "Keys",
+  "text": "Reed electric piano of the early 1970s, with bark and tremolo.",
+  "play": "Up to 10 notes at once · Mod wheel: deeper tremolo · Velocity: bark and loudness",
+  "manual": "wurli.md"
  }
 ]

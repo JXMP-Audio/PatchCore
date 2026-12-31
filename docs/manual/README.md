@@ -113,6 +113,7 @@ Ready-made instruments, effects and self-playing patches built from these module
 | <img src="presets/img/glass-bells.jpg" width="180"> | [Glass Bells](presets/glass-bells.md) | Clear bells with a long, pure tail. |
 | <img src="presets/img/guitar.jpg" width="180"> | [Guitar](presets/guitar.md) | Plucked guitar without any oscillator. |
 | <img src="presets/img/harp.jpg" width="180"> | [Harp](presets/harp.md) | Concert harp that rings on. |
+| <img src="presets/img/nylon-guitar.jpg" width="180"> | [Nylon Guitar](presets/nylon-guitar.md) | Soft fingerpicked guitar that rings on. |
 | <img src="presets/img/synth-brass.jpg" width="180"> | [Synth Brass](presets/synth-brass.md) | 1980s brass stabs and fanfares. |
 | <img src="presets/img/string-machine.jpg" width="180"> | [String Machine](presets/string-machine.md) | The 1970s string keyboard. |
 | <img src="presets/img/warm-pad.jpg" width="180"> | [Warm Pad](presets/warm-pad.md) | Soft, slowly breathing chords. |
@@ -126,6 +127,7 @@ Ready-made instruments, effects and self-playing patches built from these module
 | <img src="presets/img/falling-rain.jpg" width="180"> | [Falling Rain](presets/falling-rain.md) | Two strings plucked by chance. |
 | <img src="presets/img/demo-song.jpg" width="180"> | [Demo Song](presets/demo-song.md) | A three-minute song made of the presets. |
 | <img src="presets/img/wurli-jam.jpg" width="180"> | [Wurli Jam](presets/wurli-jam.md) | A soul-jazz song with a Wurli solo that lets go. |
+| <img src="presets/img/lullaby.jpg" width="180"> | [Lullaby](presets/lullaby.md) | A slow song to fall asleep to: pad, nylon guitar, kalimba and strings. |
 
 ## A first voice
 

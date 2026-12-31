@@ -18,6 +18,7 @@ changes what and how the sound is made.
 | [Glass Bells](glass-bells.md) | Clear bells with a long, pure tail. | 12 | Deeper chorus | Brightness and loudness |
 | [Guitar](guitar.md) | Plucked guitar without any oscillator. | 8 | Not used | Loudness and brightness |
 | [Harp](harp.md) | Concert harp that rings on. | 16 | Not used | Loudness and brightness |
+| [Nylon Guitar](nylon-guitar.md) | Soft fingerpicked guitar that rings on. | 12 | Brighter | Loudness and brightness |
 | [Synth Brass](synth-brass.md) | 1980s brass stabs and fanfares. | 8 | Opens the filter, 1.2 octaves | Brightness |
 | [String Machine](string-machine.md) | The 1970s string keyboard. | 10 | Opens the filter, 1.5 octaves | Not used |
 | [Warm Pad](warm-pad.md) | Soft, slowly breathing chords. | 10 | Opens the filter, almost two octaves | Not used |
@@ -25,6 +26,7 @@ changes what and how the sound is made.
 | [Echo Pluck](echo-pluck.md) | Short plucks with two echoes in time. | 8 | Opens the filter, 1.2 octaves | Brightness and loudness |
 | [Demo Song](demo-song.md) | A three-minute song made of the presets. | – | – | – |
 | [Wurli Jam](wurli-jam.md) | A soul-jazz song with a Wurli solo that lets go. | – | – | – |
+| [Lullaby](lullaby.md) | A slow song to fall asleep to: pad, nylon guitar, kalimba and strings. | – | – | – |
 
 ## Effects
 
@@ -48,7 +50,7 @@ They play by themselves, never twice the same, and always in their scale.
 
 ## In every preset
 
-- **Quick changes:** the named knobs of JX-MACRO (all but Wurli Jam).
+- **Quick changes:** the named knobs of JX-MACRO (all but Wurli Jam and Lullaby).
 - **Volume:** LEVEL on Host Audio, at the right end.
 - **Your own version:** change what you like and save it under a new name (File → Save as / Export).
 - **Number of notes:** right-click Host MIDI → Polyphony channels.
