@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <cerrno>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -109,6 +110,13 @@ inline const DeviceInfo* findDevice(const std::vector<DeviceInfo>& devices, cons
 
 inline Choice chooseSetup(const AudioSetup& saved, const std::vector<DeviceInfo>& devices) {
 	Choice c{saved, ""};
+	// ASIO: the size comes from the driver's own panel (192, 480...) and stays as it is. A driver that is gone is not
+	// replaced by another one, which nobody chose: it stays named and does not open
+	if (saved.driver == Driver::Asio) {
+		if (!saved.output.empty() && findDevice(devices, saved.output) == nullptr)
+			c.notice = "ASIO driver " + saved.output + " not found";
+		return c;
+	}
 	c.setup.bufferSize = nearest(std::vector<unsigned>(kBufferSizes, kBufferSizes + 6), saved.bufferSize);
 	// PipeWire/JACK: the server owns the device and may keep its own rate
 	if (saved.driver == Driver::Jack)
@@ -206,16 +214,22 @@ inline AudioSetup loadSetup() {
 	return parse(ss.str());
 }
 
-/** Creates the folder of `path` (one level, like Cardinal's config folder) if it is missing. */
+/** Creates the folder of `path` if it is missing, with those above it (Documents may have moved, e.g. to OneDrive). */
 inline void ensureParentDir(const std::string& path) {
 	const size_t slash = path.find_last_of("/\\");
 	if (slash == std::string::npos || slash == 0)
 		return;
 	const std::string dir = path.substr(0, slash);
 #ifdef _WIN32
-	_mkdir(dir.c_str());
+	if (_mkdir(dir.c_str()) != 0 && errno == ENOENT) {
+		ensureParentDir(dir);
+		_mkdir(dir.c_str());
+	}
 #else
-	mkdir(dir.c_str(), 0755);
+	if (mkdir(dir.c_str(), 0755) != 0 && errno == ENOENT) {
+		ensureParentDir(dir);
+		mkdir(dir.c_str(), 0755);
+	}
 #endif
 }
 
@@ -234,6 +248,11 @@ inline std::string startMarkerPath() {
 	return configPath() + ".starting";
 }
 
+/** Stands there after one start that did not finish, until a start goes well */
+inline std::string startFailedPath() {
+	return configPath() + ".failed";
+}
+
 inline void beginStart(const AudioSetup& s) {
 	if (s.driver == defaultSetup().driver)
 		return;  // nothing else to go back to
@@ -242,11 +261,15 @@ inline void beginStart(const AudioSetup& s) {
 	f << serialize(s);
 }
 
+/** The driver has played, or the app closed in order. Only a start with a marker says something about the driver. */
 inline void endStart() {
-	std::remove(startMarkerPath().c_str());
+	if (std::remove(startMarkerPath().c_str()) == 0)
+		std::remove(startFailedPath().c_str());
 }
 
-/** True when the last start did not get past its driver: `s` is then the default setup, saved, `notice` says why. */
+/** True when the last start did not get past its driver: `s` is then the default setup, `notice` says why.
+Once may be bad luck (the computer was switched off): the settings stay and the next start tries them again.
+After the second time in a row the default setup is saved. */
 inline bool recoverStart(AudioSetup* s, std::string* notice) {
 	std::stringstream text;
 	{
@@ -255,10 +278,16 @@ inline bool recoverStart(AudioSetup* s, std::string* notice) {
 			return false;
 		text << f.rdbuf();
 	}
-	endStart();
 	const AudioSetup failed = parse(text.str());
 	*s = defaultSetup();
-	saveSetup(*s);
+	if (std::ifstream(startFailedPath().c_str())) {
+		endStart();
+		saveSetup(*s);
+	}
+	else {
+		std::ofstream(startFailedPath().c_str()) << 1;
+		std::remove(startMarkerPath().c_str());
+	}
 	*notice = std::string(driverName(failed.driver)) + (failed.output.empty() ? "" : " (" + failed.output + ")")
 	        + " did not let PatchCore start, using " + driverName(s->driver);
 	return true;

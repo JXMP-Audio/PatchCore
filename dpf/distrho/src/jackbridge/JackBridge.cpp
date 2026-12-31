@@ -1017,7 +1017,16 @@ jack_client_t* jackbridge_client_open(const char* client_name, uint32_t options,
     // The marker goes away once the driver has played for a while (isAudioRunning) or the app closes
     patchcore_audio::beginStart(patchcore_audio::gPatchCoreSetup);
     nativeBridge = new RtAudioBridge;
-    if (nativeBridge->open(client_name))
+    bool opened = nativeBridge->open(client_name);
+   #ifdef __WINDOWS_ASIO__
+    // An ASIO driver may still be held by the PatchCore that was just closed, or its card is only waking up
+    for (int k = 0; k < 4 && ! opened && patchcore_audio::gPatchCoreSetup.driver == patchcore_audio::Driver::Asio; ++k)
+    {
+        Sleep(500);
+        opened = nativeBridge->open(client_name);
+    }
+   #endif
+    if (opened)
     {
         d_stdout("PatchCore audio: %s", patchcore_audio::driverName(patchcore_audio::gPatchCoreSetup.driver));
         return kValidClient;

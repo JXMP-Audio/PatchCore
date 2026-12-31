@@ -139,6 +139,13 @@ struct AudioSettingsDialog : widget::OpaqueWidget {
 		box.size = math::Vec(kW, kH);
 		edit = DISTRHO_NAMESPACE::getAudioSetup();
 		runningDriver = edit.driver;
+		// The saved driver did not start and another one runs now: its settings are kept, Apply tries them again
+		if (!DISTRHO_NAMESPACE::getAudioNotice().empty()) {
+			const pa::AudioSetup saved = pa::loadSetup();
+			const std::vector<pa::Driver> drivers = DISTRHO_NAMESPACE::getAvailableAudioDrivers();
+			if (std::find(drivers.begin(), drivers.end(), saved.driver) != drivers.end())
+				edit = saved.driver != runningDriver ? saved : edit;
+		}
 		devices = DISTRHO_NAMESPACE::getAudioDevices(edit.driver);
 		for (int i = 0; i < NUM_ROWS; ++i)
 			rowRects[i] = math::Rect(150.f, 58.f + i * kRowH, kW - 170.f, 26.f);

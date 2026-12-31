@@ -103,6 +103,8 @@ struct RtAudioBridge : NativeBridge {
             setup = c.setup;
             if (! c.notice.empty() && patchcore_audio::gPatchCoreNotice.empty())
                 patchcore_audio::gPatchCoreNotice = c.notice;
+            if (setup.driver == patchcore_audio::Driver::Asio && ! c.notice.empty())
+                return false;
         } DISTRHO_SAFE_EXCEPTION("PatchCore: probing audio devices");
 
         if (_open(! setup.input.empty()))
