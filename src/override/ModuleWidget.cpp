@@ -1056,9 +1056,20 @@ void ModuleWidget::saveDialog() {
 	DEFER({std::free(pathC);});
 
 	std::string path = pathC;
+	const std::string typed = path;
 	// Automatically append .vcvm extension
 	if (system::getExtension(path) != ".vcvm")
 		path += ".vcvm";
+
+	// The dialog asked about the name as typed; with .vcvm added it may be another file that exists
+	if (path != typed && system::exists(path)) {
+		const std::string message = string::f("%s already exists. Replace it?", system::getFilename(path).c_str());
+		async_dialog_message(message.c_str(), [weakThis, path]() {
+			if (weakThis)
+				weakThis->save(path);
+		});
+		return;
+	}
 
 	weakThis->save(path);
 	});

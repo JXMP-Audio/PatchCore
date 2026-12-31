@@ -63,11 +63,21 @@ static void CardinalModuleWidget__saveSelectionDialog(RackWidget* const w)
         }
 
         std::string path = pathC;
+        const std::string typed = path;
         std::free(pathC);
 
         // Automatically append .vcvs extension
         if (system::getExtension(path) != ".vcvs")
             path += ".vcvs";
+
+        // The dialog asked about the name as typed; with .vcvs added it may be another file that exists
+        if (path != typed && system::exists(path)) {
+            const std::string message = string::f("%s already exists. Replace it?", system::getFilename(path).c_str());
+            async_dialog_message(message.c_str(), [w, path]() {
+                w->saveSelection(path);
+            });
+            return;
+        }
 
         w->saveSelection(path);
     });

@@ -1265,46 +1265,67 @@ protected:
             if (rack::system::getExtension(sfilename) != ".vcv")
                 sfilename += ".vcv";
 
-            try {
-                if (uncompressed)
-                {
-                    context->engine->prepareSave();
-
-                    if (json_t* const rootJ = context->patch->toJson())
-                    {
-                        if (FILE* const file = std::fopen(sfilename.c_str(), "w"))
-                        {
-                            json_dumpf(rootJ, file, JSON_INDENT(2));
-                            std::fclose(file);
-                        }
-                        json_decref(rootJ);
-                    }
-                }
-                else
-                {
-                    context->patch->save(sfilename);
-                }
-                patchUtils::countSave();
-            }
-            catch (rack::Exception& e) {
-                std::string message = rack::string::f("Could not save patch: %s", e.what());
-                asyncDialog::create(message.c_str());
+            // The dialog asked about the name as typed; with .vcv added it may be another file that exists
+            if (sfilename != filename && rack::system::exists(sfilename))
+            {
+                const std::string message = rack::string::f("%s already exists. Replace it?", rack::system::getFilename(sfilename).c_str());
+                asyncDialog::create(message.c_str(), [this, sfilename, uncompressed]() { savePatchAs(sfilename, uncompressed); });
                 return;
             }
-        }
-        else
-        {
-            try {
-                context->patch->load(sfilename);
-            } catch (rack::Exception& e) {
-                std::string message = rack::string::f("Could not load patch: %s", e.what());
-                asyncDialog::create(message.c_str());
-                return;
-            }
+
+            savePatchAs(sfilename, uncompressed);
+            return;
         }
 
-        context->patch->path = sfilename;
-        context->patch->pushRecentPath(sfilename);
+        try {
+            context->patch->load(sfilename);
+        } catch (rack::Exception& e) {
+            std::string message = rack::string::f("Could not load patch: %s", e.what());
+            asyncDialog::create(message.c_str());
+            return;
+        }
+
+        rememberPatchPath(sfilename);
+    }
+
+private:
+    void savePatchAs(const std::string& path, const bool uncompressed)
+    {
+        try {
+            if (uncompressed)
+            {
+                context->engine->prepareSave();
+
+                if (json_t* const rootJ = context->patch->toJson())
+                {
+                    FILE* const file = std::fopen(path.c_str(), "w");
+                    bool ok = file != nullptr && json_dumpf(rootJ, file, JSON_INDENT(2)) == 0;
+                    if (file != nullptr && std::fclose(file) != 0)
+                        ok = false;
+                    json_decref(rootJ);
+                    if (! ok)
+                        throw rack::Exception("cannot write %s", path.c_str());
+                }
+            }
+            else
+            {
+                context->patch->save(path);
+            }
+            patchUtils::countSave();
+        }
+        catch (rack::Exception& e) {
+            std::string message = rack::string::f("Could not save patch: %s", e.what());
+            asyncDialog::create(message.c_str());
+            return;
+        }
+
+        rememberPatchPath(path);
+    }
+
+    void rememberPatchPath(const std::string& path)
+    {
+        context->patch->path = path;
+        context->patch->pushRecentPath(path);
         context->history->setSaved();
 
        #ifdef DISTRHO_OS_WASM
@@ -1314,7 +1335,6 @@ protected:
        #endif
     }
 
-private:
    /**
       Set our UI class as non-copyable and add a leak detector just in case.
     */
